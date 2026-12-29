@@ -21,24 +21,41 @@
       <div class="px-4 pt-3 pb-2 small text-uppercase text-violet fw-bold" style="font-size:11px;letter-spacing:0.06em;" id="sb-role-label">Workspace</div>
       <nav class="nav flex-column flex-nowrap px-3 flex-grow-1 overflow-auto" id="sb-nav"></nav>
       <div class="p-3 small" style="border-top:1px solid var(--ab-border);">
-        <div class="fw-bold text-dark text-truncate mb-2 px-1" id="sb-user-name"></div>
+        <div class="d-flex align-items-center gap-2 mb-2 px-1">
+          <div id="sb-avatar"></div>
+          <div class="fw-bold text-dark text-truncate" id="sb-user-name"></div>
+        </div>
         <button class="btn btn-sm btn-soft-light w-100" onclick="AB.logout()"><i class="bi bi-box-arrow-right me-1"></i>Sign Out</button>
       </div>
     </aside>
 
     <!-- Main Area -->
     <div class="dash-main">
-      <header class="dash-topbar d-flex align-items-center justify-content-between gap-3">
-        <div class="d-flex align-items-center gap-2">
-          <button class="btn btn-outline-secondary btn-sm d-lg-none" onclick="document.getElementById('dashSidebar').classList.toggle('open')"><i class="bi bi-list fs-5"></i></button>
-          <span class="fw-bold fs-5" id="topbar-title">Dashboard</span>
+      <header class="dash-topbar d-flex align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2 min-w-0">
+          <button class="btn btn-outline-secondary btn-sm d-lg-none" onclick="document.getElementById('dashSidebar').classList.toggle('open')" aria-label="Open menu"><i class="bi bi-list fs-5"></i></button>
+          <button class="btn btn-soft-light btn-sm d-none d-lg-inline-flex" onclick="DF.toggleSidebarCollapse()" title="Collapse sidebar" aria-label="Collapse sidebar"><i class="bi bi-layout-sidebar-inset"></i></button>
+          <div class="min-w-0">
+            <div class="fw-bold fs-6 lh-sm text-truncate" id="topbar-title">Dashboard</div>
+            <div class="d-none d-md-block" style="font-size:11px;" id="df-breadcrumb"></div>
+          </div>
         </div>
         <div class="d-flex align-items-center gap-2">
-          <button class="btn btn-outline-secondary btn-sm position-relative" onclick="openSection('notifications')">
+          <div class="d-none d-xl-flex align-items-center position-relative">
+            <input id="df-global-search" type="search" class="form-control form-control-sm rounded-pill pe-5" style="width:210px;" placeholder="Filter table ( / )" oninput="DF.filterTable(this.value)" />
+            <span id="df-filter-count" class="badge bg-success-subtle text-success position-absolute end-0 me-2 d-none" style="font-size:10px;"></span>
+          </div>
+          <span id="df-clock" class="d-none d-lg-inline-block small text-muted fw-semibold text-nowrap px-2"></span>
+          <button class="btn btn-soft-light btn-sm d-none d-sm-inline-flex" onclick="DF.openPalette()" title="Command Palette (Ctrl+K)" aria-label="Command palette"><i class="bi bi-command"></i></button>
+          <button class="btn btn-soft-light btn-sm d-none d-sm-inline-flex" onclick="openSection(curSection)" title="Refresh view" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+          <button id="df-density-btn" class="btn btn-soft-light btn-sm d-none d-md-inline-flex" onclick="DF.toggleDensity()" aria-label="Toggle table density"><i class="bi bi-table"></i></button>
+          <button id="df-theme-btn" class="btn btn-soft-light btn-sm" onclick="DF.toggleTheme()" aria-label="Toggle theme"><i class="bi bi-moon-stars"></i></button>
+          <button class="btn btn-soft-light btn-sm d-none d-md-inline-flex" onclick="DF.printView()" title="Print view" aria-label="Print"><i class="bi bi-printer"></i></button>
+          <button class="btn btn-soft-light btn-sm position-relative" onclick="openSection('notifications')" aria-label="Notifications">
             <i class="bi bi-bell"></i>
             <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="notif-dot">0</span>
           </button>
-          <button class="btn btn-teal btn-sm" onclick="openSection('profile')"><i class="bi bi-person-circle me-1"></i><span class="d-none d-sm-inline">Profile &amp; Security</span></button>
+          <button class="btn btn-teal btn-sm px-3" onclick="openSection('profile')"><i class="bi bi-person-circle me-1"></i><span class="d-none d-sm-inline">Profile</span></button>
         </div>
       </header>
       <main class="p-4 flex-grow-1" id="dash-body">
@@ -55,6 +72,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="/js/app.js"></script>
+  <script src="/js/dashboard-features.js"></script>
+  <script src="/js/dashboard-pro.js"></script>
   <script src="/js/dashboard.js"></script>
 </body>
 </html>

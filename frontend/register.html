@@ -40,6 +40,16 @@
         <div class="col-md-6 d-none org-field"><label for="r-tin" class="form-label fw-semibold small">TIN Number</label><input id="r-tin" class="form-control" /></div>
         <div class="col-md-6 d-none org-field"><label for="r-lic" class="form-label fw-semibold small">Trade License No.</label><input id="r-lic" class="form-control" /></div>
         <div class="col-md-6"><label for="r-reg" class="form-label fw-semibold small">Region</label><select id="r-reg" class="form-select"><option>Addis Ababa</option><option>Oromia</option><option>Amhara</option><option>Sidama</option><option>Tigray</option><option>Dire Dawa</option></select></div>
+        <div class="col-12 seeker-field">
+          <div class="d-flex align-items-center gap-3 p-3 rounded-4" style="background:#f2f7f5;border:1px solid #d5e5de;">
+            <span id="r-photo-preview" class="ab-avatar-lg" style="width:68px;height:68px;font-size:24px;"><i class="bi bi-person"></i></span>
+            <div>
+              <label for="r-photo" class="form-label fw-semibold small mb-1 d-block">Profile Photo <span class="text-muted fw-normal">(optional)</span></label>
+              <input id="r-photo" type="file" class="form-control form-control-sm" accept="image/png,image/jpeg,image/webp" onchange="previewRegPhoto(this)" />
+              <div class="text-muted mt-1" style="font-size:11.5px;">JPG, PNG or WebP &middot; Max 5 MB</div>
+            </div>
+          </div>
+        </div>
         <div class="col-md-6 seeker-field"><label for="r-skills" class="form-label fw-semibold small">Key Skills</label><input id="r-skills" class="form-control" placeholder="Java, SQL, Accounting" /></div>
         <div class="col-12"><button type="submit" class="btn btn-teal w-100 py-2">Create Account</button></div>
       </form>
@@ -57,6 +67,20 @@
       document.querySelectorAll('.seeker-field').forEach(e => e.classList.toggle('d-none', isOrg));
       document.getElementById('r-org').required = isOrg;
     }
+    function previewRegPhoto(input) {
+      const box = document.getElementById('r-photo-preview');
+      if (!input.files || !input.files.length) {
+        box.innerHTML = '<i class="bi bi-person"></i>';
+        return;
+      }
+      const f = input.files[0];
+      if (f.size > 5 * 1024 * 1024) {
+        input.value = '';
+        return AB.toast('Profile photo must be 5 MB or smaller.', 'danger');
+      }
+      const url = URL.createObjectURL(f);
+      box.outerHTML = `<img id="r-photo-preview" src="${url}" alt="Preview" class="ab-avatar-lg" style="width:68px;height:68px;" />`;
+    }
     async function doRegister(e) {
       e.preventDefault();
       if (document.getElementById('r-pw').value !== document.getElementById('r-pw2').value) return AB.toast('Passwords do not match.', 'danger');
@@ -69,6 +93,11 @@
           region: document.getElementById('r-reg').value, skills: document.getElementById('r-skills').value.trim()
         }});
         AB.saveSession(res.token, res.user);
+        const pf = document.getElementById('r-photo');
+        if (document.getElementById('r-role').value === 'JOB_SEEKER' && pf && pf.files && pf.files.length) {
+          const fd = new FormData(); fd.append('photo', pf.files[0]);
+          try { const updated = await AB.api('/auth/profile/photo', { method: 'POST', body: fd }); AB.saveSession(res.token, updated); } catch {}
+        }
         AB.toast('Account created!' + (res.localVerificationCode ? ` Verify Code: ${res.localVerificationCode}` : ''));
         location.href = '/dashboard.html';
       } catch (err) { AB.toast(err.message, 'danger'); }

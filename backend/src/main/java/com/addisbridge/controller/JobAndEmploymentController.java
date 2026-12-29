@@ -269,6 +269,7 @@ public class JobAndEmploymentController {
         m.put("employmentType", j.getEmploymentType()); m.put("workMode", j.getWorkMode()); m.put("region", j.getRegion());
         m.put("salaryMinEtb", j.getSalaryMinEtb()); m.put("salaryMaxEtb", j.getSalaryMaxEtb()); m.put("vacancies", j.getVacancies());
         m.put("skillsRequired", Objects.toString(j.getSkillsRequired(), "")); m.put("description", j.getDescription());
+        m.put("requirements", Objects.toString(j.getRequirements(), ""));
         m.put("deadline", j.getDeadline().toString()); m.put("status", j.getStatus());
         m.put("applicationsCount", appRepo.countByJobId(j.getId()));
         return m;
@@ -279,7 +280,11 @@ public class JobAndEmploymentController {
         m.put("id", a.getId()); m.put("jobId", a.getJob().getId()); m.put("jobTitle", a.getJob().getTitle());
         m.put("organizationName", a.getJob().getOrganizationName());
         m.put("applicantEmail", a.getApplicant().getEmail());
-        m.put("applicantName", profileRepo.findByUserId(a.getApplicant().getId()).map(UserProfile::getFullName).orElse(a.getApplicant().getEmail()));
+        UserProfile ap = profileRepo.findByUserId(a.getApplicant().getId()).orElse(null);
+        m.put("applicantName", ap != null ? ap.getFullName() : a.getApplicant().getEmail());
+        m.put("applicantInitials", ap != null ? Objects.toString(ap.getAvatarInitials(), "JS") : "JS");
+        m.put("applicantPhotoUrl", (ap != null && ap.getPhotoStoredName() != null && !ap.getPhotoStoredName().isBlank())
+                ? "/api/users/" + a.getApplicant().getId() + "/photo?v=" + ap.getPhotoStoredName() : "");
         m.put("expectedSalaryEtb", a.getExpectedSalaryEtb()); m.put("coverLetter", Objects.toString(a.getCoverLetter(), ""));
         m.put("hasCv", a.getCvStoredName() != null); m.put("interviewAt", Objects.toString(a.getInterviewAt(), ""));
         m.put("interviewNotes", Objects.toString(a.getInterviewNotes(), "")); m.put("status", a.getStatus());

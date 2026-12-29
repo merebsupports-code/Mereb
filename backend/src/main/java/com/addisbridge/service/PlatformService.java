@@ -16,7 +16,9 @@ import java.util.*;
 @Service
 public class PlatformService {
     private static final String GENESIS = "0".repeat(64);
-    private static final Set<String> ALLOWED_EXT = Set.of(".pdf", ".doc", ".docx", ".xls", ".xlsx", ".png", ".jpg", ".jpeg", ".zip");
+    private static final Set<String> ALLOWED_EXT = Set.of(".pdf", ".doc", ".docx", ".xls", ".xlsx", ".png", ".jpg", ".jpeg", ".webp", ".zip");
+    private static final Set<String> ALLOWED_IMG_EXT = Set.of(".png", ".jpg", ".jpeg", ".webp");
+    private static final long MAX_PHOTO_BYTES = 5L * 1024 * 1024;
 
     private final AuditLogRepository auditRepo;
     private final NotificationRepository notifRepo;
@@ -83,6 +85,35 @@ public class PlatformService {
             return new SavedFile(orig, stored, bytes.length);
         } catch (ApiException e) { throw e; }
         catch (Exception e) { throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not store uploaded file."); }
+    }
+
+    public SavedFile storeImage(MultipartFile file) {
+        if (file == null || file.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "Please choose an image file.");
+        if (file.getSize() > MAX_PHOTO_BYTES) throw new ApiException(HttpStatus.BAD_REQUEST, "Profile photo must be 5 MB or smaller.");
+        String ct = Objects.requireNonNullElse(file.getContentType(), "").toLowerCase();
+        if (!ct.startsWith("image/")) throw new ApiException(HttpStatus.BAD_REQUEST, "Only JPG, PNG, or WebP images are allowed.");
+        String orig = Path.of(Objects.requireNonNullElse(file.getOriginalFilename(), "photo.png")).getFileName().toString()
+                .replaceAll("[^a-zA-Z0-9._ -]", "_");
+        int dot = orig.lastIndexOf('.');
+        String ext = dot >= 0 ? orig.substring(dot).toLowerCase() : "";
+        if (!ALLOWED_IMG_EXT.contains(ext)) throw new ApiException(HttpStatus.BAD_REQUEST, "Only JPG, PNG, or WebP images are allowed.");
+        try {
+            String stored = "avatar-" + UUID.randomUUID() + ext;
+            Path target = uploadRoot.resolve(stored).normalize();
+            if (!target.startsWith(uploadRoot)) throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid file path.");
+            byte[] bytes = file.getBytes();
+            Files.write(target, bytes);
+            return new SavedFile(orig, stored, bytes.length);
+        } catch (ApiException e) { throw e; }
+        catch (Exception e) { throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not save profile photo."); }
+    }
+
+    public void deleteFileQuietly(String storedName) {
+        if (storedName == null || storedName.isBlank()) return;
+        try {
+            Path p = uploadRoot.resolve(storedName).normalize();
+            if (p.startsWith(uploadRoot)) Files.deleteIfExists(p);
+        } catch (Exception ignored) {}
     }
 
     public Path resolveFile(String storedName) {

@@ -606,4 +606,95 @@ main { flex: 1; }
   font-family: 'JetBrains Mono', monospace; font-size: 11px;
   background: var(--ab-mist); color: var(--ab-pine); padding: 4px 10px; border-radius: 8px; word-break: break-all;
 }
+/* ---- Circular Avatars ---- */
+.ab-avatar-lg, .ab-avatar-md, .ab-avatar-sm {
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-weight: 800;
+  background: var(--ab-mist);
+  color: var(--ab-pine);
+  border: 2px solid var(--ab-sage);
+}
+.ab-avatar-lg { width: 88px; height: 88px; font-size: 26px; }
+.ab-avatar-md { width: 38px; height: 38px; font-size: 13px; border-width: 1.5px; }
+.ab-avatar-sm { width: 34px; height: 34px; font-size: 12px; border-width: 1.5px; }
+
+/* ---- 25 Dashboard Features: Charts, Calendar, Dark Mode, Compact, Print, Collapsed Sidebar ---- */
+.df-chart { display: flex; align-items: flex-end; justify-content: space-around; gap: 12px; height: 170px; padding: 14px 8px 0; }
+.df-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; }
+.df-bar-val { font-size: 12px; font-weight: 800; color: var(--ab-pine); margin-bottom: 4px; }
+.df-bar-track { flex: 1; width: 100%; max-width: 48px; background: var(--ab-mist); border-radius: 12px 12px 6px 6px; display: flex; align-items: flex-end; overflow: hidden; }
+.df-bar-fill { width: 100%; border-radius: 12px 12px 4px 4px; transition: height 0.5s ease; }
+.df-bar-lbl { font-size: 11px; color: var(--ab-muted); font-weight: 600; margin-top: 6px; text-align: center; }
+
+.df-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.df-cal-head div { text-align: center; font-size: 11px; font-weight: 700; color: var(--ab-muted); text-transform: uppercase; padding: 4px 0; }
+.df-cal-cell { min-height: 76px; border: 1px solid var(--ab-border); border-radius: 12px; padding: 6px; background: #fff; font-size: 11px; overflow: hidden; }
+.df-cal-cell.empty { background: transparent; border-color: transparent; }
+.df-cal-cell.today { border: 2px solid var(--ab-emerald); background: #f2f7f5; }
+.df-cal-ev { margin-top: 3px; padding: 2px 5px; border-radius: 6px; background: var(--ab-mist); color: var(--ab-pine); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px; }
+.df-cal-ev.tender { background: #123B36; color: #E4EEEA; }
+@media (max-width: 767px) { .df-cal-cell { min-height: 54px; padding: 3px; } .df-cal-ev { font-size: 9px; } }
+
+/* Collapsed Sidebar (Desktop) */
+@media (min-width: 992px) {
+  .dash-sidebar.collapsed { width: 78px; }
+  .dash-sidebar.collapsed ~ .dash-main { margin-left: 78px; }
+  .dash-sidebar.collapsed .ab-wordmark span,
+  .dash-sidebar.collapsed #sb-role-label,
+  .dash-sidebar.collapsed #sb-user-name,
+  .dash-sidebar.collapsed .nav-link span { display: none; }
+  .dash-sidebar.collapsed .nav-link { justify-content: center; padding: 11px 0; font-size: 0; gap: 0; }
+  .dash-sidebar.collapsed .nav-link i { font-size: 18px; }
+  .dash-sidebar.collapsed .btn-soft-light { font-size: 0; padding: 8px 0; }
+  .dash-sidebar.collapsed .btn-soft-light i { margin: 0 !important; font-size: 16px; }
+}
+
+/* Compact Table Density */
+body.mereb-compact #dash-body .table th,
+body.mereb-compact #dash-body .table td { padding: 0.35rem 0.5rem; font-size: 12.5px; }
+
+/* Dark Workspace Mode (Deep Pine) */
+body.mereb-dark, body.mereb-dark .dash-layout { background: #0c2421; color: #e6f0ec; }
+body.mereb-dark .dash-sidebar,
+body.mereb-dark .dash-topbar,
+body.mereb-dark .ab-card,
+body.mereb-dark .modal-content,
+body.mereb-dark .df-cal-cell { background: #12312d; color: #e6f0ec; border-color: #214c46; }
+body.mereb-dark .ab-wordmark,
+body.mereb-dark .text-dark,
+body.mereb-dark .fw-bold,
+body.mereb-dark .df-bar-val { color: #f0f7f4 !important; }
+body.mereb-dark .text-muted { color: #9fc2b7 !important; }
+body.mereb-dark .dash-sidebar .nav-link { color: #cde2db; }
+body.mereb-dark .dash-sidebar .nav-link:hover { background: #1b443f; color: #fff; }
+body.mereb-dark .dash-sidebar .nav-link.active { background: #2c6d60; color: #fff; }
+body.mereb-dark .table { --bs-table-bg: transparent; --bs-table-color: #e6f0ec; --bs-table-hover-bg: rgba(228,238,234,0.06); --bs-table-border-color: #214c46; }
+body.mereb-dark .table thead th { background: #0f2a27; color: #a9cdb8; }
+body.mereb-dark .form-control,
+body.mereb-dark .form-select { background: #0e2825; border-color: #275851; color: #e6f0ec; }
+body.mereb-dark .form-control::placeholder { color: #8ab3a6; }
+body.mereb-dark .btn-soft-light { background: #183e39; border-color: #275851; color: #e6f0ec; }
+body.mereb-dark .btn-light { background: #E4EEEA; border-color: #E4EEEA; color: #123B36 !important; }
+body.mereb-dark #df-breadcrumb span { color: #E4EEEA !important; }
+body.mereb-dark .df-bar-track { background: #1a403b; }
+.dash-sidebar.collapsed .nav { scrollbar-width: none; }
+.dash-sidebar.collapsed .nav::-webkit-scrollbar { display: none; }
+.form-check-input:checked { background-color: var(--ab-emerald); border-color: var(--ab-emerald); }
+.form-range::-webkit-slider-thumb { background: var(--ab-emerald); }
+.form-range::-moz-range-thumb { background: var(--ab-emerald); }
+
+/* Print Friendly */
+@media print {
+  .dash-sidebar, .dash-topbar, #ab-toast-area, .btn, button { display: none !important; }
+  .dash-main { margin-left: 0 !important; }
+  .ab-card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
+}
+kbd { background: var(--ab-mist); color: var(--ab-pine); border: 1px solid var(--ab-sage); border-radius: 6px; padding: 2px 6px; font-size: 11px; font-weight: 700; }
+.dp-scroll-top { position: fixed; right: 20px; bottom: 72px; z-index: 1080; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.dp-swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(18,59,54,0.2); cursor: pointer; }
 #ab-toast-area { position: fixed; right: 20px; bottom: 20px; z-index: 1090; display: flex; flex-direction: column; gap: 8px; }

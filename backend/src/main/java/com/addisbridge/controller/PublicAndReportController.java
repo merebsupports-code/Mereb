@@ -25,16 +25,37 @@ public class PublicAndReportController {
     private final EmployeeRepository empRepo;
     private final EmploymentContractRepository contractRepo;
     private final AuditLogRepository auditRepo;
+    private final UserProfileRepository profileRepo;
+    private final com.addisbridge.service.PlatformService platform;
     private final ReportService reportService;
 
     public PublicAndReportController(JobRepository jobRepo, TenderRepository tenderRepo, UserRepository userRepo,
                                      BidRepository bidRepo, BidAwardRepository awardRepo, JobCategoryRepository catRepo,
                                      JobApplicationRepository appRepo, EmployeeRepository empRepo,
                                      EmploymentContractRepository contractRepo, AuditLogRepository auditRepo,
+                                     UserProfileRepository profileRepo, com.addisbridge.service.PlatformService platform,
                                      ReportService reportService) {
         this.jobRepo = jobRepo; this.tenderRepo = tenderRepo; this.userRepo = userRepo; this.bidRepo = bidRepo;
         this.awardRepo = awardRepo; this.catRepo = catRepo; this.appRepo = appRepo; this.empRepo = empRepo;
-        this.contractRepo = contractRepo; this.auditRepo = auditRepo; this.reportService = reportService;
+        this.contractRepo = contractRepo; this.auditRepo = auditRepo; this.profileRepo = profileRepo;
+        this.platform = platform; this.reportService = reportService;
+    }
+
+    @GetMapping("/users/{userId}/photo")
+    public ResponseEntity<org.springframework.core.io.Resource> userPhoto(@PathVariable Long userId) {
+        UserProfile p = profileRepo.findByUserId(userId).orElse(null);
+        if (p == null || p.getPhotoStoredName() == null || p.getPhotoStoredName().isBlank()) {
+            return ResponseEntity.notFound().build();
+        }
+        java.nio.file.Path path = platform.resolveFile(p.getPhotoStoredName());
+        String name = path.getFileName().toString().toLowerCase();
+        MediaType mt = name.endsWith(".png") ? MediaType.IMAGE_PNG
+                : name.endsWith(".webp") ? MediaType.parseMediaType("image/webp")
+                : MediaType.IMAGE_JPEG;
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CACHE_CONTROL, "public, max-age=86400")
+                .contentType(mt)
+                .body(new org.springframework.core.io.FileSystemResource(path));
     }
 
     @GetMapping("/public/health")

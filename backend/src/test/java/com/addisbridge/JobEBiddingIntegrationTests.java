@@ -126,4 +126,24 @@ class JobEBiddingIntegrationTests {
         mvc.perform(get("/favicon.ico")).andExpect(status().isNotFound());
         mvc.perform(get("/api/reports/jobs/pdf?token=" + adm)).andExpect(status().isUnauthorized());
     }
+
+    @Test
+    void profilePhotoUploadServeAndDeleteWork() throws Exception {
+        String tok = login("abebe@gmail.com", "Password123!");
+        byte[] tinyPng = java.util.Base64.getDecoder().decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+        var img = new org.springframework.mock.web.MockMultipartFile("photo", "avatar.png", "image/png", tinyPng);
+        MvcResult up = mvc.perform(multipart("/api/auth/profile/photo").file(img).header("Authorization", "Bearer " + tok))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.photoUrl").isNotEmpty()).andReturn();
+        String photoUrl = String.valueOf(om.readValue(up.getResponse().getContentAsString(), Map.class).get("photoUrl"));
+        String pathOnly = photoUrl.split("\\?")[0];
+        mvc.perform(get(pathOnly)).andExpect(status().isOk()).andExpect(content().contentType(MediaType.IMAGE_PNG));
+
+        var bad = new org.springframework.mock.web.MockMultipartFile("photo", "bad.txt", "text/plain", "nope".getBytes());
+        mvc.perform(multipart("/api/auth/profile/photo").file(bad).header("Authorization", "Bearer " + tok))
+                .andExpect(status().isBadRequest());
+
+        mvc.perform(delete("/api/auth/profile/photo").header("Authorization", "Bearer " + tok))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.photoUrl").value(""));
+        mvc.perform(get(pathOnly)).andExpect(status().isNotFound());
+    }
 }

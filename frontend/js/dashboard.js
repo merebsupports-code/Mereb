@@ -9,9 +9,22 @@ if (!curUser || !AB.token()) {
   dm = new bootstrap.Modal('#dashModal');
   document.getElementById('sb-role-label').textContent = curUser.roleDisplay || curUser.role.replace(/_/g, ' ');
   document.getElementById('sb-user-name').textContent = curUser.fullName || curUser.email;
+  renderSidebarAvatar();
   buildSidebar();
+  DF.init();
+  DP.init();
   refreshNotifBadge();
   openSection('overview');
+}
+
+function avatarHtml(photoUrl, initials, cls = 'ab-avatar-sm', alt = 'Profile photo') {
+  if (photoUrl) return `<img src="${AB.esc(photoUrl)}" alt="${AB.esc(alt)}" class="${cls}" />`;
+  return `<span class="${cls}">${AB.esc(initials || 'MB')}</span>`;
+}
+
+function renderSidebarAvatar() {
+  const el = document.getElementById('sb-avatar');
+  if (el && curUser) el.innerHTML = avatarHtml(curUser.photoUrl, curUser.initials || 'MB', 'ab-avatar-sm', curUser.fullName || 'User');
 }
 
 function menuForRole(role) {
@@ -34,14 +47,25 @@ function menuForRole(role) {
   if (['SUPER_ADMIN', 'SYSTEM_ADMIN'].includes(role)) {
     items.push(['admin-users', 'bi-people-fill', 'Users & Roles'], ['jobs', 'bi-briefcase', 'All Jobs'], ['tenders', 'bi-megaphone', 'All Tenders'], ['contracts', 'bi-file-earmark-check', 'Contracts'], ['audit', 'bi-shield-check', 'Activity Logs']);
   }
-  items.push(['reports', 'bi-file-earmark-bar-graph', 'PDF & Excel Reports'], ['notifications', 'bi-bell', 'Notifications'], ['profile', 'bi-person-gear', 'Profile & Security']);
+  items.push(
+    ['analytics', 'bi-graph-up-arrow', 'Analytics Hub'],
+    ['productivity', 'bi-grid-3x3-gap', 'Productivity Hub'],
+    ['saved', 'bi-bookmark-star', 'Saved Items'],
+    ['tasks', 'bi-check2-square', 'Tasks & Checklist'],
+    ['calendar', 'bi-calendar3', 'Deadlines Calendar'],
+    ['notes', 'bi-journal-text', 'Quick Notes'],
+    ['tools', 'bi-calculator', 'ETB Calculators'],
+    ['reports', 'bi-file-earmark-bar-graph', 'PDF & Excel Reports'],
+    ['notifications', 'bi-bell', 'Notifications'],
+    ['profile', 'bi-person-gear', 'Profile & Security']
+  );
   return items;
 }
 
 function buildSidebar() {
   document.getElementById('sb-nav').innerHTML = menuForRole(curUser.role).map(([id, icon, label]) =>
-    `<a href="#" class="nav-link" id="sbn-${id}" onclick="event.preventDefault();openSection('${id}');document.getElementById('dashSidebar').classList.remove('open');"><i class="bi ${icon}"></i>${label}</a>`
-  ).join('') + `<a href="/jobs.html" class="nav-link mt-2 border-top pt-3" style="border-color:var(--ab-border)!important;"><i class="bi bi-search"></i>Browse Jobs</a><a href="/tenders.html" class="nav-link"><i class="bi bi-globe"></i>Browse Tenders</a>`;
+    `<a href="#" class="nav-link" id="sbn-${id}" title="${label}" onclick="event.preventDefault();openSection('${id}');document.getElementById('dashSidebar').classList.remove('open');"><i class="bi ${icon}"></i><span>${label}</span></a>`
+  ).join('') + `<a href="/jobs.html" class="nav-link mt-2 border-top pt-3" title="Browse Jobs" style="border-color:var(--ab-border)!important;"><i class="bi bi-search"></i><span>Browse Jobs</span></a><a href="/tenders.html" class="nav-link" title="Browse Tenders"><i class="bi bi-globe"></i><span>Browse Tenders</span></a>`;
 }
 
 async function refreshNotifBadge() {
@@ -62,46 +86,115 @@ async function openSection(sec) {
     overview: 'Executive Overview', jobs: 'Manage Job Vacancies', applications: 'Job Applications',
     contracts: 'Employees & Contracts', tenders: 'Electronic Tenders & Vault', 'my-bids': 'My Sealed Bids',
     'admin-users': 'Users & Role Administration', audit: 'Activity & Audit Logs',
+    saved: 'Saved Jobs & Tenders', tasks: 'Tasks & Checklist', calendar: 'Deadlines Calendar',
+    analytics: 'Analytics & Insights Hub', productivity: 'Productivity Hub',
+    notes: 'Quick Notes', tools: 'ETB & Bid Calculators',
     reports: 'PDF & Excel Reports', notifications: 'Notifications Center', profile: 'Profile & Security'
   };
-  document.getElementById('topbar-title').textContent = titleMap[sec] || 'Dashboard';
+  const pageTitle = titleMap[sec] || 'Dashboard';
+  document.getElementById('topbar-title').textContent = pageTitle;
+  DF.updateBreadcrumb(pageTitle);
+  const gSearch = document.getElementById('df-global-search');
+  if (gSearch) { gSearch.value = ''; DF.filterTable(''); }
   const box = document.getElementById('dash-body');
   box.innerHTML = '<div class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm me-2"></div>Loading...</div>';
 
   try {
-    if (sec === 'overview') return await viewOverview(box);
-    if (sec === 'jobs') return await viewJobs(box);
-    if (sec === 'applications') return await viewApplications(box);
-    if (sec === 'contracts') return await viewContracts(box);
-    if (sec === 'tenders') return await viewTenders(box);
-    if (sec === 'my-bids') return await viewMyBids(box);
-    if (sec === 'admin-users') return await viewAdminUsers(box);
-    if (sec === 'audit') return await viewAudit(box);
-    if (sec === 'reports') return viewReports(box);
-    if (sec === 'notifications') return await viewNotifications(box);
-    if (sec === 'profile') return await viewProfile(box);
+    if (sec === 'overview') await viewOverview(box);
+    else if (sec === 'jobs') await viewJobs(box);
+    else if (sec === 'applications') await viewApplications(box);
+    else if (sec === 'contracts') await viewContracts(box);
+    else if (sec === 'tenders') await viewTenders(box);
+    else if (sec === 'my-bids') await viewMyBids(box);
+    else if (sec === 'admin-users') await viewAdminUsers(box);
+    else if (sec === 'audit') await viewAudit(box);
+    else if (sec === 'analytics') await DP.viewAnalytics(box);
+    else if (sec === 'productivity') await DP.viewProductivity(box);
+    else if (sec === 'saved') await DF.viewSaved(box);
+    else if (sec === 'tasks') DF.viewTasks(box);
+    else if (sec === 'calendar') await DF.viewCalendar(box);
+    else if (sec === 'notes') DF.viewNotes(box);
+    else if (sec === 'tools') { DF.viewTools(box); DP.appendExtraTools(box); }
+    else if (sec === 'reports') viewReports(box);
+    else if (sec === 'notifications') await viewNotifications(box);
+    else if (sec === 'profile') await viewProfile(box);
+    DF.enhanceTables();
   } catch (err) {
     box.innerHTML = `<div class="alert alert-danger">${AB.esc(err.message)}</div>`;
   }
 }
 
 async function viewOverview(box) {
-  const st = await AB.api('/public/stats');
+  const [st, notifs] = await Promise.all([AB.api('/public/stats'), AB.api('/notifications')]);
+  const pct = DF.profileScore(curUser);
+  const bars = [
+    ['Open Jobs', st.openJobs, '#3E8E7E'],
+    ['Open Tenders', st.openTenders, '#123B36'],
+    ['Total Bids', st.totalBids, '#5aa393'],
+    ['Awarded', st.awardedTenders || 0, '#2c6d60'],
+    ['Users', st.totalUsers || 0, '#6fa893']
+  ];
+  const maxVal = Math.max(1, ...bars.map(b => b[1]));
+  const quick = [
+    ['bi-briefcase', 'Browse Jobs', () => { location.href = '/jobs.html'; }],
+    ['bi-megaphone', 'E-Tenders', () => { location.href = '/tenders.html'; }],
+    ['bi-calendar3', 'Deadlines', () => openSection('calendar')],
+    ['bi-calculator', 'ETB Calc', () => openSection('tools')],
+    ['bi-bookmark-star', 'Saved Items', () => openSection('saved')],
+    ['bi-file-earmark-pdf', 'Reports', () => openSection('reports')]
+  ];
+  window._dfQuick = quick;
   box.innerHTML = `
-    <div class="row g-3 mb-4">
-      <div class="col-6 col-lg-3"><div class="ab-card kpi-card p-3"><div class="small text-muted fw-semibold text-uppercase">Open Jobs</div><div class="fs-2 fw-bold">${st.openJobs}</div></div></div>
-      <div class="col-6 col-lg-3"><div class="ab-card kpi-card amber p-3"><div class="small text-muted fw-semibold text-uppercase">Open Tenders</div><div class="fs-2 fw-bold text-warning-emphasis">${st.openTenders}</div></div></div>
-      <div class="col-6 col-lg-3"><div class="ab-card kpi-card blue p-3"><div class="small text-muted fw-semibold text-uppercase">Total Bids</div><div class="fs-2 fw-bold text-primary">${st.totalBids}</div></div></div>
-      <div class="col-6 col-lg-3"><div class="ab-card kpi-card navy p-3"><div class="small text-muted fw-semibold text-uppercase">Tender Volume</div><div class="fs-4 fw-bold mt-2">${AB.compactMoney(st.tenderVolumeEtb)}</div></div></div>
-    </div>
-    <div class="ab-card p-4">
-      <h5 class="fw-bold mb-2">Welcome, ${AB.esc(curUser.fullName || curUser.email)}</h5>
-      <p class="text-muted mb-3">Signed in as <strong>${AB.esc(curUser.roleDisplay || curUser.role)}</strong>. Use the sidebar menu to manage your modules, download official PDF/Excel reports, or update your password under Profile &amp; Security.</p>
-      <div class="d-flex flex-wrap gap-2">
-        <a href="/jobs.html" class="btn btn-teal btn-sm">Browse Jobs</a>
-        <a href="/tenders.html" class="btn btn-amber-pill btn-sm px-3">Browse E-Tenders</a>
-        <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="openSection('reports')"><i class="bi bi-file-earmark-pdf me-1"></i>Download Reports</button>
+    <div class="ab-card p-4 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3" style="background:linear-gradient(135deg,#123B36 0%,#246157 62%,#3E8E7E 100%);color:#fff;border:none;">
+      <div>
+        <div class="small mb-1" style="color:#A9CDB8;font-weight:600;">${DF.greeting()} &middot; ${AB.esc(curUser.roleDisplay || curUser.role)}</div>
+        <h4 class="fw-bold mb-1">Welcome back, ${AB.esc(curUser.fullName || curUser.email)}</h4>
+        <div class="small" style="color:#E4EEEA;opacity:0.9;">Press <kbd style="background:rgba(255,255,255,0.2);border:none;color:#fff;">Ctrl+K</kbd> for quick jump or <kbd style="background:rgba(255,255,255,0.2);border:none;color:#fff;">?</kbd> for shortcuts.</div>
       </div>
+      <div class="text-end" style="min-width:190px;">
+        <div class="small mb-1" style="color:#E4EEEA;">Profile Completion: <strong>${pct}%</strong></div>
+        <div class="progress mb-2" style="height:8px;background:rgba(255,255,255,0.2);border-radius:999px;"><div class="progress-bar" style="width:${pct}%;background:#A9CDB8;border-radius:999px;"></div></div>
+        <button class="btn btn-light btn-sm rounded-pill fw-bold px-3" style="color:#123B36;" onclick="openSection('profile')">${pct < 100 ? 'Complete Profile →' : 'View Profile'}</button>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-2"><div class="ab-card kpi-card p-3 h-100"><div class="small text-muted fw-semibold text-uppercase">Open Jobs</div><div class="fs-2 fw-bold">${st.openJobs}</div></div></div>
+      <div class="col-6 col-lg-2"><div class="ab-card kpi-card amber p-3 h-100"><div class="small text-muted fw-semibold text-uppercase">Tenders</div><div class="fs-2 fw-bold text-emerald">${st.openTenders}</div></div></div>
+      <div class="col-6 col-lg-2"><div class="ab-card kpi-card blue p-3 h-100"><div class="small text-muted fw-semibold text-uppercase">Total Bids</div><div class="fs-2 fw-bold">${st.totalBids}</div></div></div>
+      <div class="col-6 col-lg-2"><div class="ab-card kpi-card navy p-3 h-100"><div class="small text-muted fw-semibold text-uppercase">Awarded</div><div class="fs-2 fw-bold">${st.awardedTenders || 0}</div></div></div>
+      <div class="col-6 col-lg-2"><div class="ab-card kpi-card p-3 h-100"><div class="small text-muted fw-semibold text-uppercase">Users</div><div class="fs-2 fw-bold">${st.totalUsers || 0}</div></div></div>
+      <div class="col-6 col-lg-2"><div class="ab-card kpi-card navy p-3 h-100"><div class="small text-muted fw-semibold text-uppercase">Volume</div><div class="fs-5 fw-bold mt-2">${AB.compactMoney(st.tenderVolumeEtb)}</div></div></div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-lg-7"><div class="ab-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3"><h6 class="fw-bold mb-0"><i class="bi bi-bar-chart-fill me-2 text-emerald"></i>Platform Snapshot Chart</h6><span class="badge rounded-pill" style="background:#E4EEEA;color:#123B36;">Live</span></div>
+        <div class="df-chart">
+          ${bars.map(([lbl, val, col]) => `<div class="df-bar-col" title="${lbl}: ${val}">
+            <div class="df-bar-val">${val}</div>
+            <div class="df-bar-track"><div class="df-bar-fill" style="height:${Math.max(10, Math.round(val / maxVal * 100))}%;background:${col};"></div></div>
+            <div class="df-bar-lbl">${lbl}</div>
+          </div>`).join('')}
+        </div>
+      </div></div>
+      <div class="col-lg-5"><div class="ab-card p-4 h-100">
+        <h6 class="fw-bold mb-3"><i class="bi bi-lightning-charge-fill me-2 text-emerald"></i>Quick Actions</h6>
+        <div class="row g-2">
+          ${quick.map(([ic, lbl], i) => `<div class="col-6"><button class="btn btn-soft-light w-100 py-2 text-start d-flex align-items-center gap-2 rounded-4" onclick="window._dfQuick[${i}][2]()"><i class="bi ${ic} text-emerald"></i><span class="small fw-semibold">${lbl}</span></button></div>`).join('')}
+        </div>
+      </div></div>
+    </div>
+
+    <div class="ab-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0"><i class="bi bi-clock-history me-2 text-emerald"></i>Recent Activity (${notifs.unread} unread)</h6>
+        <button class="btn btn-outline-teal btn-sm" onclick="openSection('notifications')">View All</button>
+      </div>
+      ${(notifs.items || []).slice(0, 4).map(x => `<div class="d-flex justify-content-between align-items-start gap-2 py-2 border-bottom" style="border-color:var(--ab-border)!important;">
+        <div><div class="small fw-semibold">${!x.read ? '<span class="badge bg-success rounded-circle p-1 me-1">&nbsp;</span>' : ''}${AB.esc(x.title)}</div><div class="text-muted" style="font-size:12px;">${AB.esc(x.message)}</div></div>
+        <span class="text-muted text-nowrap" style="font-size:11px;">${AB.esc(String(x.createdAt).slice(0, 16).replace('T', ' '))}</span>
+      </div>`).join('') || '<p class="small text-muted mb-0">No recent notifications yet.</p>'}
     </div>`;
 }
 
@@ -193,7 +286,7 @@ async function viewApplications(box) {
     <div class="table-responsive"><table class="table table-hover align-middle mb-0">
       <thead class="table-light"><tr><th>Candidate</th><th>Job</th><th>Expected ETB</th><th>CV</th><th>Interview</th><th>Status</th><th>Action</th></tr></thead>
       <tbody>${apps.map(a => `<tr>
-        <td><strong>${AB.esc(a.applicantName)}</strong><div class="small text-muted">${AB.esc(a.applicantEmail)}</div></td>
+        <td><div class="d-flex align-items-center gap-2">${avatarHtml(a.applicantPhotoUrl, a.applicantInitials || 'JS', 'ab-avatar-md', a.applicantName)}<div><strong>${AB.esc(a.applicantName)}</strong><div class="small text-muted">${AB.esc(a.applicantEmail)}</div></div></div></td>
         <td>${AB.esc(a.jobTitle)}</td><td>${AB.money(a.expectedSalaryEtb)}</td>
         <td>${a.hasCv ? `<button type="button" onclick="AB.downloadFile('/api/applications/${a.id}/cv','cv-${a.id}.pdf')" class="btn btn-sm btn-outline-secondary" aria-label="Download CV"><i class="bi bi-download"></i></button>` : '—'}</td>
         <td class="small">${AB.esc(a.interviewAt || '—')}</td><td>${AB.badge(a.status)}</td>
@@ -410,17 +503,35 @@ async function viewProfile(box) {
   const [me, sessions] = await Promise.all([AB.api('/auth/me'), AB.api('/auth/sessions')]);
   curUser = me; AB.saveSession(AB.token(), me);
   document.getElementById('sb-user-name').textContent = me.fullName;
+  renderSidebarAvatar();
+  const isSeeker = me.role === 'JOB_SEEKER';
   box.innerHTML = `<div class="row g-3">
     <div class="col-lg-6"><div class="ab-card p-4">
       <h5 class="fw-bold mb-3">Profile Information</h5>
+      <div class="d-flex align-items-center gap-3 p-3 rounded-4 mb-4 flex-wrap" style="background:#f2f7f5;border:1px solid #d5e5de;">
+        <div id="pf-avatar-preview">${avatarHtml(me.photoUrl, me.initials, 'ab-avatar-lg', me.fullName)}</div>
+        <div class="flex-grow-1">
+          <div class="fw-bold small mb-1" style="color:#123B36;">${isSeeker ? 'Job Seeker Profile Photo' : 'Profile Photo'}</div>
+          <div class="text-muted mb-2" style="font-size:12px;">JPG, PNG or WebP &middot; Max 5 MB${isSeeker ? ' &middot; Shown to employers when you apply.' : ''}</div>
+          <div class="d-flex gap-2 flex-wrap">
+            <input type="file" id="pf-photo-input" class="d-none" accept="image/png,image/jpeg,image/webp" onchange="uploadProfilePhoto(this)" />
+            <button type="button" class="btn btn-teal btn-sm px-3" onclick="document.getElementById('pf-photo-input').click()"><i class="bi bi-camera me-1"></i>${me.photoUrl ? 'Change Photo' : 'Upload Photo'}</button>
+            ${me.photoUrl ? `<button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="removeProfilePhoto()"><i class="bi bi-trash me-1"></i>Remove</button>` : ''}
+          </div>
+        </div>
+      </div>
       <form onsubmit="saveProfile(event)" class="row g-3">
         <div class="col-md-6"><label class="form-label small fw-semibold">Full Name</label><input id="pf-name" class="form-control" value="${AB.esc(me.fullName)}" required /></div>
         <div class="col-md-6"><label class="form-label small fw-semibold">Phone</label><input id="pf-phone" class="form-control" value="${AB.esc(me.phone)}" /></div>
         <div class="col-12"><label class="form-label small fw-semibold">Email</label><input class="form-control" value="${AB.esc(me.email)}" disabled /></div>
         <div class="col-md-6"><label class="form-label small fw-semibold">Region</label><input id="pf-reg" class="form-control" value="${AB.esc(me.region)}" /></div>
         <div class="col-md-6"><label class="form-label small fw-semibold">City</label><input id="pf-city" class="form-control" value="${AB.esc(me.city)}" /></div>
+        ${isSeeker ? `
+        <div class="col-md-6"><label class="form-label small fw-semibold">Professional Headline</label><input id="pf-headline" class="form-control" value="${AB.esc(me.headline || '')}" placeholder="e.g. Senior Java Developer" /></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Education</label><input id="pf-edu" class="form-control" value="${AB.esc(me.education || '')}" placeholder="e.g. BSc Computer Science" /></div>
+        <div class="col-12"><label class="form-label small fw-semibold">Key Skills</label><input id="pf-skills" class="form-control" value="${AB.esc(me.skills || '')}" placeholder="Java, HTML, CSS, JavaScript, SQL" /></div>` : ''}
         <div class="col-12"><label class="form-label small fw-semibold">Bio</label><textarea id="pf-bio" class="form-control" rows="3">${AB.esc(me.bio)}</textarea></div>
-        <div class="col-12"><button class="btn btn-teal" type="submit">Save Profile</button></div>
+        <div class="col-12"><button class="btn btn-teal px-4" type="submit">Save Profile</button></div>
       </form>
     </div></div>
     <div class="col-lg-6 d-grid gap-3">
@@ -444,8 +555,70 @@ async function viewProfile(box) {
           ${sessions.map(s => `<tr><td class="small">${AB.esc(s.deviceInfo)}</td><td>${s.current ? '<span class="badge bg-success-subtle text-success">Current</span>' : '<span class="badge bg-secondary-subtle text-secondary">Active</span>'}</td><td class="small text-muted text-nowrap">${AB.esc(String(s.createdAt).slice(0,16).replace('T', ' '))}</td></tr>`).join('')}
         </tbody></table></div>
       </div>
+      <div class="ab-card p-4">
+        <h6 class="fw-bold mb-2">Account Status &amp; Preferences</h6>
+        <div class="mb-3 small">${me.emailVerified
+          ? '<span class="badge bg-success-subtle text-success"><i class="bi bi-patch-check-fill me-1"></i>Email Verified</span>'
+          : `<form class="d-flex gap-2 align-items-center" onsubmit="DF.verifyEmailCode(event)"><input id="ve-code" class="form-control form-control-sm mono" maxlength="6" placeholder="6-digit verify code" style="max-width:170px;" required /><button class="btn btn-teal btn-sm px-3" type="submit">Verify Email</button></form>`}
+        </div>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <button class="btn btn-soft-light btn-sm" onclick="DF.exportMyJson()"><i class="bi bi-filetype-json me-1"></i>Export My Data (JSON)</button>
+          <button class="btn btn-soft-light btn-sm" onclick="DF.resetUiPrefs()"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset Layout</button>
+          <button class="btn btn-soft-light btn-sm" onclick="DF.openHelp()"><i class="bi bi-keyboard me-1"></i>Shortcuts</button>
+        </div>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top small">
+          <div class="d-flex align-items-center gap-1"><span class="text-muted me-1">Accent:</span>
+            <button type="button" class="dp-swatch" style="background:#3E8E7E;" title="Emerald" onclick="DP.applyAccent('emerald')"></button>
+            <button type="button" class="dp-swatch" style="background:#1d5b52;" title="Deep Pine" onclick="DP.applyAccent('pine')"></button>
+            <button type="button" class="dp-swatch" style="background:#2563eb;" title="Ocean" onclick="DP.applyAccent('ocean')"></button>
+            <button type="button" class="dp-swatch" style="background:#b45309;" title="Amber" onclick="DP.applyAccent('amber')"></button>
+          </div>
+          <div class="btn-group btn-group-sm">
+            <button type="button" class="btn btn-soft-light" onclick="DP.applyFontSize('sm')">A-</button>
+            <button type="button" class="btn btn-soft-light" onclick="DP.applyFontSize('md')">A</button>
+            <button type="button" class="btn btn-soft-light" onclick="DP.applyFontSize('lg')">A+</button>
+          </div>
+        </div>
+      </div>
     </div></div>`;
 }
-async function saveProfile(e) { e.preventDefault(); await AB.api('/auth/profile', { method: 'PUT', body: { fullName: document.getElementById('pf-name').value, phone: document.getElementById('pf-phone').value, region: document.getElementById('pf-reg').value, city: document.getElementById('pf-city').value, bio: document.getElementById('pf-bio').value } }); AB.toast('Profile updated!'); openSection('profile'); }
+async function uploadProfilePhoto(input) {
+  if (!input.files || !input.files.length) return;
+  const file = input.files[0];
+  if (file.size > 5 * 1024 * 1024) return AB.toast('Profile photo must be 5 MB or smaller.', 'danger');
+  const fd = new FormData();
+  fd.append('photo', file);
+  try {
+    const updated = await AB.api('/auth/profile/photo', { method: 'POST', body: fd });
+    curUser = updated; AB.saveSession(AB.token(), updated);
+    renderSidebarAvatar();
+    AB.toast('Profile photo updated!');
+    openSection('profile');
+  } catch (err) { AB.toast(err.message, 'danger'); }
+}
+async function removeProfilePhoto() {
+  try {
+    const updated = await AB.api('/auth/profile/photo', { method: 'DELETE' });
+    curUser = updated; AB.saveSession(AB.token(), updated);
+    renderSidebarAvatar();
+    AB.toast('Profile photo removed.');
+    openSection('profile');
+  } catch (err) { AB.toast(err.message, 'danger'); }
+}
+async function saveProfile(e) {
+  e.preventDefault();
+  const body = {
+    fullName: document.getElementById('pf-name').value,
+    phone: document.getElementById('pf-phone').value,
+    region: document.getElementById('pf-reg').value,
+    city: document.getElementById('pf-city').value,
+    bio: document.getElementById('pf-bio').value
+  };
+  if (document.getElementById('pf-headline')) body.headline = document.getElementById('pf-headline').value;
+  if (document.getElementById('pf-edu')) body.education = document.getElementById('pf-edu').value;
+  if (document.getElementById('pf-skills')) body.skills = document.getElementById('pf-skills').value;
+  await AB.api('/auth/profile', { method: 'PUT', body });
+  AB.toast('Profile updated!'); openSection('profile');
+}
 async function changePw(e) { e.preventDefault(); if (document.getElementById('cp-new').value !== document.getElementById('cp-new2').value) return AB.toast('Passwords do not match.', 'danger'); const r = await AB.api('/auth/change-password', { method: 'PUT', body: { currentPassword: document.getElementById('cp-old').value, newPassword: document.getElementById('cp-new').value } }); AB.toast(`Password updated! Signed out ${r.revokedSessions} other device(s).`); openSection('profile'); }
 async function revokeOthers() { const r = await AB.api('/auth/sessions/revoke-others', { method: 'POST' }); AB.toast(`Signed out ${r.revoked} other device(s).`); openSection('profile'); }

@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS user_profiles (
     address VARCHAR(255),
     bio TEXT,
     avatar_initials VARCHAR(8),
+    photo_stored_name VARCHAR(255),
     CONSTRAINT fk_profile_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 

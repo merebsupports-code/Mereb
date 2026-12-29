@@ -9,9 +9,11 @@ import com.addisbridge.service.PlatformService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -161,6 +163,33 @@ public class AuthController {
         return userDto(u);
     }
 
+    @PostMapping(value = "/profile/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Map<String, Object> uploadPhoto(Authentication auth, @RequestParam("photo") MultipartFile photo) {
+        AuthUser au = (AuthUser) auth.getPrincipal();
+        User u = userRepo.findById(au.id()).orElseThrow();
+        UserProfile p = profileRepo.findByUserId(u.getId()).orElseGet(() -> { UserProfile np = new UserProfile(); np.setUser(u); np.setFullName(u.getEmail()); return np; });
+        String old = p.getPhotoStoredName();
+        PlatformService.SavedFile saved = platform.storeImage(photo);
+        p.setPhotoStoredName(saved.storedName());
+        profileRepo.save(p);
+        platform.deleteFileQuietly(old);
+        platform.audit(u.getEmail(), u.getRole().getName(), "PROFILE_PHOTO_UPDATED", "USER", u.getId(), saved.originalName());
+        return userDto(u);
+    }
+
+    @DeleteMapping("/profile/photo")
+    public Map<String, Object> removePhoto(Authentication auth) {
+        AuthUser au = (AuthUser) auth.getPrincipal();
+        User u = userRepo.findById(au.id()).orElseThrow();
+        profileRepo.findByUserId(u.getId()).ifPresent(p -> {
+            platform.deleteFileQuietly(p.getPhotoStoredName());
+            p.setPhotoStoredName(null);
+            profileRepo.save(p);
+        });
+        platform.audit(u.getEmail(), u.getRole().getName(), "PROFILE_PHOTO_REMOVED", "USER", u.getId(), "Removed avatar");
+        return userDto(u);
+    }
+
     @PutMapping("/change-password")
     public Map<String, Object> changePassword(Authentication auth, @RequestBody Map<String, String> body) {
         AuthUser au = (AuthUser) auth.getPrincipal();
@@ -268,12 +297,18 @@ public class AuthController {
         m.put("city", p != null ? Objects.toString(p.getCity(), "") : "");
         m.put("bio", p != null ? Objects.toString(p.getBio(), "") : "");
         m.put("initials", p != null ? Objects.toString(p.getAvatarInitials(), "AB") : "AB");
+        m.put("photoUrl", (p != null && p.getPhotoStoredName() != null && !p.getPhotoStoredName().isBlank())
+                ? "/api/users/" + u.getId() + "/photo?v=" + p.getPhotoStoredName() : "");
         employerRepo.findByUserId(u.getId()).ifPresent(e -> { m.put("organizationName", e.getCompanyName()); m.put("verificationStatus", e.getVerificationStatus()); });
         agencyRepo.findByUserId(u.getId()).ifPresent(a -> { m.put("organizationName", a.getAgencyName()); m.put("verificationStatus", a.getVerificationStatus()); });
         instRepo.findByUserId(u.getId()).ifPresent(i -> { m.put("organizationName", i.getInstitutionName()); m.put("verificationStatus", i.getVerificationStatus()); });
         supplierRepo.findByUserId(u.getId()).ifPresent(s -> { m.put("organizationName", s.getCompanyName()); m.put("verificationStatus", s.getVerificationStatus()); });
         contractorRepo.findByUserId(u.getId()).ifPresent(c -> { m.put("organizationName", c.getCompanyName()); m.put("verificationStatus", c.getVerificationStatus()); });
-        seekerRepo.findByUserId(u.getId()).ifPresent(js -> { m.put("skills", Objects.toString(js.getSkills(), "")); m.put("headline", Objects.toString(js.getHeadline(), "")); });
+        seekerRepo.findByUserId(u.getId()).ifPresent(js -> {
+            m.put("skills", Objects.toString(js.getSkills(), ""));
+            m.put("headline", Objects.toString(js.getHeadline(), ""));
+            m.put("education", Objects.toString(js.getEducation(), ""));
+        });
         return m;
     }
 

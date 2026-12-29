@@ -19,6 +19,8 @@ public class UserProfile {
     private String bio;
     @Column(name = "avatar_initials", length = 8)
     private String avatarInitials;
+    @Column(name = "photo_stored_name", length = 255)
+    private String photoStoredName;
 
     public Long getId() { return id; }
     public User getUser() { return user; }
@@ -37,4 +39,6 @@ public class UserProfile {
     public void setBio(String bio) { this.bio = bio; }
     public String getAvatarInitials() { return avatarInitials; }
     public void setAvatarInitials(String avatarInitials) { this.avatarInitials = avatarInitials; }
+    public String getPhotoStoredName() { return photoStoredName; }
+    public void setPhotoStoredName(String photoStoredName) { this.photoStoredName = photoStoredName; }
 }
