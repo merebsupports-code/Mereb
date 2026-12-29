@@ -1,10 +1,10 @@
 # Complete Technical & Academic Documentation
-## Integrated Online Job Recruitment, Employment & E-Bidding Management System (**AddisBridge**)
+## Integrated Online Job Recruitment, Employment & E-Bidding Management System (**Mereb**)
 
 ---
 
 ## 1. Project Proposal
-Organizations across government and private sectors rely on fragmented manual tools for hiring employees and conducting procurement tenders. **AddisBridge** unifies online job recruitment, employment contract lifecycle management, electronic tender advertisement, AES-256-GCM encrypted sealed bidding, committee-based bid evaluation, and formal bid acceptance/awards into one secure web-based platform denominated in **ETB (Ethiopian Birr)**.
+Organizations across government and private sectors rely on fragmented manual tools for hiring employees and conducting procurement tenders. **Mereb** unifies online job recruitment, employment contract lifecycle management, electronic tender advertisement, AES-256-GCM encrypted sealed bidding, committee-based bid evaluation, and formal bid acceptance/awards into one secure web-based platform denominated in **ETB (Ethiopian Birr)**.
 
 ---
 

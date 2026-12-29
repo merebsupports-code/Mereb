@@ -1,4 +1,4 @@
-# Integrated Online Job Recruitment, Employment & E-Bidding Management System (**AddisBridge**)
+# Integrated Online Job Recruitment, Employment & E-Bidding Management System (**Mereb**)
 
 A complete, modern, secure full-stack web application built with **HTML5, CSS3, Bootstrap 5, JavaScript, Java 21, Spring Boot 3.4, Spring Data JPA, Spring Security, REST APIs, and MySQL 8.0** (with a zero-setup free **H2 MySQL-mode** local profile).
 

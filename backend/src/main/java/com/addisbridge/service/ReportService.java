@@ -22,12 +22,12 @@ public class ReportService {
         PdfWriter.getInstance(doc, out);
         doc.open();
 
-        Font brandFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18, new Color(15, 23, 42));
-        Font subFont = FontFactory.getFont(FontFactory.HELVETICA, 9.5f, new Color(100, 116, 139));
+        Font brandFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18, new Color(18, 59, 54));
+        Font subFont = FontFactory.getFont(FontFactory.HELVETICA, 9.5f, new Color(91, 114, 110));
         Font hFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, Color.WHITE);
-        Font cFont = FontFactory.getFont(FontFactory.HELVETICA, 8.5f, new Color(30, 41, 59));
+        Font cFont = FontFactory.getFont(FontFactory.HELVETICA, 8.5f, new Color(46, 74, 70));
 
-        doc.add(new Paragraph("AddisBridge — " + title, brandFont));
+        doc.add(new Paragraph("Mereb — " + title, brandFont));
         doc.add(new Paragraph(subtitle + "  |  Generated: " + LocalDateTime.now().withNano(0), subFont));
         doc.add(new Paragraph(" "));
 
@@ -35,7 +35,7 @@ public class ReportService {
         table.setWidthPercentage(100);
         for (String h : headers) {
             PdfPCell cell = new PdfPCell(new Phrase(h, hFont));
-            cell.setBackgroundColor(new Color(15, 118, 110));
+            cell.setBackgroundColor(new Color(62, 142, 126));
             cell.setPadding(6);
             table.addCell(cell);
         }
@@ -59,9 +59,9 @@ public class ReportService {
         Document doc = new Document(PageSize.A4, 48, 48, 52, 48);
         PdfWriter.getInstance(doc, out);
         doc.open();
-        doc.add(new Paragraph("AddisBridge — Integrated Recruitment & E-Bidding Portal",
-                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, new Color(15, 118, 110))));
-        doc.add(new Paragraph(title, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 17, new Color(15, 23, 42))));
+        doc.add(new Paragraph("Mereb — Integrated Recruitment & E-Bidding Portal",
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, new Color(62, 142, 126))));
+        doc.add(new Paragraph(title, FontFactory.getFont(FontFactory.HELVETICA_BOLD, 17, new Color(18, 59, 54))));
         doc.add(new Paragraph(" "));
         doc.add(new Paragraph(bodyText, FontFactory.getFont(FontFactory.TIMES_ROMAN, 11.5f, new Color(30, 41, 59))));
         if (footerHash != null && !footerHash.isBlank()) {

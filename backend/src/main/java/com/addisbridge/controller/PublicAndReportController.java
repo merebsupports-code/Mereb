@@ -39,7 +39,7 @@ public class PublicAndReportController {
 
     @GetMapping("/public/health")
     public Map<String, Object> health() {
-        return Map.of("status", "UP", "service", "AddisBridge Job & E-Bidding System", "currency", "ETB");
+        return Map.of("status", "UP", "service", "Mereb Job & E-Bidding System", "currency", "ETB");
     }
 
     @GetMapping("/public/stats")
@@ -104,7 +104,7 @@ public class PublicAndReportController {
                             List.of("Employees", String.valueOf(empRepo.count()))));
         };
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"addisbridge-" + type + ".pdf\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"mereb-" + type + ".pdf\"")
                 .contentType(MediaType.APPLICATION_PDF)
                 .body(bytes);
     }
@@ -145,7 +145,7 @@ public class PublicAndReportController {
                     )).toList());
         };
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"addisbridge-" + type + ".xls\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"mereb-" + type + ".xls\"")
                 .contentType(MediaType.parseMediaType("application/vnd.ms-excel"))
                 .body(bytes);
     }

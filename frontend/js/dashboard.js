@@ -1,4 +1,4 @@
-/* AddisBridge — Modern Role-Based Dashboard (All 10 Roles) */
+/* Mereb — Modern Role-Based Dashboard (All 10 Roles) */
 let curUser = AB.user();
 let curSection = '';
 let dm = null;
@@ -112,8 +112,8 @@ async function viewJobs(box) {
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
       <h5 class="fw-bold mb-0">Job Vacancies (${jobs.length})</h5>
       <div class="d-flex gap-2">
-        <button type="button" onclick="AB.downloadReport('jobs/pdf','addisbridge-jobs.pdf')" class="btn btn-outline-danger btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</button>
-        <button type="button" onclick="AB.downloadReport('jobs/excel','addisbridge-jobs.xls')" class="btn btn-outline-success btn-sm"><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
+        <button type="button" onclick="AB.downloadReport('jobs/pdf','mereb-jobs.pdf')" class="btn btn-outline-danger btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</button>
+        <button type="button" onclick="AB.downloadReport('jobs/excel','mereb-jobs.xls')" class="btn btn-outline-success btn-sm"><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
         <button class="btn btn-teal btn-sm" onclick="openJobModal()"><i class="bi bi-plus-lg me-1"></i>Post Job</button>
       </div>
     </div>
@@ -161,7 +161,7 @@ async function viewApplications(box) {
   const isSeeker = curUser.role === 'JOB_SEEKER';
   box.innerHTML = `<div class="ab-card p-4">
     <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold mb-0">Applications (${apps.length})</h5>
-      <div class="d-flex gap-2"><button type="button" onclick="AB.downloadReport('applications/pdf','addisbridge-applications.pdf')" class="btn btn-outline-danger btn-sm">PDF</button><button type="button" onclick="AB.downloadReport('applications/excel','addisbridge-applications.xls')" class="btn btn-outline-success btn-sm">Excel</button></div>
+      <div class="d-flex gap-2"><button type="button" onclick="AB.downloadReport('applications/pdf','mereb-applications.pdf')" class="btn btn-outline-danger btn-sm">PDF</button><button type="button" onclick="AB.downloadReport('applications/excel','mereb-applications.xls')" class="btn btn-outline-success btn-sm">Excel</button></div>
     </div>
     <div class="table-responsive"><table class="table table-hover align-middle mb-0">
       <thead class="table-light"><tr><th>Candidate</th><th>Job</th><th>Expected ETB</th><th>CV</th><th>Interview</th><th>Status</th><th>Action</th></tr></thead>
@@ -192,7 +192,7 @@ async function viewContracts(box) {
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
       <h5 class="fw-bold mb-0">Employment Contracts (${rows.length})</h5>
       <div class="d-flex gap-2">
-        <button type="button" onclick="AB.downloadReport('contracts/pdf','addisbridge-contracts.pdf')" class="btn btn-outline-danger btn-sm">PDF Report</button>
+        <button type="button" onclick="AB.downloadReport('contracts/pdf','mereb-contracts.pdf')" class="btn btn-outline-danger btn-sm">PDF Report</button>
         ${isEmp ? `<button class="btn btn-teal btn-sm" onclick="openContractModal()">+ Hire &amp; Issue Contract</button>` : ''}
       </div>
     </div>
@@ -235,8 +235,8 @@ async function viewTenders(box) {
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
       <h5 class="fw-bold mb-0">Electronic Tenders (${list.length})</h5>
       <div class="d-flex gap-2">
-        <button type="button" onclick="AB.downloadReport('tenders/pdf','addisbridge-tenders.pdf')" class="btn btn-outline-danger btn-sm">PDF</button>
-        <button type="button" onclick="AB.downloadReport('tenders/excel','addisbridge-tenders.xls')" class="btn btn-outline-success btn-sm">Excel</button>
+        <button type="button" onclick="AB.downloadReport('tenders/pdf','mereb-tenders.pdf')" class="btn btn-outline-danger btn-sm">PDF</button>
+        <button type="button" onclick="AB.downloadReport('tenders/excel','mereb-tenders.xls')" class="btn btn-outline-success btn-sm">Excel</button>
         ${canCreate ? `<button class="btn btn-teal btn-sm" onclick="openTenderModal()">+ Publish Tender</button>` : ''}
       </div>
     </div>
@@ -335,8 +335,8 @@ async function viewAudit(box) {
       <h5 class="fw-bold mb-0">Activity &amp; Audit Logs</h5>
       <div class="d-flex gap-2">
         <button class="btn btn-teal btn-sm" onclick="verifyChain()"><i class="bi bi-shield-check me-1"></i>Verify Integrity</button>
-        <button type="button" onclick="AB.downloadReport('audit/pdf','addisbridge-audit.pdf')" class="btn btn-outline-danger btn-sm">PDF</button>
-        <button type="button" onclick="AB.downloadReport('audit/excel','addisbridge-audit.xls')" class="btn btn-outline-success btn-sm">Excel</button>
+        <button type="button" onclick="AB.downloadReport('audit/pdf','mereb-audit.pdf')" class="btn btn-outline-danger btn-sm">PDF</button>
+        <button type="button" onclick="AB.downloadReport('audit/excel','mereb-audit.xls')" class="btn btn-outline-success btn-sm">Excel</button>
       </div>
     </div>
     <div id="chain-res"></div>
@@ -365,8 +365,8 @@ function viewReports(box) {
     <div class="col-md-6 col-lg-4"><div class="ab-card p-4 h-100 d-flex flex-column justify-content-between">
       <div><h6 class="fw-bold">${title}</h6><p class="small text-muted">${desc}</p></div>
       <div class="d-flex gap-2 mt-3">
-        <button type="button" onclick="AB.downloadReport('${t}/pdf','addisbridge-${t}.pdf')" class="btn btn-outline-danger btn-sm flex-fill"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</button>
-        <button type="button" onclick="AB.downloadReport('${t}/excel','addisbridge-${t}.xls')" class="btn btn-outline-success btn-sm flex-fill"><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
+        <button type="button" onclick="AB.downloadReport('${t}/pdf','mereb-${t}.pdf')" class="btn btn-outline-danger btn-sm flex-fill"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</button>
+        <button type="button" onclick="AB.downloadReport('${t}/excel','mereb-${t}.xls')" class="btn btn-outline-success btn-sm flex-fill"><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
       </div>
     </div></div>`).join('')}</div>`;
 }

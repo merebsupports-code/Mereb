@@ -1,4 +1,4 @@
-/* AddisBridge — Shared Frontend Utilities & API Client */
+/* Mereb — Shared Frontend Utilities & API Client */
 const AB = {
   esc(v) {
     if (v === null || v === undefined) return '';
@@ -98,7 +98,7 @@ const AB = {
     }
   },
   downloadReport(path, filename) {
-    const fallback = 'addisbridge-' + path.replace(/\//g, '-').replace(/-excel$/, '.xls').replace(/-pdf$/, '.pdf');
+    const fallback = 'mereb-' + path.replace(/\//g, '-').replace(/-excel$/, '.xls').replace(/-pdf$/, '.pdf');
     return AB.downloadFile('/api/reports/' + path, filename || fallback);
   },
   async logout() {
@@ -114,7 +114,7 @@ const AB = {
       <nav class="navbar navbar-expand-lg ab-navbar sticky-top">
         <div class="container">
           <a class="ab-wordmark" href="/index.html">
-            AddisBridge<span class="dot">.</span>
+            Mereb<span class="dot">.</span>
           </a>
           <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
@@ -145,7 +145,7 @@ const AB = {
         <div class="container">
           <div class="row g-4">
             <div class="col-lg-5">
-              <div class="ab-wordmark mb-2">AddisBridge<span class="dot">.</span></div>
+              <div class="ab-wordmark mb-2">Mereb<span class="dot">.</span></div>
               <p class="small mb-2" style="max-width:340px;">Online job recruitment, employment management, and transparent electronic bidding in one place.</p>
               <div class="small fw-semibold text-violet"><i class="bi bi-shield-check me-1"></i>Secure Accounts &amp; Confidential Bidding</div>
             </div>
@@ -168,13 +168,13 @@ const AB = {
             <div class="col-lg-3">
               <h6 class="mb-2">Contact</h6>
               <p class="small mb-1"><i class="bi bi-geo-alt me-1 text-violet"></i> Bole Sub-City, Addis Ababa, Ethiopia</p>
-              <p class="small mb-1"><i class="bi bi-envelope me-1 text-violet"></i> support@addisbridge.et</p>
+              <p class="small mb-1"><i class="bi bi-envelope me-1 text-violet"></i> support@mereb.et</p>
               <p class="small mb-0"><i class="bi bi-telephone me-1 text-violet"></i> +251-11-550-0100</p>
             </div>
           </div>
           <hr class="my-4" style="border-color:#A9CDB8;" />
           <div class="d-flex justify-content-between flex-wrap gap-2 small">
-            <span>&copy; 2026 AddisBridge. All rights reserved.</span>
+            <span>&copy; 2026 Mereb. All rights reserved.</span>
             <span>All amounts displayed in Ethiopian Birr (ETB)</span>
           </div>
         </div>
