@@ -62,10 +62,51 @@ const AB = {
     area.appendChild(el);
     setTimeout(() => el.remove(), 4000);
   },
+  cleanPlain(v) {
+    return String(v || '')
+      .replace(/\*\*/g, '')
+      .replace(/^\s*[-*•]\s+/gm, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  },
   excerpt(v, max = 120) {
-    const s = String(v || '').trim();
+    const s = AB.cleanPlain(v);
     if (s.length <= max) return AB.esc(s);
     return AB.esc(s.slice(0, max).replace(/[\s.,;:!?-]+$/, '')) + '…';
+  },
+  formatText(v) {
+    // XSS-safe formatter: escapes HTML first, then renders **bold** and - bullet lists cleanly
+    let text = String(v || '').trim();
+    if (!text) return '';
+    // Put inline markdown headings and inline " - " list items onto clean lines
+    text = text
+      .replace(/\s+(\*\*[^*]+:\*\*)/g, '\n\n$1\n')
+      .replace(/:\*\*\s+-\s+/g, ':**\n- ')
+      .replace(/\s+-\s+(?=[A-Z0-9])/g, '\n- ');
+    const lines = text.split(/\r?\n/);
+    let html = '';
+    let inList = false;
+    const closeList = () => { if (inList) { html += '</ul>'; inList = false; } };
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line) { closeList(); continue; }
+      const isBullet = /^[-*•]\s+/.test(line);
+      const rendered = AB.esc(isBullet ? line.replace(/^[-*•]\s+/, '') : line)
+        .replace(/\*\*([^*]+)\*\*/g, '<strong class="text-dark">$1</strong>')
+        .replace(/\*\*/g, '');
+      if (isBullet) {
+        if (!inList) { html += '<ul class="mb-3 ps-3 text-secondary small d-grid gap-1">'; inList = true; }
+        html += `<li>${rendered}</li>`;
+      } else {
+        closeList();
+        const isHeading = /^\*\*[^*]+:?\*\*$/.test(line);
+        html += isHeading
+          ? `<h6 class="fw-bold mt-3 mb-2" style="color:#123B36;">${rendered}</h6>`
+          : `<p class="small text-secondary mb-2 lh-base">${rendered}</p>`;
+      }
+    }
+    closeList();
+    return html;
   },
   togglePw(id, btn) {
     const inp = document.getElementById(id);

@@ -25,6 +25,17 @@
     <div class="row g-3" id="jobs-grid"></div>
   </main>
 
+  <div class="modal fade" id="detailModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header border-bottom-0 pb-0">
+      <div>
+        <div class="mono text-muted small mb-1" id="jm-ref"></div>
+        <h4 class="modal-title fw-bold" id="jm-title">Job Details</h4>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body pt-3" id="jm-body"></div>
+  </div></div></div>
+
   <div class="modal fade" id="applyModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
     <div class="modal-header"><h5 class="modal-title fw-bold" id="am-title">Apply</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
     <form class="modal-body" onsubmit="submitApp(event)">
@@ -44,32 +55,80 @@
     const qs = new URLSearchParams(location.search);
     if (qs.get('q')) document.getElementById('fq').value = qs.get('q');
     const modal = new bootstrap.Modal('#applyModal');
+    const dModal = new bootstrap.Modal('#detailModal');
+    let cachedJobs = [];
+
+    function skillChips(raw, limit = 4) {
+      const list = String(raw || '').split(',').map(s => s.trim()).filter(Boolean);
+      if (!list.length) return '';
+      const shown = list.slice(0, limit).map(s => `<span class="badge rounded-pill fw-semibold" style="background:#E4EEEA;color:#123B36;font-size:11px;">${AB.esc(s)}</span>`).join('');
+      const extra = list.length > limit ? `<span class="badge rounded-pill bg-light text-muted border" style="font-size:11px;">+${list.length - limit}</span>` : '';
+      return `<div class="d-flex flex-wrap gap-1 mb-3">${shown}${extra}</div>`;
+    }
 
     async function loadJobs() {
       const p = new URLSearchParams();
       if (document.getElementById('fq').value.trim()) p.set('q', document.getElementById('fq').value.trim());
       if (document.getElementById('fr').value) p.set('region', document.getElementById('fr').value);
       if (document.getElementById('ft').value) p.set('type', document.getElementById('ft').value);
-      const jobs = await AB.api('/jobs?' + p.toString());
-      document.getElementById('jobs-grid').innerHTML = jobs.map(j => `
+      cachedJobs = await AB.api('/jobs?' + p.toString());
+      document.getElementById('jobs-grid').innerHTML = cachedJobs.map(j => `
         <div class="col-md-6"><div class="ab-card ab-card-hover p-4 h-100 d-flex flex-column justify-content-between">
           <div>
-            <div class="d-flex justify-content-between mb-2"><div class="d-flex gap-2">${AB.badge(j.employmentType)}<span class="badge bg-light text-dark border">${AB.esc(j.category)}</span></div><span class="mono text-muted">${AB.esc(j.refCode)}</span></div>
-            <h5 class="fw-bold mb-1">${AB.esc(j.title)}</h5>
-            <div class="small text-muted mb-2">${AB.esc(j.organizationName)} · ${AB.esc(j.region)} · Due ${AB.esc(j.deadline)}</div>
-            <p class="small text-secondary">${AB.esc(j.description)}</p>
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <div class="d-flex gap-2 flex-wrap">${AB.badge(j.employmentType)}<span class="badge bg-light text-dark border rounded-pill">${AB.esc(j.category || 'General')}</span>${j.workMode ? `<span class="badge bg-light text-muted border rounded-pill">${AB.esc(j.workMode.replace(/_/g, ' '))}</span>` : ''}</div>
+              <span class="mono text-muted text-nowrap">${AB.esc(j.refCode)}</span>
+            </div>
+            <h5 class="fw-bold mb-1" style="color:#123B36;">${AB.esc(j.title)}</h5>
+            <div class="small text-muted mb-2"><i class="bi bi-building me-1 text-emerald"></i>${AB.esc(j.organizationName)} &middot; ${AB.esc(j.region)} &middot; Due ${AB.esc(j.deadline)}</div>
+            <p class="small text-secondary mb-3">${AB.excerpt(j.description, 135)}</p>
+            ${skillChips(j.skillsRequired, 4)}
           </div>
-          <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-2">
-            <div><div class="fw-bold text-success small">${AB.money(j.salaryMinEtb)} – ${AB.money(j.salaryMaxEtb)}/mo</div><div class="small text-muted">${j.applicationsCount} applicant(s)</div></div>
-            <button class="btn btn-teal btn-sm" onclick="openApply(${j.id}, '${AB.esc(j.title)}')">Apply Now</button>
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto" style="border-color:#e4eeea!important;">
+            <div><div class="fw-bold text-emerald small">${AB.money(j.salaryMinEtb)} – ${AB.money(j.salaryMaxEtb)}/mo</div><div class="small text-muted">${j.applicationsCount} applicant(s)</div></div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="openDetails(${j.id})">Details</button>
+              <button class="btn btn-teal btn-sm px-3" onclick="openApply(${j.id})">Apply Now</button>
+            </div>
           </div>
         </div></div>`).join('') || `<div class="col-12"><div class="ab-card p-5 text-center text-muted">No matching jobs found.</div></div>`;
     }
-    function openApply(id, title) {
+    function openDetails(id) {
+      const j = cachedJobs.find(x => x.id === id);
+      if (!j) return;
+      document.getElementById('jm-ref').textContent = `${j.refCode} · ${j.category || 'General'}`;
+      document.getElementById('jm-title').textContent = j.title;
+      document.getElementById('jm-body').innerHTML = `
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          ${AB.badge(j.employmentType)}
+          <span class="badge bg-light text-dark border rounded-pill"><i class="bi bi-geo-alt me-1"></i>${AB.esc(j.region)}</span>
+          <span class="badge bg-light text-dark border rounded-pill"><i class="bi bi-laptop me-1"></i>${AB.esc(String(j.workMode || 'ON_SITE').replace(/_/g, ' '))}</span>
+          <span class="badge bg-light text-dark border rounded-pill"><i class="bi bi-people me-1"></i>${j.vacancies || 1} opening(s)</span>
+          <span class="badge bg-light text-dark border rounded-pill"><i class="bi bi-calendar-event me-1"></i>Due ${AB.esc(j.deadline)}</span>
+        </div>
+        <div class="p-3 rounded-4 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2" style="background:#E4EEEA;">
+          <div>
+            <div class="small text-muted">Monthly Compensation</div>
+            <div class="fw-bold fs-5" style="color:#123B36;">${AB.money(j.salaryMinEtb)} – ${AB.money(j.salaryMaxEtb)} <span class="small fw-normal">/ month</span></div>
+          </div>
+          <div class="small text-muted"><i class="bi bi-building me-1"></i><strong>${AB.esc(j.organizationName)}</strong></div>
+        </div>
+        <h6 class="fw-bold mb-2" style="color:#123B36;">About This Role</h6>
+        <div class="mb-3">${AB.formatText(j.description)}</div>
+        ${j.requirements ? `<h6 class="fw-bold mb-2" style="color:#123B36;">Requirements</h6><div class="mb-3">${AB.formatText(j.requirements)}</div>` : ''}
+        ${j.skillsRequired ? `<h6 class="fw-bold mb-2" style="color:#123B36;">Skills</h6>${skillChips(j.skillsRequired, 12)}` : ''}
+        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+          <span class="small text-muted">${j.applicationsCount} applicant(s) so far</span>
+          <button class="btn btn-teal px-4" onclick="dModal.hide();openApply(${j.id})">Apply Now <i class="bi bi-arrow-right ms-1"></i></button>
+        </div>`;
+      dModal.show();
+    }
+    function openApply(id) {
+      const j = cachedJobs.find(x => x.id === id);
       if (!AB.user()) return location.href = '/login.html';
       if (AB.user().role !== 'JOB_SEEKER') return AB.toast('Sign in as a Job Seeker to apply.', 'warning');
       document.getElementById('am-id').value = id;
-      document.getElementById('am-title').textContent = 'Apply — ' + title;
+      document.getElementById('am-title').textContent = 'Apply — ' + (j ? j.title : '');
       modal.show();
     }
     async function submitApp(e) {

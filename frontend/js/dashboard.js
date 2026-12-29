@@ -106,52 +106,79 @@ async function viewOverview(box) {
 }
 
 // ---- JOBS ----
+let dashJobs = [];
 async function viewJobs(box) {
-  const jobs = await AB.api('/jobs?mine=true');
+  dashJobs = await AB.api('/jobs?mine=true');
   box.innerHTML = `<div class="ab-card p-4">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-      <h5 class="fw-bold mb-0">Job Vacancies (${jobs.length})</h5>
+      <h5 class="fw-bold mb-0">Job Vacancies (${dashJobs.length})</h5>
       <div class="d-flex gap-2">
-        <button type="button" onclick="AB.downloadReport('jobs/pdf','mereb-jobs.pdf')" class="btn btn-outline-danger btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</button>
-        <button type="button" onclick="AB.downloadReport('jobs/excel','mereb-jobs.xls')" class="btn btn-outline-success btn-sm"><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
-        <button class="btn btn-teal btn-sm" onclick="openJobModal()"><i class="bi bi-plus-lg me-1"></i>Post Job</button>
+        <button type="button" onclick="AB.downloadReport('jobs/pdf','mereb-jobs.pdf')" class="btn btn-outline-danger btn-sm rounded-pill px-3"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</button>
+        <button type="button" onclick="AB.downloadReport('jobs/excel','mereb-jobs.xls')" class="btn btn-outline-success btn-sm rounded-pill px-3"><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
+        <button class="btn btn-teal btn-sm px-3" onclick="openJobModal()"><i class="bi bi-plus-lg me-1"></i>Post Job</button>
       </div>
     </div>
     <div class="table-responsive"><table class="table table-hover align-middle mb-0">
       <thead class="table-light"><tr><th>Ref</th><th>Title</th><th>Region</th><th>Salary ETB</th><th>Apps</th><th>Status</th><th>Action</th></tr></thead>
-      <tbody>${jobs.map(j => `<tr>
+      <tbody>${dashJobs.map(j => `<tr>
         <td class="mono">${AB.esc(j.refCode)}</td>
         <td><strong>${AB.esc(j.title)}</strong><div class="small text-muted">${AB.esc(j.organizationName)} · Due ${j.deadline}</div></td>
-        <td>${AB.esc(j.region)}</td><td class="small">${AB.money(j.salaryMinEtb)}–${AB.money(j.salaryMaxEtb)}</td>
+        <td>${AB.esc(j.region)}</td><td class="small text-nowrap">${AB.money(j.salaryMinEtb)}–${AB.money(j.salaryMaxEtb)}</td>
         <td>${j.applicationsCount}</td><td>${AB.badge(j.status)}</td>
-        <td><button class="btn btn-sm btn-outline-danger" onclick="delJob(${j.id})"><i class="bi bi-trash"></i></button></td>
+        <td><div class="d-flex gap-1">
+          <button class="btn btn-sm btn-outline-teal" title="Edit job" aria-label="Edit job" onclick="openJobModal(${j.id})"><i class="bi bi-pencil"></i></button>
+          <button class="btn btn-sm btn-outline-danger rounded-pill" title="Delete job" aria-label="Delete job" onclick="delJob(${j.id})"><i class="bi bi-trash"></i></button>
+        </div></td>
       </tr>`).join('') || '<tr><td colspan="7" class="text-muted text-center py-4">No jobs posted yet.</td></tr>'}</tbody>
     </table></div></div>`;
 }
-function openJobModal() {
-  document.getElementById('dm-title').textContent = 'Publish New Job Vacancy';
-  document.getElementById('dm-body').innerHTML = `<form onsubmit="createJob(event)" class="row g-3">
-    <div class="col-12"><label class="form-label small fw-semibold">Job Title *</label><input id="nj-title" class="form-control" required /></div>
-    <div class="col-md-6"><label class="form-label small fw-semibold">Organization *</label><input id="nj-org" class="form-control" value="${AB.esc(curUser.organizationName || '')}" required /></div>
-    <div class="col-md-6"><label class="form-label small fw-semibold">Region</label><select id="nj-reg" class="form-select"><option>Addis Ababa</option><option>Oromia</option><option>Hawassa</option><option>Amhara</option></select></div>
-    <div class="col-md-4"><label class="form-label small fw-semibold">Min ETB</label><input id="nj-min" type="number" class="form-control" value="40000" /></div>
-    <div class="col-md-4"><label class="form-label small fw-semibold">Max ETB</label><input id="nj-max" type="number" class="form-control" value="65000" /></div>
-    <div class="col-md-4"><label class="form-label small fw-semibold">Deadline *</label><input id="nj-dl" type="date" class="form-control" value="2027-03-01" required /></div>
-    <div class="col-12"><label class="form-label small fw-semibold">Skills</label><input id="nj-skills" class="form-control" placeholder="Java, SQL, Bootstrap" /></div>
-    <div class="col-12"><label class="form-label small fw-semibold">Description *</label><textarea id="nj-desc" class="form-control" rows="3" required></textarea></div>
-    <div class="col-12"><button class="btn btn-teal w-100" type="submit">Publish Job</button></div>
+function openJobModal(id = null) {
+  const j = id ? dashJobs.find(x => x.id === id) : null;
+  document.getElementById('dm-title').textContent = j ? `Edit Job — ${j.refCode}` : 'Publish New Job Vacancy';
+  const sel = (val, cur) => val === cur ? 'selected' : '';
+  document.getElementById('dm-body').innerHTML = `<form onsubmit="saveJob(event, ${j ? j.id : 'null'})" class="row g-3">
+    <div class="col-md-8"><label class="form-label small fw-semibold">Job Title *</label><input id="nj-title" class="form-control" value="${AB.esc(j ? j.title : '')}" required /></div>
+    <div class="col-md-4"><label class="form-label small fw-semibold">Status</label><select id="nj-status" class="form-select"><option value="OPEN" ${sel('OPEN', j ? j.status : 'OPEN')}>OPEN</option><option value="CLOSED" ${sel('CLOSED', j ? j.status : '')}>CLOSED</option></select></div>
+    <div class="col-md-6"><label class="form-label small fw-semibold">Organization *</label><input id="nj-org" class="form-control" value="${AB.esc(j ? j.organizationName : (curUser.organizationName || ''))}" required /></div>
+    <div class="col-md-6"><label class="form-label small fw-semibold">Region</label><select id="nj-reg" class="form-select">${['Addis Ababa','Oromia','Hawassa','Amhara','Dire Dawa','Tigray'].map(r => `<option ${sel(r, j ? j.region : 'Addis Ababa')}>${r}</option>`).join('')}</select></div>
+    <div class="col-md-4"><label class="form-label small fw-semibold">Employment Type</label><select id="nj-type" class="form-select"><option value="FULL_TIME" ${sel('FULL_TIME', j ? j.employmentType : 'FULL_TIME')}>Full Time</option><option value="PART_TIME" ${sel('PART_TIME', j ? j.employmentType : '')}>Part Time</option><option value="CONTRACT" ${sel('CONTRACT', j ? j.employmentType : '')}>Contract</option><option value="INTERNSHIP" ${sel('INTERNSHIP', j ? j.employmentType : '')}>Internship</option></select></div>
+    <div class="col-md-4"><label class="form-label small fw-semibold">Work Mode</label><select id="nj-mode" class="form-select"><option value="ON_SITE" ${sel('ON_SITE', j ? j.workMode : 'ON_SITE')}>On Site</option><option value="HYBRID" ${sel('HYBRID', j ? j.workMode : '')}>Hybrid</option><option value="REMOTE" ${sel('REMOTE', j ? j.workMode : '')}>Remote</option></select></div>
+    <div class="col-md-4"><label class="form-label small fw-semibold">Openings</label><input id="nj-vac" type="number" min="1" class="form-control" value="${j ? (j.vacancies || 1) : 1}" /></div>
+    <div class="col-md-4"><label class="form-label small fw-semibold">Min ETB</label><input id="nj-min" type="number" class="form-control" value="${j ? j.salaryMinEtb : 40000}" /></div>
+    <div class="col-md-4"><label class="form-label small fw-semibold">Max ETB</label><input id="nj-max" type="number" class="form-control" value="${j ? j.salaryMaxEtb : 65000}" /></div>
+    <div class="col-md-4"><label class="form-label small fw-semibold">Deadline *</label><input id="nj-dl" type="date" class="form-control" value="${AB.esc(j ? j.deadline : '2027-03-01')}" required /></div>
+    <div class="col-12"><label class="form-label small fw-semibold">Skills (comma separated)</label><input id="nj-skills" class="form-control" value="${AB.esc(j ? j.skillsRequired : '')}" placeholder="HTML, CSS, JavaScript, Java, Spring Boot, MySQL" /></div>
+    <div class="col-12"><label class="form-label small fw-semibold">Description *</label><textarea id="nj-desc" class="form-control" rows="5" placeholder="Describe the role, key responsibilities, and team..." required>${AB.esc(j ? j.description : '')}</textarea></div>
+    <div class="col-12"><label class="form-label small fw-semibold">Requirements &amp; Qualifications</label><textarea id="nj-req" class="form-control" rows="3" placeholder="Education, experience, or tools required...">${AB.esc(j ? j.requirements : '')}</textarea></div>
+    <div class="col-12"><button class="btn btn-teal w-100" type="submit">${j ? 'Save Changes' : 'Publish Job'}</button></div>
   </form>`;
   dm.show();
 }
-async function createJob(e) {
+async function saveJob(e, id) {
   e.preventDefault();
-  await AB.api('/jobs', { method: 'POST', body: {
-    title: document.getElementById('nj-title').value, organizationName: document.getElementById('nj-org').value,
-    region: document.getElementById('nj-reg').value, salaryMinEtb: document.getElementById('nj-min').value,
-    salaryMaxEtb: document.getElementById('nj-max').value, deadline: document.getElementById('nj-dl').value,
-    skillsRequired: document.getElementById('nj-skills').value, description: document.getElementById('nj-desc').value
-  }});
-  dm.hide(); AB.toast('Job published!'); openSection('jobs');
+  const body = {
+    title: document.getElementById('nj-title').value.trim(),
+    status: document.getElementById('nj-status').value,
+    organizationName: document.getElementById('nj-org').value.trim(),
+    region: document.getElementById('nj-reg').value,
+    employmentType: document.getElementById('nj-type').value,
+    workMode: document.getElementById('nj-mode').value,
+    vacancies: Number(document.getElementById('nj-vac').value || 1),
+    salaryMinEtb: document.getElementById('nj-min').value,
+    salaryMaxEtb: document.getElementById('nj-max').value,
+    deadline: document.getElementById('nj-dl').value,
+    skillsRequired: document.getElementById('nj-skills').value.trim(),
+    description: document.getElementById('nj-desc').value.trim(),
+    requirements: document.getElementById('nj-req').value.trim()
+  };
+  if (id) {
+    await AB.api('/jobs/' + id, { method: 'PUT', body });
+    AB.toast('Job updated!');
+  } else {
+    await AB.api('/jobs', { method: 'POST', body });
+    AB.toast('Job published!');
+  }
+  dm.hide(); openSection('jobs');
 }
 async function delJob(id) { if (!confirm('Delete this job?')) return; await AB.api('/jobs/' + id, { method: 'DELETE' }); AB.toast('Job deleted.'); openSection('jobs'); }
 

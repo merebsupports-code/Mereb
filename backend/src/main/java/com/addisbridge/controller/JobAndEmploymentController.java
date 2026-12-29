@@ -88,11 +88,21 @@ public class JobAndEmploymentController {
         Job j = jobRepo.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Job not found"));
         if (!au.isAny("SUPER_ADMIN", "SYSTEM_ADMIN") && !j.getPostedBy().getId().equals(au.id())) throw new ApiException(HttpStatus.FORBIDDEN, "Not your job.");
         if (b.containsKey("title")) j.setTitle(String.valueOf(b.get("title")));
+        if (b.containsKey("organizationName")) j.setOrganizationName(String.valueOf(b.get("organizationName")));
+        if (b.containsKey("employmentType")) j.setEmploymentType(String.valueOf(b.get("employmentType")));
+        if (b.containsKey("workMode")) j.setWorkMode(String.valueOf(b.get("workMode")));
+        if (b.containsKey("region")) j.setRegion(String.valueOf(b.get("region")));
+        if (b.containsKey("vacancies") && b.get("vacancies") != null && !String.valueOf(b.get("vacancies")).isBlank())
+            j.setVacancies(Integer.parseInt(String.valueOf(b.get("vacancies"))));
+        if (b.containsKey("skillsRequired")) j.setSkillsRequired(String.valueOf(b.get("skillsRequired")));
+        if (b.containsKey("requirements")) j.setRequirements(String.valueOf(b.get("requirements")));
         if (b.containsKey("status")) j.setStatus(String.valueOf(b.get("status")));
-        if (b.containsKey("deadline")) j.setDeadline(LocalDate.parse(String.valueOf(b.get("deadline"))));
+        if (b.containsKey("deadline") && !String.valueOf(b.get("deadline")).isBlank()) j.setDeadline(LocalDate.parse(String.valueOf(b.get("deadline"))));
         if (b.containsKey("description")) j.setDescription(String.valueOf(b.get("description")));
-        if (b.containsKey("salaryMinEtb")) j.setSalaryMinEtb(new BigDecimal(String.valueOf(b.get("salaryMinEtb"))));
-        if (b.containsKey("salaryMaxEtb")) j.setSalaryMaxEtb(new BigDecimal(String.valueOf(b.get("salaryMaxEtb"))));
+        if (b.containsKey("salaryMinEtb") && !String.valueOf(b.get("salaryMinEtb")).isBlank()) j.setSalaryMinEtb(new BigDecimal(String.valueOf(b.get("salaryMinEtb"))));
+        if (b.containsKey("salaryMaxEtb") && !String.valueOf(b.get("salaryMaxEtb")).isBlank()) j.setSalaryMaxEtb(new BigDecimal(String.valueOf(b.get("salaryMaxEtb"))));
+        if (b.get("categoryId") != null && !String.valueOf(b.get("categoryId")).isBlank())
+            catRepo.findById(Long.valueOf(String.valueOf(b.get("categoryId")))).ifPresent(j::setCategory);
         jobRepo.save(j);
         platform.audit(au.email(), au.role(), "JOB_UPDATED", "JOB", id, j.getStatus());
         return jobDto(j);
