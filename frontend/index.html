@@ -66,33 +66,40 @@
       </div>
     </section>
 
-    <!-- Horizontal Highlight Strip (Live Stats + Photo Card) -->
+    <!-- Equal-Height Bento Highlight Strip -->
     <section class="container py-4">
-      <div class="row g-3 align-items-center">
-        <div class="col-lg-5">
-          <div class="row g-3">
-            <div class="col-6">
-              <div class="hn-metric-box">
-                <div class="hn-metric-num"><span id="k-jobs">—</span><span class="plus">+</span></div>
-                <div class="hn-metric-label">Available Jobs</div>
-              </div>
-            </div>
-            <div class="col-6">
-              <div class="hn-metric-box">
-                <div class="hn-metric-num"><span id="k-tenders">—</span><span class="plus">+</span></div>
-                <div class="hn-metric-label">Open E-Tenders</div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col-lg-7">
-          <div class="ab-card p-3 p-md-4 d-flex align-items-center justify-content-between gap-3 flex-wrap flex-sm-nowrap" style="background:#f2f7f5;border-color:#d5e5de;">
+      <div class="row g-3 align-items-stretch">
+        <div class="col-6 col-lg-3">
+          <a href="/jobs.html" class="hn-bento-stat h-100">
+            <div class="hn-bento-ico"><i class="bi bi-briefcase-fill"></i></div>
             <div>
-              <h5 class="fw-bold mb-1">Where Talent Meets<br/>Transparent Bidding</h5>
-              <p class="small text-muted mb-2">Track applications, digital contracts &amp; sealed bids from one hub.</p>
-              <a href="/tenders.html" class="small fw-bold text-violet text-decoration-none">&gt; Browse E-Tenders</a>
+              <div class="hn-metric-num"><span id="k-jobs">—</span><span class="plus">+</span></div>
+              <div class="hn-metric-label">Available Jobs</div>
             </div>
-            <img src="/images/team-collab.jpg" alt="Team collaborating in a modern office" class="hn-team-thumb" />
+            <div class="hn-bento-link">Explore jobs <i class="bi bi-arrow-right"></i></div>
+          </a>
+        </div>
+        <div class="col-6 col-lg-3">
+          <a href="/tenders.html" class="hn-bento-stat mist h-100">
+            <div class="hn-bento-ico dark"><i class="bi bi-megaphone-fill"></i></div>
+            <div>
+              <div class="hn-metric-num"><span id="k-tenders">—</span><span class="plus">+</span></div>
+              <div class="hn-metric-label">Open E-Tenders</div>
+            </div>
+            <div class="hn-bento-link">View tenders <i class="bi bi-arrow-right"></i></div>
+          </a>
+        </div>
+        <div class="col-12 col-lg-6">
+          <div class="hn-feature-bento h-100">
+            <div class="hn-feature-copy">
+              <span class="hn-feature-tag">Unified Platform</span>
+              <h4 class="fw-bold text-white mb-2 lh-sm">Where Talent Meets<br/>Transparent Bidding</h4>
+              <p class="small mb-3" style="color:#E4EEEA;opacity:0.9;">Manage applications, digital contracts &amp; sealed bids in one hub.</p>
+              <a href="/tenders.html" class="btn btn-light btn-sm rounded-pill fw-bold px-3 py-2" style="color:#123B36;">Browse E-Tenders <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+            <div class="hn-feature-media">
+              <img src="/images/team-collab.jpg" alt="Team collaborating in a modern office" />
+            </div>
           </div>
         </div>
       </div>
