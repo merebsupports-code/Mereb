@@ -72,6 +72,15 @@ a { color: var(--teal); text-decoration: none; }
 a:hover { text-decoration: underline; }
 h1, h2, h3, h4, h5 { margin: 0; font-weight: 700; color: var(--navy); letter-spacing: -0.02em; }
 p { margin: 0; }
+.ab-icon { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+.hero-eyebrow .ab-icon { width: 14px; height: 14px; }
+.badge .ab-icon { width: 11px; height: 11px; }
+.text-xs .ab-icon, .text-sm .ab-icon { width: 13px; height: 13px; }
+.callout .ab-icon { width: 18px; height: 18px; margin-top: 1px; flex-shrink: 0; }
+.sec-icon .ab-icon { width: 20px; height: 20px; }
+.vault-box .ab-icon { width: 18px; height: 18px; color: #5eead4; }
+.empty-state .ab-icon { width: 22px; height: 22px; }
+.toast .ab-icon { width: 16px; height: 16px; }
 .mono { font-family: var(--font-mono); font-size: 0.88em; }
 .num { font-variant-numeric: tabular-nums; }
 .muted { color: var(--text-muted); }

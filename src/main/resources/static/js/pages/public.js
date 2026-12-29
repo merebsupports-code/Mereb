@@ -247,7 +247,7 @@ AB.tenderCardHtml = function (t) {
           <span class="fw-700 text-sm num" style="color:var(--navy);">${AB.formatMoney(t.estimated_budget_etb)}</span>
         </div>
         <div style="text-align:right;">
-          <span class="text-xs muted" style="display:block;">${t.bids_count || 0} Sealed Bid(s)</span>
+          <span class="text-xs muted" style="display:block;">${t.bids_count || 0} ${t.is_sealed ? 'Sealed Bid(s)' : 'Bid(s) Opened'}</span>
           <span class="text-xs muted">Close: ${AB.formatDate(t.submission_deadline)}</span>
         </div>
       </div>
@@ -780,8 +780,8 @@ AB.pages.login = async function () {
             <h2 class="mt-2" style="font-size:24px;">Sign in to AddisBridge</h2>
             <p class="text-sm muted mt-1">Enter your credentials or select a pre-seeded demo stakeholder below.</p>
             <form id="login-form" class="flex-col gap-3 mt-4">
-              <div class="field"><label>Email Address</label><input type="email" class="input" name="email" required placeholder="you@organization.et" /></div>
-              <div class="field"><label>Password</label><input type="password" class="input" name="password" required placeholder="••••••••" /></div>
+              <div class="field"><label for="login-email">Email Address</label><input id="login-email" type="email" autocomplete="username" class="input" name="email" required placeholder="you@organization.et" /></div>
+              <div class="field"><label for="login-pw">Password</label><input id="login-pw" type="password" autocomplete="current-password" class="input" name="password" required placeholder="••••••••" /></div>
               <button type="submit" class="btn btn-primary btn-lg w-full mt-1" id="login-submit">Sign In</button>
             </form>
             <p class="text-sm muted mt-3" style="text-align:center;">New to AddisBridge? <a href="#/register" class="fw-600">Create an account</a></p>
