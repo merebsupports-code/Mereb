@@ -114,7 +114,8 @@ const AB = {
       <nav class="navbar navbar-expand-lg ab-navbar sticky-top">
         <div class="container">
           <a class="ab-wordmark" href="/index.html">
-            Mereb<span class="dot">.</span>
+            <img src="/images/mereb-logo.png" alt="Mereb logo" class="mereb-logo" />
+            <span>Mereb<span class="dot">.</span></span>
           </a>
           <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
@@ -145,7 +146,7 @@ const AB = {
         <div class="container">
           <div class="row g-4">
             <div class="col-lg-5">
-              <div class="ab-wordmark mb-2">Mereb<span class="dot">.</span></div>
+              <div class="ab-wordmark mb-2"><img src="/images/mereb-logo.png" alt="Mereb logo" class="mereb-logo" /><span>Mereb<span class="dot">.</span></span></div>
               <p class="small mb-2" style="max-width:340px;">Online job recruitment, employment management, and transparent electronic bidding in one place.</p>
               <div class="small fw-semibold text-violet"><i class="bi bi-shield-check me-1"></i>Secure Accounts &amp; Confidential Bidding</div>
             </div>

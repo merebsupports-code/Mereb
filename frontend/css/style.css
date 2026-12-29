@@ -72,6 +72,14 @@ main { flex: 1; }
   text-decoration: none;
   display: inline-flex;
   align-items: center;
+  gap: 8px;
+}
+.mereb-logo {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
 }
 .ab-wordmark .dot { color: var(--ab-emerald); }
 .brand-badge {
