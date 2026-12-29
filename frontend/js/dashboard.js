@@ -112,8 +112,8 @@ async function viewJobs(box) {
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
       <h5 class="fw-bold mb-0">Job Vacancies (${jobs.length})</h5>
       <div class="d-flex gap-2">
-        <a href="${AB.reportUrl('jobs/pdf')}" target="_blank" class="btn btn-outline-danger btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</a>
-        <a href="${AB.reportUrl('jobs/excel')}" class="btn btn-outline-success btn-sm"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+        <button type="button" onclick="AB.downloadReport('jobs/pdf','addisbridge-jobs.pdf')" class="btn btn-outline-danger btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</button>
+        <button type="button" onclick="AB.downloadReport('jobs/excel','addisbridge-jobs.xls')" class="btn btn-outline-success btn-sm"><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
         <button class="btn btn-teal btn-sm" onclick="openJobModal()"><i class="bi bi-plus-lg me-1"></i>Post Job</button>
       </div>
     </div>
@@ -161,14 +161,14 @@ async function viewApplications(box) {
   const isSeeker = curUser.role === 'JOB_SEEKER';
   box.innerHTML = `<div class="ab-card p-4">
     <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold mb-0">Applications (${apps.length})</h5>
-      <div class="d-flex gap-2"><a href="${AB.reportUrl('applications/pdf')}" target="_blank" class="btn btn-outline-danger btn-sm">PDF</a><a href="${AB.reportUrl('applications/excel')}" class="btn btn-outline-success btn-sm">Excel</a></div>
+      <div class="d-flex gap-2"><button type="button" onclick="AB.downloadReport('applications/pdf','addisbridge-applications.pdf')" class="btn btn-outline-danger btn-sm">PDF</button><button type="button" onclick="AB.downloadReport('applications/excel','addisbridge-applications.xls')" class="btn btn-outline-success btn-sm">Excel</button></div>
     </div>
     <div class="table-responsive"><table class="table table-hover align-middle mb-0">
       <thead class="table-light"><tr><th>Candidate</th><th>Job</th><th>Expected ETB</th><th>CV</th><th>Interview</th><th>Status</th><th>Action</th></tr></thead>
       <tbody>${apps.map(a => `<tr>
         <td><strong>${AB.esc(a.applicantName)}</strong><div class="small text-muted">${AB.esc(a.applicantEmail)}</div></td>
         <td>${AB.esc(a.jobTitle)}</td><td>${AB.money(a.expectedSalaryEtb)}</td>
-        <td>${a.hasCv ? `<a href="/api/applications/${a.id}/cv?token=${encodeURIComponent(AB.token())}" target="_blank" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download"></i></a>` : '—'}</td>
+        <td>${a.hasCv ? `<button type="button" onclick="AB.downloadFile('/api/applications/${a.id}/cv','cv-${a.id}.pdf')" class="btn btn-sm btn-outline-secondary" aria-label="Download CV"><i class="bi bi-download"></i></button>` : '—'}</td>
         <td class="small">${AB.esc(a.interviewAt || '—')}</td><td>${AB.badge(a.status)}</td>
         <td>${isSeeker
           ? (['SUBMITTED','SHORTLISTED'].includes(a.status) ? `<button class="btn btn-sm btn-outline-danger" onclick="updApp(${a.id}, 'WITHDRAWN')">Withdraw</button>` : '—')
@@ -192,7 +192,7 @@ async function viewContracts(box) {
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
       <h5 class="fw-bold mb-0">Employment Contracts (${rows.length})</h5>
       <div class="d-flex gap-2">
-        <a href="${AB.reportUrl('contracts/pdf')}" target="_blank" class="btn btn-outline-danger btn-sm">PDF Report</a>
+        <button type="button" onclick="AB.downloadReport('contracts/pdf','addisbridge-contracts.pdf')" class="btn btn-outline-danger btn-sm">PDF Report</button>
         ${isEmp ? `<button class="btn btn-teal btn-sm" onclick="openContractModal()">+ Hire &amp; Issue Contract</button>` : ''}
       </div>
     </div>
@@ -203,7 +203,7 @@ async function viewContracts(box) {
         <td><strong>${AB.esc(c.positionTitle)}</strong><div class="small text-muted">${AB.esc(c.department)}</div></td>
         <td>${AB.money(c.monthlySalaryEtb)}</td><td class="small">${c.startDate}</td><td>${AB.badge(c.status)}</td>
         <td><div class="d-flex gap-1">
-          <a href="${AB.reportUrl('contract/' + c.id + '/pdf')}" target="_blank" class="btn btn-sm btn-outline-danger">PDF</a>
+          <button type="button" onclick="AB.downloadReport('contract/${c.id}/pdf','${AB.esc(c.contractCode)}.pdf')" class="btn btn-sm btn-outline-danger">PDF</button>
           ${!isEmp && !c.employeeSigned ? `<button class="btn btn-sm btn-teal" onclick="signContract(${c.id})">Sign</button>` : ''}
           ${isEmp && c.status === 'ACTIVE' ? `<button class="btn btn-sm btn-outline-warning" onclick="chgContract(${c.id}, 'RENEWED')">Renew</button><button class="btn btn-sm btn-outline-danger" onclick="chgContract(${c.id}, 'TERMINATED')">End</button>` : ''}
         </div></td>
@@ -235,8 +235,8 @@ async function viewTenders(box) {
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
       <h5 class="fw-bold mb-0">Electronic Tenders (${list.length})</h5>
       <div class="d-flex gap-2">
-        <a href="${AB.reportUrl('tenders/pdf')}" target="_blank" class="btn btn-outline-danger btn-sm">PDF</a>
-        <a href="${AB.reportUrl('tenders/excel')}" class="btn btn-outline-success btn-sm">Excel</a>
+        <button type="button" onclick="AB.downloadReport('tenders/pdf','addisbridge-tenders.pdf')" class="btn btn-outline-danger btn-sm">PDF</button>
+        <button type="button" onclick="AB.downloadReport('tenders/excel','addisbridge-tenders.xls')" class="btn btn-outline-success btn-sm">Excel</button>
         ${canCreate ? `<button class="btn btn-teal btn-sm" onclick="openTenderModal()">+ Publish Tender</button>` : ''}
       </div>
     </div>
@@ -284,7 +284,7 @@ async function openVault(id) {
         ? `<tr><td class="mono">${AB.esc(b.receiptCode)}</td><td>${AB.esc(b.bidderName)}</td><td class="mono">${AB.esc(b.bidHash.slice(0,16))}…</td><td class="text-muted">HIDDEN (SEALED)</td></tr>`
         : `<tr><td><strong>#${b.rankPosition || '—'}</strong></td><td>${AB.esc(b.bidderName)}</td><td>${b.integrityVerified ? '<span class="badge bg-success-subtle text-success">SHA-256 OK</span>' : '<span class="badge bg-danger">FAIL</span>'}</td><td class="fw-bold">${AB.money(b.financialAmountEtb)}</td><td>${b.combinedScore ?? '—'}%</td><td>${tender.status !== 'AWARDED' ? `<div class="d-flex gap-1"><button class="btn btn-sm btn-outline-primary" onclick="scoreBid(${b.id},${id})">Score</button>${canUnseal ? `<button class="btn btn-sm btn-teal" onclick="awardBid(${id},${b.id})">Award</button>` : ''}</div>` : AB.badge(b.status)}</td></tr>`).join('') || '<tr><td colspan="6" class="text-muted">No bids yet.</td></tr>'}
       </tbody></table></div>
-    ${tender.status === 'AWARDED' ? `<a href="${AB.reportUrl('award/' + id + '/pdf')}" target="_blank" class="btn btn-teal btn-sm mt-2"><i class="bi bi-file-earmark-pdf me-1"></i>Download Official Award Letter PDF</a>` : ''}`;
+    ${tender.status === 'AWARDED' ? `<button type="button" onclick="AB.downloadReport('award/${id}/pdf','award-${AB.esc(tender.refCode)}.pdf')" class="btn btn-teal btn-sm mt-2"><i class="bi bi-file-earmark-pdf me-1"></i>Download Official Award Letter PDF</button>` : ''}`;
   dm.show();
 }
 async function unsealNow(id) { try { const r = await AB.api(`/tenders/${id}/open`, { method: 'POST' }); AB.toast(`Unsealed ${r.opened} bid(s) — ${r.verified} SHA-256 verified!`); openVault(id); openSection('tenders'); } catch (err) { AB.toast(err.message, 'danger'); } }
@@ -301,7 +301,7 @@ async function viewMyBids(box) {
         <td class="mono">${AB.esc(b.receiptCode)}</td><td><strong>${AB.esc(b.tenderTitle)}</strong><div class="mono text-muted">${AB.esc(b.tenderRef)}</div></td>
         <td>${b.opened ? AB.money(b.amountEtb) : '<span class="badge bg-dark">Encrypted</span>'}</td>
         <td>${b.combinedScore ? `#${b.rankPosition} (${b.combinedScore}%)` : '—'}</td><td>${AB.badge(b.status)}</td>
-        <td>${b.status === 'AWARDED' ? `<a href="${AB.reportUrl('award/' + b.tenderId + '/pdf')}" target="_blank" class="btn btn-sm btn-teal">Award PDF</a>` : (b.tenderSealed && b.status === 'SEALED' ? `<button class="btn btn-sm btn-outline-danger" onclick="withdrawBid(${b.id})">Withdraw</button>` : '—')}</td>
+        <td>${b.status === 'AWARDED' ? `<button type="button" onclick="AB.downloadReport('award/${b.tenderId}/pdf','award-${AB.esc(b.tenderRef)}.pdf')" class="btn btn-sm btn-teal">Award PDF</button>` : (b.tenderSealed && b.status === 'SEALED' ? `<button class="btn btn-sm btn-outline-danger" onclick="withdrawBid(${b.id})">Withdraw</button>` : '—')}</td>
       </tr>`).join('') || '<tr><td colspan="6" class="text-center text-muted py-4">No bids submitted yet.</td></tr>'}</tbody>
     </table></div></div>`;
 }
@@ -335,8 +335,8 @@ async function viewAudit(box) {
       <h5 class="fw-bold mb-0">Immutable SHA-256 Audit Ledger</h5>
       <div class="d-flex gap-2">
         <button class="btn btn-teal btn-sm" onclick="verifyChain()"><i class="bi bi-shield-check me-1"></i>Verify Hash Chain</button>
-        <a href="${AB.reportUrl('audit/pdf')}" target="_blank" class="btn btn-outline-danger btn-sm">PDF</a>
-        <a href="${AB.reportUrl('audit/excel')}" class="btn btn-outline-success btn-sm">Excel</a>
+        <button type="button" onclick="AB.downloadReport('audit/pdf','addisbridge-audit.pdf')" class="btn btn-outline-danger btn-sm">PDF</button>
+        <button type="button" onclick="AB.downloadReport('audit/excel','addisbridge-audit.xls')" class="btn btn-outline-success btn-sm">Excel</button>
       </div>
     </div>
     <div id="chain-res"></div>
@@ -365,8 +365,8 @@ function viewReports(box) {
     <div class="col-md-6 col-lg-4"><div class="ab-card p-4 h-100 d-flex flex-column justify-content-between">
       <div><h6 class="fw-bold">${title}</h6><p class="small text-muted">${desc}</p></div>
       <div class="d-flex gap-2 mt-3">
-        <a href="${AB.reportUrl(t + '/pdf')}" target="_blank" class="btn btn-outline-danger btn-sm flex-fill"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</a>
-        <a href="${AB.reportUrl(t + '/excel')}" class="btn btn-outline-success btn-sm flex-fill"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+        <button type="button" onclick="AB.downloadReport('${t}/pdf','addisbridge-${t}.pdf')" class="btn btn-outline-danger btn-sm flex-fill"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</button>
+        <button type="button" onclick="AB.downloadReport('${t}/excel','addisbridge-${t}.xls')" class="btn btn-outline-success btn-sm flex-fill"><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
       </div>
     </div></div>`).join('')}</div>`;
 }
@@ -402,10 +402,10 @@ async function viewProfile(box) {
         <p class="small text-muted mb-3">Verifies current password and signs out all other active devices.</p>
         <form onsubmit="changePw(event)">
           <div class="mb-2"><label class="form-label small fw-semibold">Current Password *</label>
-            <div class="input-group"><input id="cp-old" type="password" class="form-control" required /><button type="button" class="btn btn-outline-secondary" onclick="AB.togglePw('cp-old', this)"><i class="bi bi-eye"></i></button></div>
+            <div class="input-group"><input id="cp-old" type="password" class="form-control" required /><button type="button" class="btn btn-outline-secondary" aria-label="Toggle current password" onclick="AB.togglePw('cp-old', this)"><i class="bi bi-eye"></i></button></div>
           </div>
           <div class="mb-2"><label class="form-label small fw-semibold">New Password (min 6) *</label>
-            <div class="input-group"><input id="cp-new" type="password" minlength="6" class="form-control" required /><button type="button" class="btn btn-outline-secondary" onclick="AB.togglePw('cp-new', this)"><i class="bi bi-eye"></i></button></div>
+            <div class="input-group"><input id="cp-new" type="password" minlength="6" class="form-control" required /><button type="button" class="btn btn-outline-secondary" aria-label="Toggle new password" onclick="AB.togglePw('cp-new', this)"><i class="bi bi-eye"></i></button></div>
           </div>
           <div class="mb-3"><label class="form-label small fw-semibold">Confirm New Password *</label><input id="cp-new2" type="password" minlength="6" class="form-control" required /></div>
           <button class="btn btn-warning fw-semibold" type="submit">Update Password</button>
@@ -414,7 +414,7 @@ async function viewProfile(box) {
       <div class="ab-card p-4">
         <div class="d-flex justify-content-between align-items-center mb-2"><h6 class="fw-bold mb-0">Active Sessions (${sessions.length})</h6><button class="btn btn-outline-danger btn-sm" onclick="revokeOthers()">Sign Out Others</button></div>
         <div class="table-responsive"><table class="table table-sm mb-0"><tbody>
-          ${sessions.map(s => `<tr><td class="small">${AB.esc(s.deviceInfo)}</td><td>${s.current ? '<span class="badge bg-success-subtle text-success">Current</span>' : '<span class="badge bg-secondary-subtle text-secondary">Active</span>'}</td><td class="small text-muted">${AB.esc(s.createdAt.slice(0,16))}</td></tr>`).join('')}
+          ${sessions.map(s => `<tr><td class="small">${AB.esc(s.deviceInfo)}</td><td>${s.current ? '<span class="badge bg-success-subtle text-success">Current</span>' : '<span class="badge bg-secondary-subtle text-secondary">Active</span>'}</td><td class="small text-muted text-nowrap">${AB.esc(String(s.createdAt).slice(0,16).replace('T', ' '))}</td></tr>`).join('')}
         </tbody></table></div>
       </div>
     </div></div>`;

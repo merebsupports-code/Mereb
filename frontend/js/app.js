@@ -62,6 +62,11 @@ const AB = {
     area.appendChild(el);
     setTimeout(() => el.remove(), 4000);
   },
+  excerpt(v, max = 120) {
+    const s = String(v || '').trim();
+    if (s.length <= max) return AB.esc(s);
+    return AB.esc(s.slice(0, max).replace(/[\s.,;:!?-]+$/, '')) + '…';
+  },
   togglePw(id, btn) {
     const inp = document.getElementById(id);
     if (!inp) return;
@@ -69,8 +74,32 @@ const AB = {
     inp.type = isPw ? 'text' : 'password';
     btn.innerHTML = isPw ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
   },
-  reportUrl(path) {
-    return `/api/reports/${path}?token=${encodeURIComponent(AB.token() || '')}`;
+  async downloadFile(url, filename) {
+    try {
+      const headers = {};
+      const tok = AB.token();
+      if (tok) headers['Authorization'] = 'Bearer ' + tok;
+      const res = await fetch(url, { headers });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || `Download failed (${res.status})`);
+      }
+      const blob = await res.blob();
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objUrl;
+      a.download = filename || 'download';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+    } catch (err) {
+      AB.toast(err.message, 'danger');
+    }
+  },
+  downloadReport(path, filename) {
+    const fallback = 'addisbridge-' + path.replace(/\//g, '-').replace(/-excel$/, '.xls').replace(/-pdf$/, '.pdf');
+    return AB.downloadFile('/api/reports/' + path, filename || fallback);
   },
   async logout() {
     try { await AB.api('/auth/logout', { method: 'POST' }); } catch {}

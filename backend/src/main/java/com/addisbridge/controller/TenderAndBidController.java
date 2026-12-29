@@ -66,7 +66,8 @@ public class TenderAndBidController {
         m.put("criteria", critRepo.findByTenderId(id));
         awardRepo.findByTenderId(id).ifPresent(a -> m.put("award", Map.of(
                 "awardRef", a.getAwardRef(), "amountEtb", a.getAwardedAmountEtb(),
-                "letter", a.getAwardLetter(), "hash", a.getAwardHash(), "implementationStatus", a.getImplementationStatus()
+                "letter", a.getAwardLetter(), "hash", a.getAwardHash(), "implementationStatus", a.getImplementationStatus(),
+                "awardPdfUrl", "/api/reports/award/" + id + "/pdf"
         )));
         return m;
     }

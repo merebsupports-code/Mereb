@@ -102,10 +102,19 @@ class JobEBiddingIntegrationTests {
     @Test
     void pdfAndExcelReportsStreamProperly() throws Exception {
         String adm = login("admin@addisbridge.et", "Password123!");
-        MvcResult pdf = mvc.perform(get("/api/reports/jobs/pdf?token=" + adm)).andExpect(status().isOk()).andReturn();
+        MvcResult pdf = mvc.perform(get("/api/reports/jobs/pdf").header("Authorization", "Bearer " + adm))
+                .andExpect(status().isOk()).andReturn();
         assertThat(new String(pdf.getResponse().getContentAsByteArray(), 0, 5)).isEqualTo("%PDF-");
 
-        MvcResult xls = mvc.perform(get("/api/reports/tenders/excel?token=" + adm)).andExpect(status().isOk()).andReturn();
+        MvcResult xls = mvc.perform(get("/api/reports/tenders/excel").header("Authorization", "Bearer " + adm))
+                .andExpect(status().isOk()).andReturn();
         assertThat(xls.getResponse().getContentAsString()).contains("<Workbook");
+
+        MvcResult cx = mvc.perform(get("/api/reports/contracts/excel").header("Authorization", "Bearer " + adm))
+                .andExpect(status().isOk()).andReturn();
+        assertThat(cx.getResponse().getContentAsString()).contains("Contracts");
+
+        mvc.perform(get("/favicon.ico")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/reports/jobs/pdf?token=" + adm)).andExpect(status().isUnauthorized());
     }
 }

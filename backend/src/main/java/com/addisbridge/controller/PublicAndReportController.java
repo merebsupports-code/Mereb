@@ -124,6 +124,13 @@ public class PublicAndReportController {
                             t.getRefCode(), t.getTitle(), t.getEntityName(), t.getProcurementType(),
                             t.getEstimatedBudgetEtb().toPlainString(), String.valueOf(t.getDeadline()).substring(0, 10), t.getStatus()
                     )).toList());
+            case "contracts" -> reportService.buildExcel("Contracts",
+                    List.of("Code", "Employee", "Department", "Position", "Base ETB", "Allowance ETB", "Start Date", "Status"),
+                    contractRepo.findAllByOrderByIdDesc().stream().map(c -> List.of(
+                            c.getContractCode(), c.getEmployee().getUser().getEmail(), c.getEmployee().getDepartment(),
+                            c.getEmployee().getPositionTitle(), c.getMonthlySalaryEtb().toPlainString(),
+                            c.getAllowanceEtb().toPlainString(), String.valueOf(c.getStartDate()), c.getStatus()
+                    )).toList());
             case "audit" -> reportService.buildExcel("AuditLogs",
                     List.of("ID", "Actor", "Role", "Action", "Details", "Entry Hash", "Timestamp"),
                     auditRepo.findTop100ByOrderByIdDesc().stream().map(a -> List.of(

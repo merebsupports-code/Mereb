@@ -82,7 +82,10 @@ public class DataInitializer implements CommandLineRunner {
             catRepo.save(new JobCategory("Healthcare & Education", "Public Health, Research & Academia"));
         }
 
-        if (!seedDemo || userRepo.count() > 0) return;
+        if (!seedDemo || userRepo.count() > 0) {
+            ensureExtraTenderCriteria();
+            return;
+        }
 
         String pw = encoder.encode("Password123!");
         User superAdmin = createUser("superadmin@addisbridge.et", pw, "SUPER_ADMIN", "Dr. Selamawit Tadesse", "+251-11-550-0100", "Addis Ababa", true);
@@ -131,6 +134,7 @@ public class DataInitializer implements CommandLineRunner {
         saveCrit(t2, "TECHNICAL", "Equipment & Fleet Readiness", 40);
         saveCrit(t2, "TECHNICAL", "Civil Works Methodology", 35);
         saveCrit(t2, "TECHNICAL", "Key Personnel Credentials", 25);
+        ensureExtraTenderCriteria();
 
         EvaluationCommittee member = new EvaluationCommittee(); member.setTender(t2); member.setEvaluator(evaluator); member.setCommitteeRole("Technical Chair"); commRepo.save(member);
 
@@ -147,6 +151,21 @@ public class DataInitializer implements CommandLineRunner {
         platform.notifyUser(proc.getId(), "Sealed Vault Ready", "TND-2026-102 is closed with 2 encrypted bids ready to unseal.");
         platform.notifyUser(sysAdmin.getId(), "Contractor Pending Verification", "Sheba Construction PLC is awaiting verification review.");
         platform.audit(superAdmin.getEmail(), "SUPER_ADMIN", "SYSTEM_INITIALIZED", "SYSTEM", "init", "Seeded 10 roles, 4 jobs, 4 tenders, sealed bids & award");
+    }
+
+    private void ensureExtraTenderCriteria() {
+        for (Tender t : tenderRepo.findAll()) {
+            if (!critRepo.findByTenderId(t.getId()).isEmpty()) continue;
+            if ("TND-2026-103".equals(t.getRefCode())) {
+                saveCrit(t, "TECHNICAL", "Luminaire Efficiency & IP66 Rating", 40);
+                saveCrit(t, "TECHNICAL", "Smart Control Integration", 35);
+                saveCrit(t, "TECHNICAL", "5-Year Warranty & Maintenance Plan", 25);
+            } else if ("TND-2026-104".equals(t.getRefCode())) {
+                saveCrit(t, "TECHNICAL", "LMS Cloud Architecture Design", 40);
+                saveCrit(t, "TECHNICAL", "Cybersecurity & Compliance Plan", 35);
+                saveCrit(t, "TECHNICAL", "Training & Knowledge Transfer", 25);
+            }
+        }
     }
 
     private void seedRole(String name, String display, String desc) {

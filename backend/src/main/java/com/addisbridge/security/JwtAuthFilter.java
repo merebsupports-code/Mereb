@@ -29,10 +29,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String h = req.getHeader("Authorization");
         String token = (h != null && h.startsWith("Bearer ")) ? h.substring(7).trim() : null;
-        if (token == null && req.getParameter("token") != null &&
-                (req.getRequestURI().startsWith("/api/reports/") || req.getRequestURI().startsWith("/api/files/"))) {
-            token = req.getParameter("token").trim();
-        }
         if (token != null && !token.isEmpty()) {
             CryptoService.JwtClaims claims = crypto.verifyJwt(token);
             if (claims != null) {
