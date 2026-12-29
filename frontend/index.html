@@ -284,63 +284,47 @@
       <div class="ab-card p-4 p-md-5" id="hf-role-card"></div>
     </section>
 
-    <!-- Feature 11: Public Quick ETB Estimators -->
-    <section class="container pb-5">
-      <div class="row g-3">
-        <div class="col-lg-6">
-          <div class="ab-card p-4 h-100">
-            <div class="small fw-bold text-emerald mb-1">For Job Seekers</div>
-            <h5 class="fw-bold mb-3"><i class="bi bi-calculator me-2 text-emerald"></i>Quick ETB Net Salary Estimator</h5>
-            <label for="hc-gross" class="form-label small fw-semibold">Monthly Gross Salary (ETB)</label>
-            <input id="hc-gross" type="number" class="form-control mb-3" value="50000" oninput="HF.calcSalary()" />
-            <div id="hc-sal-res" class="p-3 rounded-4" style="background:#f2f7f5;border:1px solid #d5e5de;"></div>
-          </div>
-        </div>
-        <div class="col-lg-6">
-          <div class="ab-card p-4 h-100">
-            <div class="small fw-bold text-emerald mb-1">For Suppliers &amp; Contractors</div>
-            <h5 class="fw-bold mb-3"><i class="bi bi-shield-check me-2 text-emerald"></i>Quick Tender Bid Bond Estimator</h5>
-            <div class="row g-2 mb-3">
-              <div class="col-8"><label for="hc-bond" class="form-label small fw-semibold">Tender Amount (ETB)</label><input id="hc-bond" type="number" class="form-control" value="15000000" oninput="HF.calcBond()" /></div>
-              <div class="col-4"><label for="hc-pct" class="form-label small fw-semibold">Bond %</label><input id="hc-pct" type="number" class="form-control" value="2" step="0.5" oninput="HF.calcBond()" /></div>
-            </div>
-            <div id="hc-bond-res" class="p-3 rounded-4" style="background:#f2f7f5;border:1px solid #d5e5de;"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Feature 12: FAQ Accordion -->
-    <section class="container pb-5">
+    <!-- Interactive FAQ Showcase -->
+    <section class="container pb-5" id="faq">
       <div class="row g-4 align-items-start">
         <div class="col-lg-4">
-          <div class="small fw-bold text-emerald mb-1">FAQ</div>
-          <h2 class="fw-bold mb-2">Common Questions</h2>
-          <p class="text-muted small mb-0">Everything you need to know about applying for jobs, signing contracts, and submitting confidential bids on Mereb.</p>
-        </div>
-        <div class="col-lg-8">
-          <div class="accordion" id="hfFaq">
-            <div class="accordion-item rounded-4 overflow-hidden mb-2 border">
-              <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">How do sealed bids stay confidential before opening?</button></h2>
-              <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#hfFaq"><div class="accordion-body small text-secondary">Every submitted bid price and proposal is encrypted and locked upon submission. Procurement officers see only the receipt code and verification code until the submission deadline has passed and formal opening begins.</div></div>
-            </div>
-            <div class="accordion-item rounded-4 overflow-hidden mb-2 border">
-              <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">What CV and profile photo formats are accepted?</button></h2>
-              <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#hfFaq"><div class="accordion-body small text-secondary">Job seekers can upload CVs in <strong>PDF, DOC, or DOCX</strong> (up to 10 MB) when applying, and profile photos in <strong>JPG, PNG, or WebP</strong> (up to 5 MB) during registration or inside Profile &amp; Security.</div></div>
-            </div>
-            <div class="accordion-item rounded-4 overflow-hidden mb-2 border">
-              <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">Who can open sealed bids and issue tender awards?</button></h2>
-              <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#hfFaq"><div class="accordion-body small text-secondary">Only authorized Procurement Officers, Government Institutions, or Administrators can open bids after the deadline passes. Evaluation Committees score opened proposals, and official Award Letter PDFs are issued to winning bidders.</div></div>
-            </div>
-            <div class="accordion-item rounded-4 overflow-hidden mb-2 border">
-              <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">How do digital employment contracts work?</button></h2>
-              <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#hfFaq"><div class="accordion-body small text-secondary">Employers issue contracts in ETB directly from their dashboard. Hired job seekers electronically sign their contract under <strong>Dashboard → Contracts</strong> and can download the Contract PDF anytime.</div></div>
-            </div>
-            <div class="accordion-item rounded-4 overflow-hidden border">
-              <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">Can I reset a forgotten password or manage logged-in devices?</button></h2>
-              <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#hfFaq"><div class="accordion-body small text-secondary">Yes! Use <strong>Forgot Password?</strong> on the Sign In page to reset with a 6-digit one-time code, or visit <strong>Profile &amp; Security</strong> to change your password and sign out other active browsers instantly.</div></div>
-            </div>
+          <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill small fw-bold mb-2" style="background:var(--ab-mist);color:var(--ab-pine);border:1px solid var(--ab-sage);">
+            <i class="bi bi-question-circle-fill text-emerald"></i> FAQ
           </div>
+          <h2 class="fw-bold mb-2" style="letter-spacing:-0.025em;">Common Questions</h2>
+          <p class="text-muted small mb-3">Quick answers about jobs, contracts, sealed bidding, and account security on Mereb.</p>
+
+          <!-- FAQ Live Search -->
+          <div class="input-group mb-3">
+            <span class="input-group-text bg-white border-end-0 rounded-start-pill ps-3" style="border-color:var(--ab-border);"><i class="bi bi-search text-emerald"></i></span>
+            <input id="hf-faq-search" type="search" class="form-control border-start-0 rounded-end-pill" placeholder="Search questions..." oninput="HF.renderFaq()" />
+          </div>
+
+          <!-- FAQ Topic Filter Chips -->
+          <div class="d-flex flex-wrap gap-2 mb-4" id="hf-faq-cats">
+            <button type="button" class="hf-faq-chip active" onclick="HF.setFaqCat('All', this)">All</button>
+            <button type="button" class="hf-faq-chip" onclick="HF.setFaqCat('E-Bidding', this)">E-Bidding</button>
+            <button type="button" class="hf-faq-chip" onclick="HF.setFaqCat('Jobs & CV', this)">Jobs &amp; CV</button>
+            <button type="button" class="hf-faq-chip" onclick="HF.setFaqCat('Contracts', this)">Contracts</button>
+            <button type="button" class="hf-faq-chip" onclick="HF.setFaqCat('Account', this)">Account</button>
+          </div>
+
+          <!-- Support Card -->
+          <div class="ab-card p-3 p-md-4" style="background:var(--ab-surface);border-color:var(--ab-border);">
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <span class="icon-box" style="width:40px;height:40px;font-size:18px;"><i class="bi bi-headset"></i></span>
+              <div>
+                <div class="fw-bold small" style="color:var(--ab-pine);">Still have questions?</div>
+                <div class="text-muted" style="font-size:12px;">Our team is happy to help.</div>
+              </div>
+            </div>
+            <div class="small text-muted mb-3"><i class="bi bi-telephone me-1 text-emerald"></i>+251-11-550-0100</div>
+            <a href="mailto:support@mereb.et" class="btn btn-teal btn-sm w-100 py-2"><i class="bi bi-envelope me-1"></i>Email support@mereb.et</a>
+          </div>
+        </div>
+
+        <div class="col-lg-8">
+          <div class="d-grid gap-3" id="hf-faq-list"></div>
         </div>
       </div>
     </section>

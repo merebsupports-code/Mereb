@@ -6,6 +6,8 @@ const HF = {
   tenderFilter: 'ALL',
   roleTab: 'seekers',
   stepTab: 'jobs',
+  faqCat: 'All',
+  faqOpen: 0,
   modal: null,
 
   saveKey() {
@@ -30,8 +32,7 @@ const HF = {
     HF.modal = new bootstrap.Modal('#homeDetailModal');
     HF.renderRoleExplorer();
     HF.renderHowItWorks();
-    HF.calcSalary();
-    HF.calcBond();
+    HF.renderFaq();
     HF.initScrollTop();
 
     try {
@@ -318,27 +319,49 @@ const HF = {
     </div>`).join('');
   },
 
-  // Feature 11: Public Quick ETB Estimators
-  calcSalary() {
-    const g = Number(document.getElementById('hc-gross')?.value || 0);
-    let tax = 0;
-    if (g > 10900) tax = g * 0.35 - 1500;
-    else if (g > 7800) tax = g * 0.30 - 955;
-    else if (g > 5250) tax = g * 0.25 - 565;
-    else if (g > 3200) tax = g * 0.20 - 302.5;
-    else if (g > 1650) tax = g * 0.15 - 142.5;
-    else if (g > 600) tax = g * 0.10 - 60;
-    tax = Math.max(0, tax);
-    const pen = g * 0.07;
-    const net = g - tax - pen;
-    const el = document.getElementById('hc-sal-res');
-    if (el) el.innerHTML = `<div class="d-flex justify-content-between small"><span>Est. Tax + Pension (7%)</span><span class="text-muted">${AB.money(tax + pen)}</span></div><div class="d-flex justify-content-between align-items-center mt-1"><span class="fw-semibold small">Net Take-Home</span><strong class="fs-5 text-emerald">${AB.money(net)}/mo</strong></div>`;
+  faqs: [
+    { cat: 'E-Bidding', ic: 'bi-lock-fill', q: 'How do sealed bids stay confidential before opening?', a: 'Every submitted bid price and proposal is encrypted and locked upon submission. Procurement officers see only the receipt code and verification code until the submission deadline has passed and formal opening begins.' },
+    { cat: 'Jobs & CV', ic: 'bi-file-earmark-person', q: 'What CV and profile photo formats are accepted?', a: 'Job seekers can upload CVs in <strong>PDF, DOC, or DOCX</strong> (up to 10 MB) when applying, and profile photos in <strong>JPG, PNG, or WebP</strong> (up to 5 MB) during registration or inside Profile &amp; Security.' },
+    { cat: 'E-Bidding', ic: 'bi-shield-check', q: 'Who can open sealed bids and issue tender awards?', a: 'Only authorized Procurement Officers, Government Institutions, or Administrators can open bids after the deadline passes. Evaluation Committees score opened proposals, and official Award Letter PDFs are issued to winning bidders.' },
+    { cat: 'E-Bidding', ic: 'bi-arrow-return-left', q: 'Can suppliers withdraw a bid before opening?', a: 'Yes. While a tender is still sealed and before formal opening begins, suppliers and contractors can withdraw their submitted bid directly from <strong>Dashboard → My Sealed Bids</strong>.' },
+    { cat: 'Contracts', ic: 'bi-file-earmark-check', q: 'How do digital employment contracts work?', a: 'Employers issue contracts in ETB directly from their dashboard. Hired job seekers electronically sign their contract under <strong>Dashboard → Contracts</strong> and can download the Contract PDF anytime.' },
+    { cat: 'Jobs & CV', ic: 'bi-pencil-square', q: 'Can employers edit a job posting after publishing?', a: 'Yes. Open <strong>Dashboard → Manage Jobs</strong> and click the pencil Edit button beside any vacancy to update its title, salary, deadline, skills, status, or description immediately.' },
+    { cat: 'Account', ic: 'bi-key-fill', q: 'Can I reset a forgotten password or manage logged-in devices?', a: 'Yes! Use <strong>Forgot Password?</strong> under the password field on the Sign In page to reset with a 6-digit code, or visit <strong>Profile &amp; Security</strong> to change your password and sign out other browsers instantly.' },
+    { cat: 'Contracts', ic: 'bi-file-earmark-bar-graph', q: 'Which reports can be exported from the dashboard?', a: 'Export official <strong>PDF</strong> and <strong>Excel (.xls)</strong> reports for Jobs, Tenders, Applications, Employment Contracts, and Activity Logs — plus instant <strong>CSV</strong> exports and individual Award Letter / Contract PDFs.' }
+  ],
+  setFaqCat(cat, btn) {
+    HF.faqCat = cat;
+    document.querySelectorAll('#hf-faq-cats .hf-faq-chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    HF.faqOpen = -1;
+    HF.renderFaq();
   },
-  calcBond() {
-    const amt = Number(document.getElementById('hc-bond')?.value || 0);
-    const pct = Number(document.getElementById('hc-pct')?.value || 2);
-    const el = document.getElementById('hc-bond-res');
-    if (el) el.innerHTML = `<div class="d-flex justify-content-between small"><span>Performance Bond (10%)</span><span class="text-muted">${AB.money(amt * 0.10)}</span></div><div class="d-flex justify-content-between align-items-center mt-1"><span class="fw-semibold small">Bid Security (${pct}%)</span><strong class="fs-5 text-emerald">${AB.money(amt * pct / 100)}</strong></div>`;
+  toggleFaq(idx) {
+    HF.faqOpen = HF.faqOpen === idx ? -1 : idx;
+    HF.renderFaq();
+  },
+  renderFaq() {
+    const q = (document.getElementById('hf-faq-search')?.value || '').toLowerCase().trim();
+    const box = document.getElementById('hf-faq-list');
+    if (!box) return;
+    const filtered = HF.faqs.map((item, idx) => ({ ...item, idx }))
+      .filter(it => (HF.faqCat === 'All' || it.cat === HF.faqCat) && (!q || (it.q + ' ' + it.a + ' ' + it.cat).toLowerCase().includes(q)));
+    box.innerHTML = filtered.map(it => {
+      const open = HF.faqOpen === it.idx;
+      return `<div class="hf-faq-card ${open ? 'open' : ''}">
+        <button type="button" class="hf-faq-q" aria-expanded="${open}" onclick="HF.toggleFaq(${it.idx})">
+          <div class="d-flex align-items-center gap-3 text-start min-w-0">
+            <span class="hf-faq-ico"><i class="bi ${it.ic}"></i></span>
+            <div class="min-w-0">
+              <div class="fw-bold small lh-sm" style="color:var(--ab-pine);font-size:14.5px;">${AB.esc(it.q)}</div>
+              <span class="hf-faq-tag">${AB.esc(it.cat)}</span>
+            </div>
+          </div>
+          <span class="hf-faq-toggle"><i class="bi ${open ? 'bi-dash-lg' : 'bi-plus-lg'}"></i></span>
+        </button>
+        ${open ? `<div class="hf-faq-a small text-secondary lh-base">${it.a}</div>` : ''}
+      </div>`;
+    }).join('') || '<div class="ab-card p-4 text-center text-muted small">No matching questions found. Try another keyword or email support@mereb.et.</div>';
   },
 
   initScrollTop() {
