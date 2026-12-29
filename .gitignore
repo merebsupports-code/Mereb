@@ -1,0 +1,25 @@
+# Build outputs
+target/
+*.jar
+*.war
+*.class
+
+# Local runtime data & uploads
+data/
+uploads/*
+!uploads/.gitkeep
+backups/
+*.mv.db
+*.trace.db
+
+# Environment & secrets
+.env
+.env.local
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+*.log
