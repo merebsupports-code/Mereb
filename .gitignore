@@ -1,25 +1,6 @@
-# Build outputs
-target/
-*.jar
-*.war
-*.class
-
-# Local runtime data & uploads
-data/
-uploads/*
-!uploads/.gitkeep
-backups/
-*.mv.db
-*.trace.db
-
-# Environment & secrets
+node_modules/
+addisbridge.db
+addisbridge.db-wal
+addisbridge.db-shm
 .env
-.env.local
-
-# IDE & OS
-.idea/
-.vscode/
-*.iml
-.DS_Store
-Thumbs.db
 *.log

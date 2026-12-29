@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — AddisBridge</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <main class="container section">
+    <div class="flex between mb-2">
+      <div>
+        <h1 id="dash-title">Dashboard</h1>
+        <p class="muted small" id="dash-sub"></p>
+      </div>
+      <div class="flex no-print">
+        <button class="btn btn-outline btn-sm" onclick="window.print()">Print Page</button>
+      </div>
+    </div>
+
+    <div id="pending-banner"></div>
+    <div class="tabs no-print" id="dash-tabs"></div>
+    <div id="dash-content"><div class="card">Loading...</div></div>
+  </main>
+
+  <footer class="footer"><div class="container">AddisBridge — Easy HTML, CSS, JavaScript &amp; SQL (ETB)</div></footer>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

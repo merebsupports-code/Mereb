@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In / Register — AddisBridge</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <main class="container section" style="max-width:560px;">
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-login" onclick="showTab('login')">Sign In</button>
+        <button class="tab-btn" id="tab-register" onclick="showTab('register')">Create Account</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="pane-login">
+        <h2>Welcome Back</h2>
+        <p class="muted small mb-2">Enter your email &amp; password, or click any demo role below.</p>
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group"><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="username" required /></div>
+          <div class="form-group"><label for="l-pass">Password</label><input id="l-pass" type="password" autocomplete="current-password" required /></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+        </form>
+
+        <div class="mt-3" style="border-top:1px solid var(--border);padding-top:14px;">
+          <div class="flex between small"><strong>Quick Demo Sign-In</strong><span class="mono muted">PW: Password123!</span></div>
+          <div class="demo-grid">
+            <button class="demo-btn" onclick="quickLogin('admin@addisbridge.et')"><strong>Administrator</strong><span>Verify orgs, users, logs</span></button>
+            <button class="demo-btn" onclick="quickLogin('abebe@gmail.com')"><strong>Job Seeker</strong><span>Offers, leave, payslips</span></button>
+            <button class="demo-btn" onclick="quickLogin('hr@ethiosoft.et')"><strong>Employer</strong><span>Jobs, HR &amp; ETB payroll</span></button>
+            <button class="demo-btn" onclick="quickLogin('talent@abyssinia.et')"><strong>Recruitment Agency</strong><span>Talent pool &amp; referrals</span></button>
+            <button class="demo-btn" onclick="quickLogin('procurement@aacra.gov.et')"><strong>Procurement Entity</strong><span>Open sealed bids &amp; award</span></button>
+            <button class="demo-btn" onclick="quickLogin('bids@blueniletech.et')"><strong>Supplier / Contractor</strong><span>Submit sealed bids</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="pane-register" style="display:none;">
+        <h2>Create Account</h2>
+        <form onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label for="r-role">Account Role</label>
+            <select id="r-role" onchange="toggleOrgFields()">
+              <option value="JOB_SEEKER">Job Seeker</option>
+              <option value="EMPLOYER">Employer (Company / Gov / NGO)</option>
+              <option value="AGENCY">Recruitment Agency</option>
+              <option value="PROCUREMENT">Procurement Entity</option>
+              <option value="SUPPLIER">Supplier / Contractor</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="r-name">Full Name *</label><input id="r-name" required /></div>
+            <div class="form-group"><label for="r-phone">Phone</label><input id="r-phone" placeholder="+251-9..." /></div>
+          </div>
+          <div class="form-group"><label for="r-email">Email *</label><input id="r-email" type="email" required /></div>
+          <div class="form-group"><label for="r-pass">Password (min 6 chars) *</label><input id="r-pass" type="password" minlength="6" required /></div>
+          <div id="org-fields" style="display:none;">
+            <div class="form-group"><label for="r-org">Organization Name *</label><input id="r-org" placeholder="e.g. Nile Solutions PLC" /></div>
+            <div class="form-row">
+              <div class="form-group"><label for="r-tin">TIN Number</label><input id="r-tin" /></div>
+              <div class="form-group"><label for="r-lic">Trade License No.</label><input id="r-lic" /></div>
+            </div>
+          </div>
+          <div class="form-group"><label for="r-region">Region</label>
+            <select id="r-region"><option>Addis Ababa</option><option>Oromia</option><option>Amhara</option><option>Sidama</option><option>Tigray</option><option>Dire Dawa</option></select>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script>
+    renderNav('');
+
+    function showTab(t) {
+      document.getElementById('pane-login').style.display = t === 'login' ? 'block' : 'none';
+      document.getElementById('pane-register').style.display = t === 'register' ? 'block' : 'none';
+      document.getElementById('tab-login').classList.toggle('active', t === 'login');
+      document.getElementById('tab-register').classList.toggle('active', t === 'register');
+    }
+
+    function toggleOrgFields() {
+      const isOrg = document.getElementById('r-role').value !== 'JOB_SEEKER';
+      document.getElementById('org-fields').style.display = isOrg ? 'block' : 'none';
+      document.getElementById('r-org').required = isOrg;
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      quickLogin(document.getElementById('l-email').value.trim(), document.getElementById('l-pass').value);
+    }
+
+    async function quickLogin(email, password = 'Password123!') {
+      try {
+        const res = await api('/login', { method: 'POST', body: { email, password } });
+        saveSession(res.token, res.user);
+        location.href = '/dashboard.html';
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      try {
+        const res = await api('/register', {
+          method: 'POST',
+          body: {
+            role: document.getElementById('r-role').value,
+            full_name: document.getElementById('r-name').value.trim(),
+            phone: document.getElementById('r-phone').value.trim(),
+            email: document.getElementById('r-email').value.trim(),
+            password: document.getElementById('r-pass').value,
+            organization_name: document.getElementById('r-org').value.trim(),
+            tin_number: document.getElementById('r-tin').value.trim(),
+            license_no: document.getElementById('r-lic').value.trim(),
+            region: document.getElementById('r-region').value
+          }
+        });
+        saveSession(res.token, res.user);
+        toast('Account created!');
+        location.href = '/dashboard.html';
+      } catch (err) { toast(err.message, true); }
+    }
+  </script>
+</body>
+</html>
