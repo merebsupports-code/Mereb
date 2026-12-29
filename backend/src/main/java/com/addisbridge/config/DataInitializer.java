@@ -41,6 +41,12 @@ public class DataInitializer implements CommandLineRunner {
     private final PlatformService platform;
     private final ObjectMapper om;
     private final boolean seedDemo;
+    private final String adminUsername;
+    private final String adminEmail;
+    private final String adminPassword;
+    private final String sysAdminUsername;
+    private final String sysAdminEmail;
+    private final String sysAdminPassword;
 
     public DataInitializer(RoleRepository roleRepo, UserRepository userRepo, UserProfileRepository profileRepo,
                            EmployerRepository employerRepo, JobSeekerRepository seekerRepo, AgencyRepository agencyRepo,
@@ -50,7 +56,13 @@ public class DataInitializer implements CommandLineRunner {
                            EvaluationCriterionRepository critRepo, EvaluationCommitteeRepository commRepo,
                            BidRepository bidRepo, BidAwardRepository awardRepo, PasswordEncoder encoder,
                            CryptoService crypto, PlatformService platform, ObjectMapper om,
-                           @Value("${app.seed-demo-data:true}") boolean seedDemo) {
+                           @Value("${app.seed-demo-data:true}") boolean seedDemo,
+                           @Value("${app.admin.username:admin}") String adminUsername,
+                           @Value("${app.admin.email:superadmin@addisbridge.et}") String adminEmail,
+                           @Value("${app.admin.password:Admin@Addis2026!}") String adminPassword,
+                           @Value("${app.admin.sysadmin-username:sysadmin}") String sysAdminUsername,
+                           @Value("${app.admin.sysadmin-email:admin@addisbridge.et}") String sysAdminEmail,
+                           @Value("${app.admin.sysadmin-password:SysAdmin@Addis2026!}") String sysAdminPassword) {
         this.roleRepo = roleRepo; this.userRepo = userRepo; this.profileRepo = profileRepo;
         this.employerRepo = employerRepo; this.seekerRepo = seekerRepo; this.agencyRepo = agencyRepo;
         this.instRepo = instRepo; this.supplierRepo = supplierRepo; this.contractorRepo = contractorRepo;
@@ -58,6 +70,8 @@ public class DataInitializer implements CommandLineRunner {
         this.contractRepo = contractRepo; this.tenderRepo = tenderRepo; this.critRepo = critRepo;
         this.commRepo = commRepo; this.bidRepo = bidRepo; this.awardRepo = awardRepo;
         this.encoder = encoder; this.crypto = crypto; this.platform = platform; this.om = om; this.seedDemo = seedDemo;
+        this.adminUsername = adminUsername; this.adminEmail = adminEmail; this.adminPassword = adminPassword;
+        this.sysAdminUsername = sysAdminUsername; this.sysAdminEmail = sysAdminEmail; this.sysAdminPassword = sysAdminPassword;
     }
 
     @Override
@@ -83,21 +97,22 @@ public class DataInitializer implements CommandLineRunner {
         }
 
         if (!seedDemo || userRepo.count() > 0) {
+            ensureAdminCredentials();
             ensureExtraTenderCriteria();
             return;
         }
 
         String pw = encoder.encode("Password123!");
-        User superAdmin = createUser("superadmin@addisbridge.et", pw, "SUPER_ADMIN", "Dr. Selamawit Tadesse", "+251-11-550-0100", "Addis Ababa", true);
-        User sysAdmin = createUser("admin@addisbridge.et", pw, "SYSTEM_ADMIN", "Ato Yohannes Desta", "+251-11-550-0102", "Addis Ababa", true);
-        User seeker = createUser("abebe@gmail.com", pw, "JOB_SEEKER", "Abebe Kebede", "+251-91-122-3344", "Addis Ababa", true);
-        User employer = createUser("hr@ethiosoft.et", pw, "EMPLOYER", "Lidya Tesfaye", "+251-11-662-4410", "Addis Ababa", true);
-        User agency = createUser("talent@abyssinia.et", pw, "RECRUITMENT_AGENCY", "Mekdes Alemu", "+251-11-557-8820", "Addis Ababa", true);
-        User govInst = createUser("director@moe-digital.gov.et", pw, "GOVERNMENT_INSTITUTION", "Ato Getachew Bekele", "+251-11-155-3120", "Addis Ababa", true);
-        User proc = createUser("procurement@aacra.gov.et", pw, "PROCUREMENT_OFFICER", "Ato Biruk Haile", "+251-11-371-1450", "Addis Ababa", true);
-        User evaluator = createUser("evaluator@aacra.gov.et", pw, "EVALUATION_COMMITTEE", "Eng. Yonas Mekonnen", "+251-91-400-8811", "Addis Ababa", true);
-        User supplier = createUser("bids@blueniletech.et", pw, "SUPPLIER", "Daniel Negash", "+251-11-663-9012", "Addis Ababa", true);
-        User contractor = createUser("bids@shebabuild.et", pw, "CONTRACTOR", "Eng. Solomon Kassahun", "+251-11-442-5580", "Addis Ababa", true);
+        User superAdmin = createUser(adminEmail, adminUsername, encoder.encode(adminPassword), "SUPER_ADMIN", "Dr. Selamawit Tadesse", "+251-11-550-0100", "Addis Ababa", true);
+        User sysAdmin = createUser(sysAdminEmail, sysAdminUsername, encoder.encode(sysAdminPassword), "SYSTEM_ADMIN", "Ato Yohannes Desta", "+251-11-550-0102", "Addis Ababa", true);
+        User seeker = createUser("abebe@gmail.com", null, pw, "JOB_SEEKER", "Abebe Kebede", "+251-91-122-3344", "Addis Ababa", true);
+        User employer = createUser("hr@ethiosoft.et", null, pw, "EMPLOYER", "Lidya Tesfaye", "+251-11-662-4410", "Addis Ababa", true);
+        User agency = createUser("talent@abyssinia.et", null, pw, "RECRUITMENT_AGENCY", "Mekdes Alemu", "+251-11-557-8820", "Addis Ababa", true);
+        User govInst = createUser("director@moe-digital.gov.et", null, pw, "GOVERNMENT_INSTITUTION", "Ato Getachew Bekele", "+251-11-155-3120", "Addis Ababa", true);
+        User proc = createUser("procurement@aacra.gov.et", null, pw, "PROCUREMENT_OFFICER", "Ato Biruk Haile", "+251-11-371-1450", "Addis Ababa", true);
+        User evaluator = createUser("evaluator@aacra.gov.et", null, pw, "EVALUATION_COMMITTEE", "Eng. Yonas Mekonnen", "+251-91-400-8811", "Addis Ababa", true);
+        User supplier = createUser("bids@blueniletech.et", null, pw, "SUPPLIER", "Daniel Negash", "+251-11-663-9012", "Addis Ababa", true);
+        User contractor = createUser("bids@shebabuild.et", null, pw, "CONTRACTOR", "Eng. Solomon Kassahun", "+251-11-442-5580", "Addis Ababa", true);
 
         // Domain profile records
         JobSeeker js = new JobSeeker(); js.setUser(seeker); js.setHeadline("Senior Java & Web Engineer"); js.setSkills("Java, Spring Boot, HTML, CSS, Bootstrap, MySQL"); js.setEducation("BSc Software Engineering"); js.setExperienceYears(5); js.setExpectedSalaryEtb(new BigDecimal("85000")); seekerRepo.save(js);
@@ -153,6 +168,30 @@ public class DataInitializer implements CommandLineRunner {
         platform.audit(superAdmin.getEmail(), "SUPER_ADMIN", "SYSTEM_INITIALIZED", "SYSTEM", "init", "Seeded 10 roles, 4 jobs, 4 tenders, sealed bids & award");
     }
 
+    private void ensureAdminCredentials() {
+        upgradeOrCreateAdmin(adminEmail, adminUsername, adminPassword, "SUPER_ADMIN", "Dr. Selamawit Tadesse");
+        upgradeOrCreateAdmin(sysAdminEmail, sysAdminUsername, sysAdminPassword, "SYSTEM_ADMIN", "Ato Yohannes Desta");
+    }
+
+    private void upgradeOrCreateAdmin(String email, String username, String password, String roleName, String fullName) {
+        userRepo.findByEmailIgnoreCase(email).ifPresentOrElse(u -> {
+            boolean changed = false;
+            if ((u.getUsername() == null || u.getUsername().isBlank()) && !userRepo.existsByUsernameIgnoreCase(username)) {
+                u.setUsername(username);
+                changed = true;
+            }
+            if (encoder.matches("Password123!", u.getPasswordHash())) {
+                u.setPasswordHash(encoder.encode(password));
+                changed = true;
+            }
+            if (changed) userRepo.save(u);
+        }, () -> {
+            if (!userRepo.existsByUsernameIgnoreCase(username)) {
+                createUser(email, username, encoder.encode(password), roleName, fullName, "+251-11-550-0100", "Addis Ababa", true);
+            }
+        });
+    }
+
     private void ensureExtraTenderCriteria() {
         for (Tender t : tenderRepo.findAll()) {
             if (!critRepo.findByTenderId(t.getId()).isEmpty()) continue;
@@ -172,8 +211,8 @@ public class DataInitializer implements CommandLineRunner {
         if (roleRepo.findByName(name).isEmpty()) roleRepo.save(new Role(name, display, desc));
     }
 
-    private User createUser(String email, String pwHash, String roleName, String fullName, String phone, String region, boolean verified) {
-        User u = new User(); u.setEmail(email); u.setPasswordHash(pwHash);
+    private User createUser(String email, String username, String pwHash, String roleName, String fullName, String phone, String region, boolean verified) {
+        User u = new User(); u.setEmail(email); u.setUsername(username); u.setPasswordHash(pwHash);
         u.setRole(roleRepo.findByName(roleName).orElseThrow());
         u.setEmailVerified(verified); u.setAccountStatus("ACTIVE");
         u = userRepo.save(u);

@@ -51,13 +51,14 @@ public class AdminAndNotificationController {
     public List<Map<String, Object>> users() {
         return userRepo.findAll().stream().map(u -> {
             UserProfile p = profileRepo.findByUserId(u.getId()).orElse(null);
-            return Map.<String, Object>of(
-                    "id", u.getId(), "email", u.getEmail(),
-                    "fullName", p != null ? p.getFullName() : u.getEmail(),
-                    "role", u.getRole().getName(), "roleDisplay", u.getRole().getDisplayName(),
-                    "emailVerified", u.isEmailVerified(), "accountStatus", u.getAccountStatus(),
-                    "createdAt", u.getCreatedAt().toString()
-            );
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", u.getId()); m.put("email", u.getEmail());
+            m.put("username", Objects.toString(u.getUsername(), ""));
+            m.put("fullName", p != null ? p.getFullName() : u.getEmail());
+            m.put("role", u.getRole().getName()); m.put("roleDisplay", u.getRole().getDisplayName());
+            m.put("emailVerified", u.isEmailVerified()); m.put("accountStatus", u.getAccountStatus());
+            m.put("createdAt", u.getCreatedAt().toString());
+            return m;
         }).toList();
     }
 

@@ -35,3 +35,10 @@ app:
   upload-dir: ${UPLOAD_DIR:./uploads}
   seed-demo-data: ${SEED_DEMO_DATA:true}
   expose-local-tokens: ${EXPOSE_LOCAL_TOKENS:true}
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    email: ${ADMIN_EMAIL:superadmin@addisbridge.et}
+    password: ${ADMIN_PASSWORD:Admin@Addis2026!}
+    sysadmin-username: ${SYSADMIN_USERNAME:sysadmin}
+    sysadmin-email: ${SYSADMIN_EMAIL:admin@addisbridge.et}
+    sysadmin-password: ${SYSADMIN_PASSWORD:SysAdmin@Addis2026!}

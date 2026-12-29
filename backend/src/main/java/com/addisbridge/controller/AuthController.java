@@ -106,12 +106,15 @@ public class AuthController {
 
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody Map<String, String> body, HttpServletRequest req) {
-        String email = str(body, "email").toLowerCase();
+        String rawId = str(body, "username");
+        final String identifier = (rawId.isBlank() ? str(body, "email") : rawId).toLowerCase();
         String password = str(body, "password");
-        User u = userRepo.findByEmailIgnoreCase(email).orElse(null);
+        User u = userRepo.findByEmailIgnoreCase(identifier)
+                .or(() -> userRepo.findByUsernameIgnoreCase(identifier))
+                .orElse(null);
         if (u == null || !encoder.matches(password, u.getPasswordHash())) {
-            platform.audit(email, "PUBLIC", "LOGIN_FAILED", "USER", "", "Invalid credentials");
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid email or password.");
+            platform.audit(identifier, "PUBLIC", "LOGIN_FAILED", "USER", "", "Invalid credentials");
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid username/email or password.");
         }
         if (!"ACTIVE".equals(u.getAccountStatus())) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Your account is currently suspended.");
@@ -256,7 +259,7 @@ public class AuthController {
     private Map<String, Object> userDto(User u) {
         UserProfile p = profileRepo.findByUserId(u.getId()).orElse(null);
         Map<String, Object> m = new LinkedHashMap<>();
-        m.put("id", u.getId()); m.put("email", u.getEmail());
+        m.put("id", u.getId()); m.put("email", u.getEmail()); m.put("username", Objects.toString(u.getUsername(), ""));
         m.put("role", u.getRole().getName()); m.put("roleDisplay", u.getRole().getDisplayName());
         m.put("emailVerified", u.isEmailVerified()); m.put("accountStatus", u.getAccountStatus());
         m.put("fullName", p != null ? p.getFullName() : u.getEmail());

@@ -121,14 +121,13 @@ const AB = {
             <span class="navbar-toggler-icon"></span>
           </button>
           <div class="collapse navbar-collapse" id="mainNav">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-lg-1">
+            <ul class="navbar-nav ab-nav-center mb-2 mb-lg-0 gap-lg-2">
               <li class="nav-item"><a class="nav-link ${active === 'home' ? 'active fw-semibold text-teal' : ''}" href="/index.html">Home</a></li>
               <li class="nav-item"><a class="nav-link ${active === 'jobs' ? 'active fw-semibold' : ''}" href="/jobs.html">Jobs</a></li>
               <li class="nav-item"><a class="nav-link ${active === 'tenders' ? 'active fw-semibold' : ''}" href="/tenders.html">E-Tenders</a></li>
               <li class="nav-item"><a class="nav-link" href="/index.html#about">About</a></li>
-              <li class="nav-item"><a class="nav-link" href="/swagger-ui.html" target="_blank">API Docs</a></li>
             </ul>
-            <div class="d-flex gap-2">
+            <div class="d-flex gap-2 ms-lg-auto">
               ${u
                 ? `<a href="/dashboard.html" class="btn btn-teal btn-sm px-3"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
                    <button class="btn btn-outline-secondary btn-sm px-3" onclick="AB.logout()">Sign Out</button>`
@@ -146,26 +145,27 @@ const AB = {
       <footer class="ab-footer py-5 mt-5">
         <div class="container">
           <div class="row g-4">
-            <div class="col-lg-4">
+            <div class="col-lg-5">
               <div class="d-flex align-items-center gap-2 mb-2 text-white fw-bold fs-5">
                 <span class="brand-badge"><i class="bi bi-layers-half"></i></span> AddisBridge
               </div>
-              <p class="small mb-2">Integrated Online Job Recruitment, Employment Management &amp; Cryptographically Sealed E-Bidding Platform.</p>
-              <div class="small text-info"><i class="bi bi-shield-lock me-1"></i>AES-256-GCM · SHA-256 Audit Chain · BCrypt</div>
+              <p class="small mb-2">Online job recruitment, employment management, and transparent electronic bidding in one place.</p>
+              <div class="small" style="color:#5eead4;"><i class="bi bi-shield-check me-1"></i>Secure Accounts &amp; Confidential Bidding</div>
             </div>
             <div class="col-6 col-lg-2">
               <h6 class="text-white mb-2">Platform</h6>
               <ul class="list-unstyled small d-grid gap-1">
                 <li><a href="/jobs.html">Job Vacancies</a></li>
                 <li><a href="/tenders.html">E-Tenders</a></li>
-                <li><a href="/register.html">Create Account</a></li>
+                <li><a href="/index.html#about">About Us</a></li>
               </ul>
             </div>
-            <div class="col-6 col-lg-3">
-              <h6 class="text-white mb-2">Developers</h6>
+            <div class="col-6 col-lg-2">
+              <h6 class="text-white mb-2">Account</h6>
               <ul class="list-unstyled small d-grid gap-1">
-                <li><a href="/swagger-ui.html" target="_blank">Swagger / OpenAPI 3</a></li>
-                <li><a href="/api/public/health" target="_blank">API Health Check</a></li>
+                <li><a href="/login.html">Sign In</a></li>
+                <li><a href="/register.html">Create Account</a></li>
+                <li><a href="/dashboard.html">My Dashboard</a></li>
               </ul>
             </div>
             <div class="col-lg-3">
@@ -177,8 +177,8 @@ const AB = {
           </div>
           <hr class="border-secondary my-4" />
           <div class="d-flex justify-content-between flex-wrap gap-2 small">
-            <span>&copy; 2026 AddisBridge Job &amp; E-Bidding System.</span>
-            <span>Java 21 · Spring Boot · MySQL / H2 · Bootstrap 5 · ETB</span>
+            <span>&copy; 2026 AddisBridge. All rights reserved.</span>
+            <span>All amounts displayed in Ethiopian Birr (ETB)</span>
           </div>
         </div>
       </footer>`;

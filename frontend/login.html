@@ -16,14 +16,14 @@
     <div class="auth-brand-panel">
       <div>
         <h2 class="fw-bold display-6 mb-3">Welcome back to AddisBridge</h2>
-        <p class="opacity-75 mb-4">Sign in to access your role-specific dashboard for recruitment, employment contracts, sealed e-bidding, evaluation committees, and audit reporting.</p>
-        <div class="d-grid gap-2 small text-info">
-          <div><i class="bi bi-check-circle-fill me-2"></i>BCrypt Password Encryption &amp; Session Control</div>
-          <div><i class="bi bi-check-circle-fill me-2"></i>AES-256-GCM Sealed Electronic Bid Vault</div>
-          <div><i class="bi bi-check-circle-fill me-2"></i>SHA-256 Hash-Chained Audit Ledger</div>
+        <p class="opacity-75 mb-4">Sign in to manage your job applications, hiring, employment contracts, sealed bids, evaluations, and reports.</p>
+        <div class="d-grid gap-2 small" style="color:#99f6e4;">
+          <div><i class="bi bi-check-circle-fill me-2"></i>Secure Account &amp; Session Protection</div>
+          <div><i class="bi bi-check-circle-fill me-2"></i>Confidential Sealed Electronic Bidding</div>
+          <div><i class="bi bi-check-circle-fill me-2"></i>Verified Activity &amp; Official Award Records</div>
         </div>
       </div>
-      <div class="small opacity-50">&copy; 2026 AddisBridge Platform · Secure Enterprise Portal</div>
+      <div class="small opacity-50">&copy; 2026 AddisBridge</div>
     </div>
     <div class="d-flex align-items-center justify-content-center p-4">
       <div class="ab-card p-4 p-md-5 w-100" style="max-width:460px;">
@@ -35,11 +35,11 @@
         <!-- REAL SIGN IN FORM (NO DEMO BUTTONS) -->
         <div id="pane-login">
           <h4 class="fw-bold mb-1">Account Sign In</h4>
-          <p class="text-muted small mb-4">Enter your registered email address and password.</p>
+          <p class="text-muted small mb-4">Enter your username or email address and password.</p>
           <form onsubmit="doLogin(event)">
             <div class="mb-3">
-              <label for="l-email" class="form-label fw-semibold small">Email Address</label>
-              <input id="l-email" type="email" autocomplete="username" class="form-control" placeholder="name@organization.et" required />
+              <label for="l-email" class="form-label fw-semibold small">Username or Email</label>
+              <input id="l-email" type="text" autocomplete="username" class="form-control" placeholder="Enter username or email" required />
             </div>
             <div class="mb-3">
               <label for="l-pw" class="form-label fw-semibold small">Password</label>
@@ -102,7 +102,7 @@
       e.preventDefault();
       try {
         const res = await AB.api('/auth/forgot-password', { method: 'POST', body: { email: document.getElementById('fp-email').value.trim() } });
-        document.getElementById('fp-msg').innerHTML = `<div class="alert alert-success small">${AB.esc(res.message)}${res.localResetCode ? `<br/><strong>Local Reset Code:</strong> <span class="mono fw-bold">${AB.esc(res.localResetCode)}</span>` : ''}</div>`;
+        document.getElementById('fp-msg').innerHTML = `<div class="alert alert-success small">${AB.esc(res.message)}${res.localResetCode ? `<br/><strong>Your Reset Code:</strong> <span class="mono fw-bold">${AB.esc(res.localResetCode)}</span>` : ''}</div>`;
         document.getElementById('fp-step2').classList.remove('d-none');
       } catch (err) { AB.toast(err.message, 'danger'); }
     }

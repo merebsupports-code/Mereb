@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — AddisBridge</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230f172a'/><path d='M6 24L13 10L19 19L23 13L26 24H6Z' fill='%230d9488'/></svg>" />
+  <link rel="stylesheet" href="/css/style.css?v=3" />
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <main class="container section">
+    <div class="flex between mb-2">
+      <div>
+        <h1 id="dash-title">Dashboard</h1>
+        <p class="muted small" id="dash-sub"></p>
+      </div>
+      <div class="flex no-print">
+        <button class="btn btn-outline btn-sm" onclick="window.print()">Print</button>
+        <button class="btn btn-primary btn-sm" onclick="openTab('profile')">Profile &amp; Password</button>
+      </div>
+    </div>
+
+    <div id="pending-banner"></div>
+    <div class="dash-stats" id="dash-stats"></div>
+    <div class="tabs no-print" id="dash-tabs"></div>
+    <div id="dash-content"><div class="card">Loading...</div></div>
+  </main>
+
+  <footer class="footer"><div class="container">AddisBridge — Easy HTML, CSS, JavaScript, SQL &amp; Real PDFs (ETB)</div></footer>
+
+  <script src="/js/common.js?v=3"></script>
+  <script src="/js/dashboard.js?v=3"></script>
+</body>
+</html>

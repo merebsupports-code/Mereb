@@ -14,7 +14,7 @@
   <div id="ab-nav"></div>
   <main class="container py-5">
     <h1 class="fw-bold mb-1">Electronic Tenders (E-Bidding)</h1>
-    <p class="text-muted mb-4">Submit AES-256-GCM encrypted sealed bids. Prices remain locked until formal deadline unsealing.</p>
+    <p class="text-muted mb-4">Submit confidential sealed bids. Prices remain locked until formal opening after the deadline.</p>
     <form class="ab-card p-3 mb-4 row g-2 align-items-end" onsubmit="event.preventDefault(); loadTenders();">
       <div class="col-md-5"><label for="tq" class="form-label small fw-semibold mb-1">Keyword / Ref</label><input id="tq" class="form-control" placeholder="TND-2026-, title, entity..." /></div>
       <div class="col-md-3"><label for="ts" class="form-label small fw-semibold mb-1">Status</label><select id="ts" class="form-select"><option value="">All Statuses</option><option>PUBLISHED</option><option>CLOSED</option><option>UNDER_EVALUATION</option><option>EVALUATED</option><option>AWARDED</option></select></div>
@@ -27,7 +27,7 @@
   <div class="modal fade" id="bidModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content">
     <div class="modal-header"><h5 class="modal-title fw-bold" id="bm-title">Submit Sealed Bid</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
     <form class="modal-body" onsubmit="submitBid(event)">
-      <div class="alert alert-success small"><i class="bi bi-lock-fill me-1"></i>Your price &amp; proposal are encrypted with <strong>AES-256-GCM</strong> and assigned a <strong>SHA-256 commitment receipt</strong>.</div>
+      <div class="alert alert-success small"><i class="bi bi-lock-fill me-1"></i>Your price &amp; proposal are securely locked and confidential until formal bid opening.</div>
       <input type="hidden" id="bm-id" />
       <div class="row g-3">
         <div class="col-md-6"><label class="form-label small fw-semibold">Bid Amount (ETB) *</label><input id="bm-amt" type="number" min="1" class="form-control" required /></div>
@@ -104,8 +104,8 @@
           proposal: document.getElementById('bm-prop').value
         }});
         bModal.hide();
-        document.getElementById('dm-title').textContent = 'Sealed Bid Cryptographic Receipt';
-        document.getElementById('dm-body').innerHTML = `<div class="alert alert-success"><i class="bi bi-check-circle-fill me-1"></i>Bid encrypted with <strong>${r.cipher}</strong> and stored in vault!</div><p class="small"><strong>Receipt:</strong> <span class="mono">${AB.esc(r.receiptCode)}</span></p><p class="small"><strong>SHA-256 Hash:</strong><br/><span class="hash-pill">${AB.esc(r.bidHash)}</span></p>`;
+        document.getElementById('dm-title').textContent = 'Bid Submission Receipt';
+        document.getElementById('dm-body').innerHTML = `<div class="alert alert-success"><i class="bi bi-check-circle-fill me-1"></i>Your sealed bid has been securely submitted and locked!</div><p class="small"><strong>Receipt Number:</strong> <span class="mono">${AB.esc(r.receiptCode)}</span></p><p class="small"><strong>Verification Code:</strong><br/><span class="hash-pill">${AB.esc(r.bidHash)}</span></p>`;
         dModal.show(); loadTenders();
       } catch (err) { AB.toast(err.message, 'danger'); }
     }

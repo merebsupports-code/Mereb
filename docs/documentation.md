@@ -107,10 +107,13 @@ Tests verify public APIs, authentication, BCrypt + RBAC (`401`/`403`), real pass
 ---
 
 ## 9. User Manual & Pre-Seeded Test Accounts
-*(Quick Demo buttons are intentionally omitted from `login.html` for realistic production security.)*
-Initial seeded password: **`Password123!`** *(change anytime under Profile & Security)*:
-- Super Admin: `superadmin@addisbridge.et`
-- System Admin: `admin@addisbridge.et`
+*(Quick Demo buttons and passwords are intentionally omitted from `login.html` for realistic production security.)*
+
+**Dedicated Admin Accounts** *(configurable via environment variables; change anytime under Profile & Security)*:
+- **Super Admin**: username **`admin`** (or `superadmin@addisbridge.et`), default password **`Admin@Addis2026!`** (`ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`)
+- **System Admin**: username **`sysadmin`** (or `admin@addisbridge.et`), default password **`SysAdmin@Addis2026!`** (`SYSADMIN_USERNAME`, `SYSADMIN_EMAIL`, `SYSADMIN_PASSWORD`)
+
+**Other Sample Accounts** *(initial password: **`Password123!`**)*:
 - Job Seeker: `abebe@gmail.com`
 - Employer: `hr@ethiosoft.et`
 - Recruitment Agency: `talent@abyssinia.et`

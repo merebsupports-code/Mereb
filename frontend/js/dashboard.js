@@ -32,7 +32,7 @@ function menuForRole(role) {
     items.push(['my-bids', 'bi-lock', 'My Sealed Bids']);
   }
   if (['SUPER_ADMIN', 'SYSTEM_ADMIN'].includes(role)) {
-    items.push(['admin-users', 'bi-people-fill', 'Users & Roles'], ['jobs', 'bi-briefcase', 'All Jobs'], ['tenders', 'bi-megaphone', 'All Tenders'], ['contracts', 'bi-file-earmark-check', 'Contracts'], ['audit', 'bi-shield-check', 'Audit Chain & Logs']);
+    items.push(['admin-users', 'bi-people-fill', 'Users & Roles'], ['jobs', 'bi-briefcase', 'All Jobs'], ['tenders', 'bi-megaphone', 'All Tenders'], ['contracts', 'bi-file-earmark-check', 'Contracts'], ['audit', 'bi-shield-check', 'Activity Logs']);
   }
   items.push(['reports', 'bi-file-earmark-bar-graph', 'PDF & Excel Reports'], ['notifications', 'bi-bell', 'Notifications'], ['profile', 'bi-person-gear', 'Profile & Security']);
   return items;
@@ -61,7 +61,7 @@ async function openSection(sec) {
   const titleMap = {
     overview: 'Executive Overview', jobs: 'Manage Job Vacancies', applications: 'Job Applications',
     contracts: 'Employees & Contracts', tenders: 'Electronic Tenders & Vault', 'my-bids': 'My Sealed Bids',
-    'admin-users': 'Users & Role Administration', audit: 'SHA-256 Audit Ledger',
+    'admin-users': 'Users & Role Administration', audit: 'Activity & Audit Logs',
     reports: 'PDF & Excel Reports', notifications: 'Notifications Center', profile: 'Profile & Security'
   };
   document.getElementById('topbar-title').textContent = titleMap[sec] || 'Dashboard';
@@ -274,20 +274,20 @@ async function openVault(id) {
   document.getElementById('dm-title').textContent = `Tender Vault — ${tender.refCode}`;
   document.getElementById('dm-body').innerHTML = `
     <div class="alert ${tender.sealed ? 'alert-warning' : 'alert-success'} small">
-      <strong>${tender.sealed ? 'AES-256-GCM Sealed Vault' : 'Bids Unsealed & Verified'}:</strong>
+      <strong>${tender.sealed ? 'Confidential Sealed Vault' : 'Bids Opened & Verified'}:</strong>
       ${tender.sealed ? 'Bid prices remain hidden until formal opening after deadline.' : 'Evaluate bids below and click Award on the winner.'}
-      ${tender.sealed && canUnseal && bids.length ? `<div class="mt-2"><button class="btn btn-warning btn-sm fw-semibold" onclick="unsealNow(${id})"><i class="bi bi-unlock me-1"></i>Conduct Unseal Ceremony</button></div>` : ''}
+      ${tender.sealed && canUnseal && bids.length ? `<div class="mt-2"><button class="btn btn-warning btn-sm fw-semibold" onclick="unsealNow(${id})"><i class="bi bi-unlock me-1"></i>Open Sealed Bids</button></div>` : ''}
     </div>
     <div class="table-responsive"><table class="table table-sm align-middle">
-      <thead>${tender.sealed ? '<tr><th>Receipt</th><th>Bidder</th><th>SHA-256</th><th>Price</th></tr>' : '<tr><th>Rank</th><th>Bidder</th><th>Integrity</th><th>Bid ETB</th><th>Score</th><th>Action</th></tr>'}</thead>
+      <thead>${tender.sealed ? '<tr><th>Receipt</th><th>Bidder</th><th>Verification</th><th>Price</th></tr>' : '<tr><th>Rank</th><th>Bidder</th><th>Verified</th><th>Bid ETB</th><th>Score</th><th>Action</th></tr>'}</thead>
       <tbody>${bids.map(b => tender.sealed
         ? `<tr><td class="mono">${AB.esc(b.receiptCode)}</td><td>${AB.esc(b.bidderName)}</td><td class="mono">${AB.esc(b.bidHash.slice(0,16))}…</td><td class="text-muted">HIDDEN (SEALED)</td></tr>`
-        : `<tr><td><strong>#${b.rankPosition || '—'}</strong></td><td>${AB.esc(b.bidderName)}</td><td>${b.integrityVerified ? '<span class="badge bg-success-subtle text-success">SHA-256 OK</span>' : '<span class="badge bg-danger">FAIL</span>'}</td><td class="fw-bold">${AB.money(b.financialAmountEtb)}</td><td>${b.combinedScore ?? '—'}%</td><td>${tender.status !== 'AWARDED' ? `<div class="d-flex gap-1"><button class="btn btn-sm btn-outline-primary" onclick="scoreBid(${b.id},${id})">Score</button>${canUnseal ? `<button class="btn btn-sm btn-teal" onclick="awardBid(${id},${b.id})">Award</button>` : ''}</div>` : AB.badge(b.status)}</td></tr>`).join('') || '<tr><td colspan="6" class="text-muted">No bids yet.</td></tr>'}
+        : `<tr><td><strong>#${b.rankPosition || '—'}</strong></td><td>${AB.esc(b.bidderName)}</td><td>${b.integrityVerified ? '<span class="badge bg-success-subtle text-success">Verified</span>' : '<span class="badge bg-danger">Check</span>'}</td><td class="fw-bold">${AB.money(b.financialAmountEtb)}</td><td>${b.combinedScore ?? '—'}%</td><td>${tender.status !== 'AWARDED' ? `<div class="d-flex gap-1"><button class="btn btn-sm btn-outline-primary" onclick="scoreBid(${b.id},${id})">Score</button>${canUnseal ? `<button class="btn btn-sm btn-teal" onclick="awardBid(${id},${b.id})">Award</button>` : ''}</div>` : AB.badge(b.status)}</td></tr>`).join('') || '<tr><td colspan="6" class="text-muted">No bids yet.</td></tr>'}
       </tbody></table></div>
     ${tender.status === 'AWARDED' ? `<button type="button" onclick="AB.downloadReport('award/${id}/pdf','award-${AB.esc(tender.refCode)}.pdf')" class="btn btn-teal btn-sm mt-2"><i class="bi bi-file-earmark-pdf me-1"></i>Download Official Award Letter PDF</button>` : ''}`;
   dm.show();
 }
-async function unsealNow(id) { try { const r = await AB.api(`/tenders/${id}/open`, { method: 'POST' }); AB.toast(`Unsealed ${r.opened} bid(s) — ${r.verified} SHA-256 verified!`); openVault(id); openSection('tenders'); } catch (err) { AB.toast(err.message, 'danger'); } }
+async function unsealNow(id) { try { const r = await AB.api(`/tenders/${id}/open`, { method: 'POST' }); AB.toast(`Opened ${r.opened} bid(s) — ${r.verified} verified!`); openVault(id); openSection('tenders'); } catch (err) { AB.toast(err.message, 'danger'); } }
 async function scoreBid(bidId, tenderId) { const sc = prompt('Enter Technical Score (0–100):', '88'); if (!sc) return; await AB.api(`/bids/${bidId}/evaluate`, { method: 'POST', body: { technicalScore: Number(sc), comments: 'Committee evaluation' } }); AB.toast('Score saved & ranking updated!'); openVault(tenderId); }
 async function awardBid(tenderId, bidId) { if (!confirm('Issue official Bid Acceptance & Award?')) return; await AB.api(`/tenders/${tenderId}/award`, { method: 'POST', body: { bidId, justification: 'Highest combined evaluation score.' } }); AB.toast('Tender awarded!'); openVault(tenderId); openSection('tenders'); }
 
@@ -314,7 +314,7 @@ async function viewAdminUsers(box) {
     <div class="table-responsive"><table class="table table-hover align-middle mb-0">
       <thead class="table-light"><tr><th>Name / Email</th><th>Role</th><th>Verified</th><th>Status</th><th>Actions</th></tr></thead>
       <tbody>${users.map(u => `<tr>
-        <td><strong>${AB.esc(u.fullName)}</strong><div class="small text-muted">${AB.esc(u.email)}</div></td>
+        <td><strong>${AB.esc(u.fullName)}</strong><div class="small text-muted">${u.username ? `<span class="badge bg-light text-dark border me-1">@${AB.esc(u.username)}</span>` : ''}${AB.esc(u.email)}</div></td>
         <td><span class="badge bg-light text-dark border">${AB.esc(u.roleDisplay)}</span></td>
         <td>${u.emailVerified ? '<span class="badge bg-success-subtle text-success">Verified</span>' : '<span class="badge bg-warning-subtle text-warning-emphasis">Pending</span>'}</td>
         <td>${AB.badge(u.accountStatus)}</td>
@@ -332,9 +332,9 @@ async function viewAudit(box) {
   const logs = await AB.api('/admin/audit-logs');
   box.innerHTML = `<div class="ab-card p-4">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-      <h5 class="fw-bold mb-0">Immutable SHA-256 Audit Ledger</h5>
+      <h5 class="fw-bold mb-0">Activity &amp; Audit Logs</h5>
       <div class="d-flex gap-2">
-        <button class="btn btn-teal btn-sm" onclick="verifyChain()"><i class="bi bi-shield-check me-1"></i>Verify Hash Chain</button>
+        <button class="btn btn-teal btn-sm" onclick="verifyChain()"><i class="bi bi-shield-check me-1"></i>Verify Integrity</button>
         <button type="button" onclick="AB.downloadReport('audit/pdf','addisbridge-audit.pdf')" class="btn btn-outline-danger btn-sm">PDF</button>
         <button type="button" onclick="AB.downloadReport('audit/excel','addisbridge-audit.xls')" class="btn btn-outline-success btn-sm">Excel</button>
       </div>
@@ -348,7 +348,7 @@ async function viewAudit(box) {
 async function verifyChain() {
   const r = await AB.api('/admin/audit-logs/verify');
   document.getElementById('chain-res').innerHTML = r.valid
-    ? `<div class="alert alert-success small"><i class="bi bi-shield-check me-1"></i><strong>PASSED!</strong> All ${r.totalEntries} SHA-256 linked audit records are intact. Latest hash: <span class="hash-pill">${AB.esc(r.latestHash)}</span></div>`
+    ? `<div class="alert alert-success small"><i class="bi bi-shield-check me-1"></i><strong>VERIFIED:</strong> All ${r.totalEntries} audit records are intact and unaltered.</div>`
     : `<div class="alert alert-danger small">Integrity mismatch at record #${r.brokenAtId}</div>`;
 }
 
@@ -359,7 +359,7 @@ function viewReports(box) {
     ['tenders', 'Electronic Tenders Report', 'Tender notices, budgets (ETB), and award states.'],
     ['applications', 'Applications Pipeline', 'Candidate submissions, interviews, and statuses.'],
     ['contracts', 'Employment Contracts', 'Employee salaries, allowances, and contract statuses.'],
-    ...(['SUPER_ADMIN','SYSTEM_ADMIN'].includes(curUser.role) ? [['audit', 'Audit Logs Report', 'Immutable SHA-256 security activity trail.']] : [])
+    ...(['SUPER_ADMIN','SYSTEM_ADMIN'].includes(curUser.role) ? [['audit', 'Activity Logs Report', 'System activity and security audit history.']] : [])
   ];
   box.innerHTML = `<div class="row g-3">${cards.map(([t, title, desc]) => `
     <div class="col-md-6 col-lg-4"><div class="ab-card p-4 h-100 d-flex flex-column justify-content-between">

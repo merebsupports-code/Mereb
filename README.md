@@ -59,8 +59,8 @@ mvn spring-boot:run
 ---
 
 ## 10 Supported Roles
-1. `SUPER_ADMIN` · `superadmin@addisbridge.et`
-2. `SYSTEM_ADMIN` · `admin@addisbridge.et`
+1. `SUPER_ADMIN` · username: `admin` / `superadmin@addisbridge.et` · default password: `Admin@Addis2026!` *(override via `ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`)*
+2. `SYSTEM_ADMIN` · username: `sysadmin` / `admin@addisbridge.et` · default password: `SysAdmin@Addis2026!` *(override via `SYSADMIN_USERNAME`, `SYSADMIN_EMAIL`, `SYSADMIN_PASSWORD`)*
 3. `JOB_SEEKER` · `abebe@gmail.com`
 4. `EMPLOYER` · `hr@ethiosoft.et`
 5. `RECRUITMENT_AGENCY` · `talent@abyssinia.et`
@@ -70,7 +70,7 @@ mvn spring-boot:run
 9. `SUPPLIER` · `bids@blueniletech.et`
 10. `CONTRACTOR` · `bids@shebabuild.et`
 
-*(Seeded initial password: `Password123!` — change anytime in **Profile & Security**. No demo shortcuts are shown on the login screen.)*
+*(Non-admin sample accounts use initial password `Password123!` — change anytime in **Profile & Security**. No demo shortcuts or passwords are shown on the login screen.)*
 
 ---
 

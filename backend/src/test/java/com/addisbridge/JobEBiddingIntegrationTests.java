@@ -94,14 +94,23 @@ class JobEBiddingIntegrationTests {
         String plain = crypto.unsealBid(99L, sb.ciphertext(), sb.iv(), sb.tag());
         assertThat(crypto.sha256(plain)).isEqualTo(sb.hash());
 
-        String adm = login("superadmin@addisbridge.et", "Password123!");
+        String adm = login("admin", "Admin@Addis2026!");
         mvc.perform(get("/api/admin/audit-logs/verify").header("Authorization", "Bearer " + adm))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.valid").value(true));
     }
 
     @Test
     void pdfAndExcelReportsStreamProperly() throws Exception {
-        String adm = login("admin@addisbridge.et", "Password123!");
+        String adm = login("sysadmin", "SysAdmin@Addis2026!");
+        // Reject old generic Password123! for admin accounts
+        mvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(om.writeValueAsString(Map.of("email", "superadmin@addisbridge.et", "password", "Password123!"))))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(om.writeValueAsString(Map.of("email", "admin", "password", "Admin@Addis2026!"))))
+                .andExpect(status().isOk());
         MvcResult pdf = mvc.perform(get("/api/reports/jobs/pdf").header("Authorization", "Bearer " + adm))
                 .andExpect(status().isOk()).andReturn();
         assertThat(new String(pdf.getResponse().getContentAsByteArray(), 0, 5)).isEqualTo("%PDF-");
