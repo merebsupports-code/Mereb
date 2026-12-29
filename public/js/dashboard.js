@@ -3,6 +3,7 @@
 // =====================================================================
 renderNav('');
 
+let activeTab = '';
 const user = getUser();
 if (!user) {
   location.href = '/login.html';
@@ -46,7 +47,6 @@ function getTabsForRole(role) {
   ];
 }
 
-let activeTab = '';
 function initDashboard() {
   const tabs = getTabsForRole(user.role);
   activeTab = tabs[0][0];

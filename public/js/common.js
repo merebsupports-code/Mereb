@@ -84,7 +84,7 @@ function openModal(title, htmlContent) {
     bg = document.createElement('div');
     bg.id = 'ab-modal';
     bg.className = 'modal-bg';
-    bg.innerHTML = `<div class="modal"><div class="flex between mb-2"><h3 id="ab-modal-title"></h3><button class="btn btn-outline btn-sm" onclick="closeModal()">Close</button></div><div id="ab-modal-body"></div></div>`;
+    bg.innerHTML = `<div class="modal"><div class="modal-head"><h3 id="ab-modal-title"></h3><button class="btn btn-outline btn-sm" onclick="closeModal()">Close</button></div><div id="ab-modal-body"></div></div>`;
     bg.onclick = (e) => { if (e.target === bg) closeModal(); };
     document.body.appendChild(bg);
   }

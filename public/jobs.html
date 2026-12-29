@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Job Vacancies — AddisBridge</title>
-  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230f172a'/><path d='M6 24L13 10L19 19L23 13L26 24H6Z' fill='%230d9488'/></svg>" />
+  <link rel="stylesheet" href="/css/style.css?v=2" />
 </head>
 <body>
   <header id="navbar"></header>
@@ -14,16 +15,16 @@
     <p class="muted mb-3">Search and filter active jobs across Ethiopia. Sign in as a Job Seeker to apply.</p>
 
     <form class="card filter-bar mb-3" onsubmit="event.preventDefault(); loadJobs();">
-      <div><label class="small muted">Keyword</label><input id="f-q" placeholder="Title, skill, company..." /></div>
+      <div><label for="f-q" class="small muted">Keyword</label><input id="f-q" placeholder="Title, skill, company..." /></div>
       <div>
-        <label class="small muted">Region</label>
+        <label for="f-region" class="small muted">Region</label>
         <select id="f-region">
           <option value="">All Regions</option>
           <option>Addis Ababa</option><option>Oromia</option><option>Amhara</option><option>Sidama</option><option>Tigray</option><option>Dire Dawa</option>
         </select>
       </div>
       <div>
-        <label class="small muted">Job Type</label>
+        <label for="f-type" class="small muted">Job Type</label>
         <select id="f-type">
           <option value="">All Types</option>
           <option value="FULL_TIME">Full Time</option>

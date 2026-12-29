@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Electronic Tenders (E-Bidding) — AddisBridge</title>
-  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230f172a'/><path d='M6 24L13 10L19 19L23 13L26 24H6Z' fill='%230d9488'/></svg>" />
+  <link rel="stylesheet" href="/css/style.css?v=2" />
 </head>
 <body>
   <header id="navbar"></header>
@@ -14,9 +15,9 @@
     <p class="muted mb-3">All bid prices are encrypted with AES-256-GCM and locked with a SHA-256 hash receipt until formal opening.</p>
 
     <form class="card filter-bar mb-3" onsubmit="event.preventDefault(); loadTenders();">
-      <div><label class="small muted">Search</label><input id="f-q" placeholder="TND-2026-, title, organization..." /></div>
+      <div><label for="f-q" class="small muted">Search</label><input id="f-q" placeholder="TND-2026-, title, organization..." /></div>
       <div>
-        <label class="small muted">Status</label>
+        <label for="f-status" class="small muted">Status</label>
         <select id="f-status">
           <option value="">All Statuses</option>
           <option value="PUBLISHED">Published (Open)</option>
@@ -26,7 +27,7 @@
         </select>
       </div>
       <div>
-        <label class="small muted">Type</label>
+        <label for="f-type" class="small muted">Type</label>
         <select id="f-type">
           <option value="">All Types</option>
           <option>GOODS</option><option>WORKS</option><option>SERVICES</option><option>CONSULTING</option>
