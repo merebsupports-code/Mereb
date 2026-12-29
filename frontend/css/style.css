@@ -1,0 +1,152 @@
+/* AddisBridge — Modern Executive Bootstrap 5 Custom Theme */
+:root {
+  --ab-navy: #0f172a;
+  --ab-slate: #1e293b;
+  --ab-teal: #0f766e;
+  --ab-teal-light: #0d9488;
+  --ab-teal-soft: #f0fdfa;
+  --ab-amber: #b45309;
+  --ab-bg: #f6f8fb;
+  --ab-border: #e2e8f0;
+}
+
+html, body {
+  min-height: 100vh;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--ab-bg);
+  color: var(--ab-navy);
+}
+body { display: flex; flex-direction: column; }
+main { flex: 1; }
+.mono { font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; font-size: 0.85em; }
+
+/* ---- Navbar ---- */
+.ab-navbar {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--ab-border);
+}
+.brand-badge {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--ab-navy), var(--ab-teal));
+  color: #fff; display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 16px;
+}
+
+/* ---- Buttons ---- */
+.btn-teal {
+  background: var(--ab-teal); color: #fff; border: 1px solid var(--ab-teal);
+  font-weight: 600;
+}
+.btn-teal:hover { background: #0b5d57; border-color: #0b5d57; color: #fff; }
+.btn-outline-teal { color: var(--ab-teal); border-color: var(--ab-teal); font-weight: 600; }
+.btn-outline-teal:hover { background: var(--ab-teal); color: #fff; }
+
+/* ---- Hero ---- */
+.ab-hero {
+  background: linear-gradient(145deg, #0f172a 0%, #102a3d 55%, #0f5250 100%);
+  color: #fff;
+  padding: 76px 0 92px;
+  position: relative;
+  overflow: hidden;
+}
+.ab-hero::after {
+  content: ''; position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 28px 28px; pointer-events: none;
+}
+.ab-hero .container { position: relative; z-index: 2; }
+.hero-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 999px;
+  background: rgba(13, 148, 136, 0.22);
+  border: 1px solid rgba(45, 212, 191, 0.4);
+  color: #99f6e4; font-size: 12.5px; font-weight: 600;
+}
+.hero-search-card {
+  background: #fff; border-radius: 14px; padding: 10px;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.26);
+}
+.kpi-lift { margin-top: -46px; position: relative; z-index: 3; }
+
+/* ---- Cards ---- */
+.ab-card {
+  background: #fff; border: 1px solid var(--ab-border);
+  border-radius: 14px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.ab-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+  border-color: #cbd5e1;
+}
+.kpi-card { border-left: 4px solid var(--ab-teal); }
+.kpi-card.amber { border-left-color: #d97706; }
+.kpi-card.blue { border-left-color: #2563eb; }
+.kpi-card.navy { border-left-color: var(--ab-navy); }
+.icon-box {
+  width: 44px; height: 44px; border-radius: 11px;
+  background: var(--ab-teal-soft); color: var(--ab-teal);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+
+/* ---- Status Badges ---- */
+.ab-badge { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.02em; }
+
+/* ---- Auth Layout ---- */
+.auth-split {
+  min-height: calc(100vh - 68px);
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+}
+.auth-brand-panel {
+  background: linear-gradient(155deg, #0f172a 0%, #0f4c4c 100%);
+  color: #fff; padding: 56px; display: flex; flex-direction: column; justify-content: space-between;
+}
+@media (max-width: 991px) {
+  .auth-split { grid-template-columns: 1fr; }
+  .auth-brand-panel { display: none; }
+}
+
+/* ---- Dashboard Sidebar ---- */
+.dash-layout { display: flex; min-height: 100vh; }
+.dash-sidebar {
+  width: 260px; background: var(--ab-navy); color: #cbd5e1;
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 1040;
+  display: flex; flex-direction: column;
+  transition: transform 0.2s ease;
+}
+.dash-sidebar .nav-link {
+  color: #cbd5e1; border-radius: 8px; padding: 9px 12px;
+  font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 10px;
+  margin-bottom: 2px;
+}
+.dash-sidebar .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.dash-sidebar .nav-link.active { background: var(--ab-teal); color: #fff; font-weight: 600; }
+.dash-main { flex: 1; margin-left: 260px; display: flex; flex-direction: column; min-width: 0; }
+.dash-topbar {
+  height: 64px; background: #fff; border-bottom: 1px solid var(--ab-border);
+  position: sticky; top: 0; z-index: 1020; padding: 0 24px;
+}
+@media (max-width: 991px) {
+  .dash-sidebar { transform: translateX(-100%); }
+  .dash-sidebar.open { transform: translateX(0); }
+  .dash-main { margin-left: 0; }
+}
+
+/* ---- Footer ---- */
+.ab-footer { background: var(--ab-navy); color: #94a3b8; margin-top: auto; }
+.ab-footer a { color: #cbd5e1; text-decoration: none; }
+.ab-footer a:hover { color: #2dd4bf; }
+
+/* ---- Misc ---- */
+.letter-paper {
+  background: #fff; border: 1px solid #cbd5e1; border-radius: 10px;
+  padding: 24px; white-space: pre-wrap; font-family: Georgia, serif; line-height: 1.7;
+}
+.hash-pill {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  background: #f1f5f9; color: #0f766e; padding: 3px 8px; border-radius: 6px; word-break: break-all;
+}
+#ab-toast-area { position: fixed; right: 20px; bottom: 20px; z-index: 1090; display: flex; flex-direction: column; gap: 8px; }

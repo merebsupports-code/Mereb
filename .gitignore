@@ -1,6 +1,25 @@
-node_modules/
-addisbridge.db
-addisbridge.db-wal
-addisbridge.db-shm
+# Maven / Java build outputs
+backend/target/
+*.jar
+*.war
+*.class
+
+# Local databases & uploaded files
+data/
+uploads/
+backend/data/
+backend/uploads/
+*.mv.db
+*.trace.db
+
+# Environment & secrets
 .env
+*.local
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
 *.log

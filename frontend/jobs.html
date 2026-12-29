@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Vacancies — AddisBridge</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div id="ab-nav"></div>
+  <main class="container py-5">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+      <div><h1 class="fw-bold mb-1">Job Vacancies</h1><p class="text-muted mb-0">Search, filter, and apply with CV upload (ETB monthly salaries).</p></div>
+    </div>
+    <form class="ab-card p-3 mb-4 row g-2 align-items-end" onsubmit="event.preventDefault(); loadJobs();">
+      <div class="col-md-5"><label for="fq" class="form-label small fw-semibold mb-1">Keyword</label><input id="fq" class="form-control" placeholder="Title, skill, company..." /></div>
+      <div class="col-md-3"><label for="fr" class="form-label small fw-semibold mb-1">Region</label><select id="fr" class="form-select"><option value="">All Regions</option><option>Addis Ababa</option><option>Oromia</option><option>Hawassa</option><option>Amhara</option></select></div>
+      <div class="col-md-2"><label for="ft" class="form-label small fw-semibold mb-1">Type</label><select id="ft" class="form-select"><option value="">All</option><option value="FULL_TIME">Full Time</option><option value="CONTRACT">Contract</option><option value="INTERNSHIP">Internship</option></select></div>
+      <div class="col-md-2 d-grid"><button class="btn btn-teal" type="submit"><i class="bi bi-funnel me-1"></i>Filter</button></div>
+    </form>
+    <div class="row g-3" id="jobs-grid"></div>
+  </main>
+
+  <div class="modal fade" id="applyModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title fw-bold" id="am-title">Apply</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <form class="modal-body" onsubmit="submitApp(event)">
+      <input type="hidden" id="am-id" />
+      <div class="mb-3"><label class="form-label small fw-semibold">Cover Letter *</label><textarea id="am-cover" class="form-control" rows="4" required></textarea></div>
+      <div class="mb-3"><label class="form-label small fw-semibold">Expected Monthly Salary (ETB)</label><input id="am-sal" type="number" class="form-control" value="55000" /></div>
+      <div class="mb-3"><label class="form-label small fw-semibold">Upload CV (PDF / DOC / DOCX, max 10 MB)</label><input id="am-cv" type="file" class="form-control" accept=".pdf,.doc,.docx" /></div>
+      <button type="submit" class="btn btn-teal w-100">Submit Application</button>
+    </form>
+  </div></div></div>
+
+  <div id="ab-footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/app.js"></script>
+  <script>
+    AB.renderNavbar('jobs'); AB.renderFooter();
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('q')) document.getElementById('fq').value = qs.get('q');
+    const modal = new bootstrap.Modal('#applyModal');
+
+    async function loadJobs() {
+      const p = new URLSearchParams();
+      if (document.getElementById('fq').value.trim()) p.set('q', document.getElementById('fq').value.trim());
+      if (document.getElementById('fr').value) p.set('region', document.getElementById('fr').value);
+      if (document.getElementById('ft').value) p.set('type', document.getElementById('ft').value);
+      const jobs = await AB.api('/jobs?' + p.toString());
+      document.getElementById('jobs-grid').innerHTML = jobs.map(j => `
+        <div class="col-md-6"><div class="ab-card ab-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between mb-2"><div class="d-flex gap-2">${AB.badge(j.employmentType)}<span class="badge bg-light text-dark border">${AB.esc(j.category)}</span></div><span class="mono text-muted">${AB.esc(j.refCode)}</span></div>
+            <h5 class="fw-bold mb-1">${AB.esc(j.title)}</h5>
+            <div class="small text-muted mb-2">${AB.esc(j.organizationName)} · ${AB.esc(j.region)} · Due ${AB.esc(j.deadline)}</div>
+            <p class="small text-secondary">${AB.esc(j.description)}</p>
+          </div>
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-2">
+            <div><div class="fw-bold text-success small">${AB.money(j.salaryMinEtb)} – ${AB.money(j.salaryMaxEtb)}/mo</div><div class="small text-muted">${j.applicationsCount} applicant(s)</div></div>
+            <button class="btn btn-teal btn-sm" onclick="openApply(${j.id}, '${AB.esc(j.title)}')">Apply Now</button>
+          </div>
+        </div></div>`).join('') || `<div class="col-12"><div class="ab-card p-5 text-center text-muted">No matching jobs found.</div></div>`;
+    }
+    function openApply(id, title) {
+      if (!AB.user()) return location.href = '/login.html';
+      if (AB.user().role !== 'JOB_SEEKER') return AB.toast('Sign in as a Job Seeker to apply.', 'warning');
+      document.getElementById('am-id').value = id;
+      document.getElementById('am-title').textContent = 'Apply — ' + title;
+      modal.show();
+    }
+    async function submitApp(e) {
+      e.preventDefault();
+      const fd = new FormData();
+      fd.append('jobId', document.getElementById('am-id').value);
+      fd.append('coverLetter', document.getElementById('am-cover').value);
+      fd.append('expectedSalaryEtb', document.getElementById('am-sal').value || 0);
+      const fi = document.getElementById('am-cv');
+      if (fi.files.length) fd.append('cv', fi.files[0]);
+      try {
+        await AB.api('/applications', { method: 'POST', body: fd });
+        modal.hide(); AB.toast('Application submitted successfully!'); loadJobs();
+      } catch (err) { AB.toast(err.message, 'danger'); }
+    }
+    loadJobs();
+  </script>
+</body>
+</html>

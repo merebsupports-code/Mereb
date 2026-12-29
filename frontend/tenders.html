@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Electronic Tenders — AddisBridge</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div id="ab-nav"></div>
+  <main class="container py-5">
+    <h1 class="fw-bold mb-1">Electronic Tenders (E-Bidding)</h1>
+    <p class="text-muted mb-4">Submit AES-256-GCM encrypted sealed bids. Prices remain locked until formal deadline unsealing.</p>
+    <form class="ab-card p-3 mb-4 row g-2 align-items-end" onsubmit="event.preventDefault(); loadTenders();">
+      <div class="col-md-5"><label for="tq" class="form-label small fw-semibold mb-1">Keyword / Ref</label><input id="tq" class="form-control" placeholder="TND-2026-, title, entity..." /></div>
+      <div class="col-md-3"><label for="ts" class="form-label small fw-semibold mb-1">Status</label><select id="ts" class="form-select"><option value="">All Statuses</option><option>PUBLISHED</option><option>CLOSED</option><option>UNDER_EVALUATION</option><option>EVALUATED</option><option>AWARDED</option></select></div>
+      <div class="col-md-2"><label for="tt" class="form-label small fw-semibold mb-1">Type</label><select id="tt" class="form-select"><option value="">All</option><option>GOODS</option><option>WORKS</option><option>SERVICES</option><option>CONSULTING</option></select></div>
+      <div class="col-md-2 d-grid"><button class="btn btn-teal" type="submit"><i class="bi bi-funnel me-1"></i>Filter</button></div>
+    </form>
+    <div class="row g-3" id="tenders-grid"></div>
+  </main>
+
+  <div class="modal fade" id="bidModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title fw-bold" id="bm-title">Submit Sealed Bid</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <form class="modal-body" onsubmit="submitBid(event)">
+      <div class="alert alert-success small"><i class="bi bi-lock-fill me-1"></i>Your price &amp; proposal are encrypted with <strong>AES-256-GCM</strong> and assigned a <strong>SHA-256 commitment receipt</strong>.</div>
+      <input type="hidden" id="bm-id" />
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label small fw-semibold">Bid Amount (ETB) *</label><input id="bm-amt" type="number" min="1" class="form-control" required /></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Delivery Days *</label><input id="bm-days" type="number" min="1" value="90" class="form-control" required /></div>
+        <div class="col-12"><label class="form-label small fw-semibold">Technical Proposal *</label><textarea id="bm-prop" class="form-control" rows="4" required></textarea></div>
+        <div class="col-12"><button type="submit" class="btn btn-warning fw-semibold w-100"><i class="bi bi-lock me-1"></i>Encrypt &amp; Submit Sealed Bid</button></div>
+      </div>
+    </form>
+  </div></div></div>
+
+  <div class="modal fade" id="detailModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title fw-bold" id="dm-title">Tender Details</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body" id="dm-body"></div>
+  </div></div></div>
+
+  <div id="ab-footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/app.js"></script>
+  <script>
+    AB.renderNavbar('tenders'); AB.renderFooter();
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('q')) document.getElementById('tq').value = qs.get('q');
+    const bModal = new bootstrap.Modal('#bidModal');
+    const dModal = new bootstrap.Modal('#detailModal');
+
+    async function loadTenders() {
+      const p = new URLSearchParams();
+      if (document.getElementById('tq').value.trim()) p.set('q', document.getElementById('tq').value.trim());
+      if (document.getElementById('ts').value) p.set('status', document.getElementById('ts').value);
+      if (document.getElementById('tt').value) p.set('type', document.getElementById('tt').value);
+      const list = await AB.api('/tenders?' + p.toString());
+      document.getElementById('tenders-grid').innerHTML = list.map(t => `
+        <div class="col-md-6"><div class="ab-card ab-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between mb-2"><div class="d-flex gap-2 flex-wrap">${AB.badge(t.status)}<span class="badge bg-light text-dark border">${AB.esc(t.procurementType)}</span><span class="badge bg-light text-dark border">${t.sealed ? '<i class="bi bi-lock-fill me-1"></i>Sealed' : '<i class="bi bi-unlock-fill me-1"></i>Opened'}</span></div><span class="mono text-muted">${AB.esc(t.refCode)}</span></div>
+            <h5 class="fw-bold mb-1">${AB.esc(t.title)}</h5>
+            <div class="small text-muted mb-2">${AB.esc(t.entityName)} · Tech ${t.technicalWeight}% / Fin ${t.financialWeight}%</div>
+            <p class="small text-secondary">${AB.esc(t.description)}</p>
+          </div>
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-2">
+            <div><div class="fw-bold small">${AB.money(t.estimatedBudgetEtb)}</div><div class="small text-muted">${t.bidsCount} bid(s) · Due ${t.deadline.slice(0,10)}</div></div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-outline-secondary btn-sm" onclick="viewTender(${t.id})">Details</button>
+              ${t.status === 'PUBLISHED' && t.sealed ? `<button class="btn btn-warning btn-sm fw-semibold" onclick="openBid(${t.id}, '${AB.esc(t.refCode)}')">Submit Bid</button>` : ''}
+            </div>
+          </div>
+        </div></div>`).join('') || `<div class="col-12"><div class="ab-card p-5 text-center text-muted">No matching tenders.</div></div>`;
+    }
+    async function viewTender(id) {
+      const t = await AB.api('/tenders/' + id);
+      document.getElementById('dm-title').textContent = t.refCode + ' — ' + t.title;
+      document.getElementById('dm-body').innerHTML = `
+        <p class="small text-muted mb-2">${AB.esc(t.entityName)} · Budget: <strong>${AB.money(t.estimatedBudgetEtb)}</strong> · Security: ${AB.money(t.bidSecurityEtb)}</p>
+        <p class="mb-3">${AB.esc(t.description)}</p>
+        ${t.award ? `<div class="alert alert-success"><strong>Official Award Notice (${AB.esc(t.award.awardRef)})</strong><div class="letter-paper mt-2">${AB.esc(t.award.letter)}</div>${AB.user() ? `<a href="${AB.reportUrl('award/' + t.id + '/pdf')}" target="_blank" class="btn btn-teal btn-sm mt-2"><i class="bi bi-file-earmark-pdf me-1"></i>Download Award PDF</a>` : ''}</div>` : ''}
+        <h6>Evaluation Criteria</h6>
+        <ul class="small">${(t.criteria || []).map(c => `<li><strong>${AB.esc(c.title)}</strong> (${c.maxScore} pts)</li>`).join('') || '<li>Standard Technical/Financial weighting</li>'}</ul>`;
+      dModal.show();
+    }
+    function openBid(id, ref) {
+      if (!AB.user()) return location.href = '/login.html';
+      if (!['SUPPLIER','CONTRACTOR','SUPER_ADMIN'].includes(AB.user().role)) return AB.toast('Sign in as a Supplier or Contractor to submit bids.', 'warning');
+      document.getElementById('bm-id').value = id;
+      document.getElementById('bm-title').textContent = 'Sealed Bid — ' + ref;
+      bModal.show();
+    }
+    async function submitBid(e) {
+      e.preventDefault();
+      try {
+        const r = await AB.api('/bids', { method: 'POST', body: {
+          tenderId: Number(document.getElementById('bm-id').value),
+          amountEtb: Number(document.getElementById('bm-amt').value),
+          deliveryDays: Number(document.getElementById('bm-days').value),
+          proposal: document.getElementById('bm-prop').value
+        }});
+        bModal.hide();
+        document.getElementById('dm-title').textContent = 'Sealed Bid Cryptographic Receipt';
+        document.getElementById('dm-body').innerHTML = `<div class="alert alert-success"><i class="bi bi-check-circle-fill me-1"></i>Bid encrypted with <strong>${r.cipher}</strong> and stored in vault!</div><p class="small"><strong>Receipt:</strong> <span class="mono">${AB.esc(r.receiptCode)}</span></p><p class="small"><strong>SHA-256 Hash:</strong><br/><span class="hash-pill">${AB.esc(r.bidHash)}</span></p>`;
+        dModal.show(); loadTenders();
+      } catch (err) { AB.toast(err.message, 'danger'); }
+    }
+    loadTenders();
+  </script>
+</body>
+</html>

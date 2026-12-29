@@ -1,0 +1,15 @@
+# Free Zero-Setup Local Profile (H2 running in MySQL compatibility mode)
+# Activate with: mvn spring-boot:run -Dspring-boot.run.profiles=local
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/job_e_bidding;MODE=MySQL;DATABASE_TO_LOWER=TRUE;AUTO_SERVER=FALSE
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  h2:
+    console:
+      enabled: false

@@ -1,0 +1,121 @@
+# Complete Technical & Academic Documentation
+## Integrated Online Job Recruitment, Employment & E-Bidding Management System (**AddisBridge**)
+
+---
+
+## 1. Project Proposal
+Organizations across government and private sectors rely on fragmented manual tools for hiring employees and conducting procurement tenders. **AddisBridge** unifies online job recruitment, employment contract lifecycle management, electronic tender advertisement, AES-256-GCM encrypted sealed bidding, committee-based bid evaluation, and formal bid acceptance/awards into one secure web-based platform denominated in **ETB (Ethiopian Birr)**.
+
+---
+
+## 2. System Requirements Specification (SRS)
+### 2.1 Functional Requirements
+- **Authentication & User Management:** Registration, secure login/logout, BCrypt password hashing, email verification tokens, forgot/reset password codes, real change password revoking other sessions, role-based access control across **10 roles**, account activation/suspension.
+- **Job Recruitment:** Publish, browse, search, filter, delete vacancies; apply online with PDF/DOCX CV upload; shortlist candidates; schedule interviews; withdraw applications.
+- **Employment Management:** Employee registration, departments, position assignment, digital employment contracts, electronic signature, contract renewal & termination, PDF contract export.
+- **E-Tender & Sealed E-Bidding:** Tender advertisement, categories, criteria weights (`tech + fin = 100%`), deadline enforcement, AES-256-GCM encrypted bid submission with SHA-256 receipt hash, bid withdrawal prior to opening, deadline-gated unseal ceremony, committee evaluation & ranking, bid award & official acceptance letter PDF.
+- **Reporting & Analytics:** Live KPI counters, downloadable **PDF (OpenPDF)** and **Excel (`.xls`)** reports for jobs, tenders, applications, contracts, and audit logs.
+- **Notifications & Audit:** In-system alerts and SHA-256 hash-chained audit ledger with live integrity verification.
+
+### 2.2 Non-Functional Requirements
+- Responsive across desktop, tablet, and mobile via **Bootstrap 5.3**.
+- Security against SQL Injection (JPA parameterized queries), XSS (strict HTML escaping), unauthorized access (Spring Security RBAC), insecure uploads (extension allowlist + UUID filenames + path traversal protection), and sealed-bid price leakage.
+
+---
+
+## 3. System Architecture Diagram
+
+```mermaid
+flowchart LR
+  U["Browser Client\n(HTML5 / CSS3 / Bootstrap 5 / JS)"] -->|REST JSON / Multipart + JWT| S["Spring Security Filter Chain\n(BCrypt + JWT Session Check + RBAC)"]
+  S --> C["Spring MVC REST Controllers\n(Auth, Jobs, Employment, Tenders, Bids, Admin, Reports)"]
+  C --> SVC["Services\n(CryptoService AES-256-GCM, PlatformService, ReportService)"]
+  SVC --> JPA["Spring Data JPA / Hibernate"]
+  JPA --> DB[("MySQL 8.0 (Workbench)\nor Free H2 MySQL-mode (local)")]
+  SVC --> FS["Protected File Storage\n(CVs & Bid Docs)"]
+```
+
+---
+
+## 4. Use Case Diagram
+
+```mermaid
+flowchart TB
+  JS(["Job Seeker"]) --> UC1["Browse/Search Jobs & Apply with CV"]
+  JS --> UC2["Sign Employment Contract"]
+  EMP(["Employer / Gov Institution"]) --> UC3["Post Jobs, Shortlist & Schedule Interviews"]
+  EMP --> UC4["Manage Employees & Contracts"]
+  PO(["Procurement Officer"]) --> UC5["Publish Tenders & Unseal Sealed Bids"]
+  PO --> UC6["Issue Award Letter PDF"]
+  EC(["Evaluation Committee"]) --> UC7["Score Unsealed Bids & Rank"]
+  SC(["Supplier / Contractor"]) --> UC8["Submit Encrypted Sealed Bid"]
+  ADM(["Super / System Admin"]) --> UC9["Manage 10 Roles, Reset PW & Verify Audit Chain"]
+```
+
+---
+
+## 5. Entity-Relationship Summary (24 Domain Tables + 3 Security Tables)
+All DDL is in `database/schema.sql` (with reference seed data in `database/sample-data.sql`):
+- **Identity:** `roles`, `users`, `user_profiles`, `employers`, `job_seekers`, `agencies`, `institutions`, `suppliers`, `contractors`
+- **Security:** `auth_sessions`, `password_reset_tokens`, `email_verification_tokens`, `audit_logs`, `notifications`
+- **Recruitment & Employment:** `job_categories`, `jobs`, `job_applications`, `employees`, `employment_contracts`
+- **E-Bidding:** `tenders`, `tender_documents`, `bids`, `bid_documents`, `evaluation_committees`, `evaluation_criteria`, `bid_evaluations`, `bid_awards`
+
+---
+
+## 6. REST API Endpoints
+Interactive OpenAPI / Swagger UI is served live at: **`http://localhost:8080/swagger-ui.html`**
+- `/api/public/health`, `/api/public/stats`, `/api/categories`
+- `/api/auth/register`, `/login`, `/logout`, `/me`, `/profile`, `/change-password`, `/forgot-password`, `/reset-password`, `/verify-email`, `/sessions`, `/sessions/revoke-others`
+- `/api/jobs`, `/api/jobs/{id}`, `/api/applications`, `/api/applications/{id}`, `/api/applications/{id}/cv`
+- `/api/employees`, `/api/contracts`, `/api/contracts/{id}/sign`, `/api/contracts/{id}/status`
+- `/api/tenders`, `/api/tenders/{id}`, `/api/tenders/{id}/bids`, `/api/tenders/{id}/open`, `/api/tenders/{id}/award`
+- `/api/bids`, `/api/bids/mine`, `/api/bids/{id}/withdraw`, `/api/bids/{bidId}/evaluate`
+- `/api/notifications`, `/api/notifications/read-all`
+- `/api/admin/users`, `/api/admin/users/{id}`, `/api/admin/users/{id}/reset-password`, `/api/admin/audit-logs`, `/api/admin/audit-logs/verify`
+- `/api/reports/{jobs|tenders|applications|contracts|audit}/{pdf|excel}`, `/api/reports/award/{tenderId}/pdf`, `/api/reports/contract/{contractId}/pdf`
+
+---
+
+## 7. Installation, Configuration & Deployment
+### Option A: Zero-Setup Local Mode (Free Embedded H2 in MySQL Mode)
+```bash
+cd backend
+mvn spring-boot:run -Dspring-boot.run.profiles=local
+```
+Open **`http://localhost:8080`**.
+
+### Option B: MySQL 8.0 + MySQL Workbench
+1. Open **MySQL Workbench** and run `database/schema.sql`, then `database/sample-data.sql`.
+2. Export environment variables: `MYSQL_URL`, `MYSQL_USER`, `MYSQL_PASSWORD`, `JWT_SECRET`, `SEAL_SECRET`.
+3. Run:
+```bash
+cd backend
+mvn spring-boot:run
+```
+
+---
+
+## 8. Testing & QA
+Run automated JUnit 5 + MockMvc tests:
+```bash
+cd backend
+mvn test
+```
+Tests verify public APIs, authentication, BCrypt + RBAC (`401`/`403`), real password change & reset flow, AES-256-GCM sealed bid confidentiality before unsealing, SHA-256 audit hash chain integrity, and real PDF/Excel report streaming.
+
+---
+
+## 9. User Manual & Pre-Seeded Test Accounts
+*(Quick Demo buttons are intentionally omitted from `login.html` for realistic production security.)*
+Initial seeded password: **`Password123!`** *(change anytime under Profile & Security)*:
+- Super Admin: `superadmin@addisbridge.et`
+- System Admin: `admin@addisbridge.et`
+- Job Seeker: `abebe@gmail.com`
+- Employer: `hr@ethiosoft.et`
+- Recruitment Agency: `talent@abyssinia.et`
+- Government Institution: `director@moe-digital.gov.et`
+- Procurement Officer: `procurement@aacra.gov.et` (`TND-2026-102` ready to unseal!)
+- Bid Evaluation Committee: `evaluator@aacra.gov.et`
+- Supplier: `bids@blueniletech.et`
+- Contractor: `bids@shebabuild.et`

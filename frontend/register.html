@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — AddisBridge</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div id="ab-nav"></div>
+  <main class="container py-5" style="max-width:640px;">
+    <div class="ab-card p-4 p-md-5">
+      <h2 class="fw-bold mb-1">Create Account</h2>
+      <p class="text-muted small mb-4">Register as a Job Seeker, Employer, Agency, Government Institution, Procurement Officer, Supplier, or Contractor.</p>
+      <form onsubmit="doRegister(event)" class="row g-3">
+        <div class="col-12">
+          <label for="r-role" class="form-label fw-semibold small">Account Role *</label>
+          <select id="r-role" class="form-select" onchange="toggleOrg()">
+            <option value="JOB_SEEKER">Job Seeker</option>
+            <option value="EMPLOYER">Employer (Private Organization)</option>
+            <option value="RECRUITMENT_AGENCY">Recruitment Agency</option>
+            <option value="GOVERNMENT_INSTITUTION">Government Institution</option>
+            <option value="PROCUREMENT_OFFICER">Procurement Officer</option>
+            <option value="SUPPLIER">Supplier</option>
+            <option value="CONTRACTOR">Contractor</option>
+          </select>
+        </div>
+        <div class="col-md-6"><label for="r-name" class="form-label fw-semibold small">Full Name *</label><input id="r-name" class="form-control" required /></div>
+        <div class="col-md-6"><label for="r-phone" class="form-label fw-semibold small">Phone</label><input id="r-phone" class="form-control" placeholder="+251-9..." /></div>
+        <div class="col-12"><label for="r-email" class="form-label fw-semibold small">Email Address *</label><input id="r-email" type="email" autocomplete="email" class="form-control" required /></div>
+        <div class="col-md-6"><label for="r-pw" class="form-label fw-semibold small">Password (min 6) *</label>
+          <div class="input-group"><input id="r-pw" type="password" minlength="6" autocomplete="new-password" class="form-control" required /><button type="button" class="btn btn-outline-secondary" onclick="AB.togglePw('r-pw', this)"><i class="bi bi-eye"></i></button></div>
+        </div>
+        <div class="col-md-6"><label for="r-pw2" class="form-label fw-semibold small">Confirm Password *</label><input id="r-pw2" type="password" minlength="6" autocomplete="new-password" class="form-control" required /></div>
+        <div class="col-12 d-none org-field"><label for="r-org" class="form-label fw-semibold small">Organization / Company Name *</label><input id="r-org" class="form-control" /></div>
+        <div class="col-md-6 d-none org-field"><label for="r-tin" class="form-label fw-semibold small">TIN Number</label><input id="r-tin" class="form-control" /></div>
+        <div class="col-md-6 d-none org-field"><label for="r-lic" class="form-label fw-semibold small">Trade License No.</label><input id="r-lic" class="form-control" /></div>
+        <div class="col-md-6"><label for="r-reg" class="form-label fw-semibold small">Region</label><select id="r-reg" class="form-select"><option>Addis Ababa</option><option>Oromia</option><option>Amhara</option><option>Sidama</option><option>Tigray</option><option>Dire Dawa</option></select></div>
+        <div class="col-md-6 seeker-field"><label for="r-skills" class="form-label fw-semibold small">Key Skills</label><input id="r-skills" class="form-control" placeholder="Java, SQL, Accounting" /></div>
+        <div class="col-12"><button type="submit" class="btn btn-teal w-100 py-2">Create Account</button></div>
+      </form>
+      <p class="text-center small text-muted mt-3 mb-0">Already registered? <a href="/login.html" class="fw-semibold">Sign in</a></p>
+    </div>
+  </main>
+  <div id="ab-footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/app.js"></script>
+  <script>
+    AB.renderNavbar(''); AB.renderFooter();
+    function toggleOrg() {
+      const isOrg = document.getElementById('r-role').value !== 'JOB_SEEKER';
+      document.querySelectorAll('.org-field').forEach(e => e.classList.toggle('d-none', !isOrg));
+      document.querySelectorAll('.seeker-field').forEach(e => e.classList.toggle('d-none', isOrg));
+      document.getElementById('r-org').required = isOrg;
+    }
+    async function doRegister(e) {
+      e.preventDefault();
+      if (document.getElementById('r-pw').value !== document.getElementById('r-pw2').value) return AB.toast('Passwords do not match.', 'danger');
+      try {
+        const res = await AB.api('/auth/register', { method: 'POST', body: {
+          role: document.getElementById('r-role').value, fullName: document.getElementById('r-name').value.trim(),
+          phone: document.getElementById('r-phone').value.trim(), email: document.getElementById('r-email').value.trim(),
+          password: document.getElementById('r-pw').value, organizationName: document.getElementById('r-org').value.trim(),
+          tinNumber: document.getElementById('r-tin').value.trim(), licenseNo: document.getElementById('r-lic').value.trim(),
+          region: document.getElementById('r-reg').value, skills: document.getElementById('r-skills').value.trim()
+        }});
+        AB.saveSession(res.token, res.user);
+        AB.toast('Account created!' + (res.localVerificationCode ? ` Verify Code: ${res.localVerificationCode}` : ''));
+        location.href = '/dashboard.html';
+      } catch (err) { AB.toast(err.message, 'danger'); }
+    }
+  </script>
+</body>
+</html>

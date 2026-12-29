@@ -1,0 +1,55 @@
+package com.addisbridge.security;
+
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+    private final JwtAuthFilter jwtAuthFilter;
+    public SecurityConfig(JwtAuthFilter jwtAuthFilter) { this.jwtAuthFilter = jwtAuthFilter; }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(10); }
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http
+            .csrf(csrf -> csrf.disable()) // Stateless Bearer JWT REST API
+            .cors(cors -> {})
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .headers(h -> h.frameOptions(f -> f.sameOrigin()).contentTypeOptions(c -> {}))
+            .exceptionHandling(e -> e
+                .authenticationEntryPoint((rq, rs, ex) -> {
+                    rs.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    rs.setContentType("application/json");
+                    rs.getWriter().write("{\"error\":\"Authentication required. Please sign in.\"}");
+                })
+                .accessDeniedHandler((rq, rs, ex) -> {
+                    rs.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                    rs.setContentType("application/json");
+                    rs.getWriter().write("{\"error\":\"Access denied for your role.\"}");
+                }))
+            .authorizeHttpRequests(a -> a
+                .requestMatchers("/", "/*.html", "/css/**", "/js/**", "/images/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                .requestMatchers("/api/public/**", "/api/auth/login", "/api/auth/register", "/api/auth/forgot-password", "/api/auth/reset-password", "/api/auth/verify-email").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/jobs", "/api/tenders", "/api/tenders/*", "/api/categories").permitAll()
+                .requestMatchers("/api/admin/**").hasAnyRole("SUPER_ADMIN", "SYSTEM_ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/jobs").hasAnyRole("EMPLOYER", "RECRUITMENT_AGENCY", "GOVERNMENT_INSTITUTION", "SUPER_ADMIN", "SYSTEM_ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/tenders").hasAnyRole("PROCUREMENT_OFFICER", "GOVERNMENT_INSTITUTION", "SUPER_ADMIN", "SYSTEM_ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/bids").hasAnyRole("SUPPLIER", "CONTRACTOR", "SUPER_ADMIN")
+                .requestMatchers("/api/**").authenticated()
+                .anyRequest().permitAll())
+            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+        return http.build();
+    }
+}

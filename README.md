@@ -1,48 +1,80 @@
-# AddisBridge — Easy HTML, CSS, JavaScript, SQL & PDF Edition
+# Integrated Online Job Recruitment, Employment & E-Bidding Management System (**AddisBridge**)
 
-A clean, easy-to-understand, real **Integrated Online Job Recruitment, Employment & E-Bidding Management System** denominated in **ETB (Ethiopian Birr)** using a **100% free SQL database** (built-in SQLite — zero external DB setup!).
-
----
-
-## Project Files
-- `database.sql` — 16 clear SQL tables (free SQLite)
-- `server.js` — Clean Express + `node:sqlite` + `node:crypto` + `pdfkit` API server
-- `AddisBridge_Project_Documentation.pdf` — Complete downloadable PDF documentation (`node generate-docs-pdf.js` regenerates it)
-- `public/index.html` — Home page (search, KPIs, latest jobs & tenders)
-- `public/jobs.html` — Search, filter, bookmark & apply for jobs
-- `public/tenders.html` — E-Bidding tenders, Q&A, bookmarks & encrypted sealed bids
-- `public/login.html` — Real Sign In, Register & Forgot/Reset Password (with show/hide eye buttons; no demo shortcuts on UI!)
-- `public/dashboard.html` — Role-based workspace with KPIs, Notifications, Saved Items, Profile & Real Change Password, Active Sessions, and PDF/CSV exports
-- `public/css/style.css` — Single clean responsive stylesheet
-- `public/js/common.js` & `public/js/dashboard.js` — Plain, easy JavaScript
+A complete, modern, secure full-stack web application built with **HTML5, CSS3, Bootstrap 5, JavaScript, Java 21, Spring Boot 3.4, Spring Data JPA, Spring Security, REST APIs, and MySQL 8.0** (with a zero-setup free **H2 MySQL-mode** local profile).
 
 ---
 
-## How to Run
-```bash
-npm install
-npm start
+## Repository Structure
+
+```text
+job-e-bidding-system/
+├── frontend/                  # HTML5, CSS3, Bootstrap 5, JavaScript
+│   ├── index.html             # Modern landing page (Hero, KPIs, Jobs, Tenders, About)
+│   ├── login.html             # Real Sign In & Forgot/Reset Password (no demo buttons)
+│   ├── register.html          # Multi-role registration
+│   ├── jobs.html              # Search/filter vacancies + CV upload application
+│   ├── tenders.html           # Electronic tenders + AES-256-GCM sealed bid submission
+│   ├── dashboard.html         # Role-specific sidebar workspace (all 10 roles)
+│   ├── css/style.css          # Executive Bootstrap 5 custom theme
+│   └── js/                    # app.js + dashboard.js
+├── backend/                   # Java 21 + Spring Boot 3.4 + Maven
+│   ├── pom.xml
+│   └── src/main/java/com/addisbridge/
+│       ├── config/            # DataInitializer (seeds all 10 roles & ETB data)
+│       ├── entity/            # 27 JPA @Entity classes (all 24 domain + 3 security tables)
+│       ├── repository/        # Spring Data JPA repositories
+│       ├── security/          # BCrypt, HS256 JWT + session revocation, AES-256-GCM vault
+│       ├── service/           # PlatformService (audit chain/files) + ReportService (PDF/Excel)
+│       ├── controller/        # REST MVC controllers
+│       └── exception/         # Global JSON error handler
+├── database/
+│   ├── schema.sql             # Normalized MySQL 8.0 DDL (24 domain + 3 security tables)
+│   └── sample-data.sql        # 10 roles + categories reference seed script
+├── docs/
+│   └── documentation.md       # Proposal, SRS, Mermaid diagrams, API, Testing & Deployment
+├── .gitignore
+└── README.md
 ```
-Open **`http://localhost:3000`**!
 
-To reset sample data anytime:
+---
+
+## Quick Start
+
+### 1. Run Immediately (Free Zero-Setup Local Database — H2 in MySQL Mode)
 ```bash
-npm run reset-db
-npm start
+cd backend
+mvn spring-boot:run -Dspring-boot.run.profiles=local
+```
+Open **`http://localhost:8080`** (Swagger API Docs: **`http://localhost:8080/swagger-ui.html`**).
+
+### 2. Run with MySQL 8.0 & MySQL Workbench
+1. Open **MySQL Workbench** and execute `database/schema.sql`, then `database/sample-data.sql`.
+2. Configure `MYSQL_URL`, `MYSQL_USER`, and `MYSQL_PASSWORD`.
+3. Start backend:
+```bash
+cd backend
+mvn spring-boot:run
 ```
 
 ---
 
-## Built-In Real PDF Exports (`pdfkit`)
-- `/api/pdf/jobs` · `/api/pdf/tenders` · `/api/pdf/payroll` · `/api/pdf/audit`
-- `/api/pdf/payslip/:id` · `/api/pdf/contract/:id` · `/api/pdf/award/:tenderId`
+## 10 Supported Roles
+1. `SUPER_ADMIN` · `superadmin@addisbridge.et`
+2. `SYSTEM_ADMIN` · `admin@addisbridge.et`
+3. `JOB_SEEKER` · `abebe@gmail.com`
+4. `EMPLOYER` · `hr@ethiosoft.et`
+5. `RECRUITMENT_AGENCY` · `talent@abyssinia.et`
+6. `GOVERNMENT_INSTITUTION` · `director@moe-digital.gov.et`
+7. `PROCUREMENT_OFFICER` · `procurement@aacra.gov.et`
+8. `EVALUATION_COMMITTEE` · `evaluator@aacra.gov.et`
+9. `SUPPLIER` · `bids@blueniletech.et`
+10. `CONTRACTOR` · `bids@shebabuild.et`
+
+*(Seeded initial password: `Password123!` — change anytime in **Profile & Security**. No demo shortcuts are shown on the login screen.)*
 
 ---
 
-## Seeded Test Accounts *(initial password: `Password123!` — change anytime in Profile & Security)*
-- Admin: `admin@addisbridge.et`
-- Job Seeker: `abebe@gmail.com`
-- Employer: `hr@ethiosoft.et`
-- Recruitment Agency: `talent@abyssinia.et`
-- Procurement Entity: `procurement@aacra.gov.et`
-- Supplier / Contractor: `bids@blueniletech.et`
+## Exports & Documentation
+- **PDF Reports (OpenPDF):** Jobs, Tenders, Applications, Contracts, Audit Logs, Individual Award Letters, Employment Contracts.
+- **Excel Reports (`.xls`):** Jobs, Tenders, Applications, Audit Logs.
+- **Full Academic Documentation:** See [`docs/documentation.md`](docs/documentation.md).

@@ -1,0 +1,37 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: job-e-bidding-system
+  # Default database profile: MySQL 8 (connects with MySQL Workbench)
+  datasource:
+    url: ${MYSQL_URL:jdbc:mysql://localhost:3306/job_e_bidding?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+  web:
+    resources:
+      static-locations: file:../frontend/,file:./frontend/,classpath:/static/
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 15MB
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  jwt-secret: ${JWT_SECRET:addisbridge-enterprise-jwt-secret-key-change-in-production-2026}
+  seal-secret: ${SEAL_SECRET:addisbridge-sealed-bid-master-key-change-in-production-2026}
+  upload-dir: ${UPLOAD_DIR:./uploads}
+  seed-demo-data: ${SEED_DEMO_DATA:true}
+  expose-local-tokens: ${EXPOSE_LOCAL_TOKENS:true}
