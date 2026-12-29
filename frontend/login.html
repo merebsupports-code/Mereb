@@ -14,16 +14,66 @@
   <div id="ab-nav"></div>
   <div class="auth-split">
     <div class="auth-brand-panel">
-      <div>
-        <h2 class="fw-bold display-6 mb-3">Welcome back to Mereb.</h2>
-        <p class="opacity-90 mb-4">Sign in to manage your job applications, hiring, employment contracts, sealed bids, evaluations, and reports.</p>
-        <div class="d-grid gap-2 small text-white">
-          <div><i class="bi bi-check-circle-fill me-2"></i>Secure Account &amp; Session Protection</div>
-          <div><i class="bi bi-check-circle-fill me-2"></i>Confidential Sealed Electronic Bidding</div>
-          <div><i class="bi bi-check-circle-fill me-2"></i>Verified Activity &amp; Official Award Records</div>
+      <img src="/images/mereb-logo.png" alt="" aria-hidden="true" class="auth-web-watermark" />
+      <div class="position-relative" style="z-index:2;">
+        <div class="auth-eyebrow mb-4">
+          <img src="/images/mereb-logo.png" alt="Mereb" class="auth-emblem" />
+          <span>Mereb Platform</span>
+        </div>
+        <h2 class="fw-bold display-6 mb-3" style="letter-spacing:-0.03em;line-height:1.12;">Welcome back to<br/>Mereb<span style="color:#A9CDB8;">.</span></h2>
+        <p class="mb-4" style="color:#E4EEEA;opacity:0.9;max-width:440px;">Your unified workspace for job recruitment, employment contracts, sealed electronic tenders, and reports.</p>
+
+        <div class="d-grid gap-3 mb-4">
+          <div class="auth-glass-item">
+            <span class="auth-glass-ico"><i class="bi bi-shield-check"></i></span>
+            <div>
+              <div class="fw-bold small text-white">Secure Account &amp; Session Protection</div>
+              <div class="auth-glass-sub">Real password controls and active device management.</div>
+            </div>
+          </div>
+          <div class="auth-glass-item">
+            <span class="auth-glass-ico"><i class="bi bi-lock-fill"></i></span>
+            <div>
+              <div class="fw-bold small text-white">Confidential Sealed Electronic Bidding</div>
+              <div class="auth-glass-sub">Bid prices stay protected until formal opening.</div>
+            </div>
+          </div>
+          <div class="auth-glass-item">
+            <span class="auth-glass-ico"><i class="bi bi-file-earmark-check-fill"></i></span>
+            <div>
+              <div class="fw-bold small text-white">Verified Contracts &amp; Award Records</div>
+              <div class="auth-glass-sub">Instant PDF &amp; Excel exports for every workflow.</div>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="small text-white-50">&copy; 2026 Mereb.</div>
+
+      <div class="position-relative" style="z-index:2;">
+        <div class="row g-2 mb-4">
+          <div class="col-4">
+            <div class="auth-stat-tile">
+              <div class="fw-bold fs-4 text-white" id="al-jobs">—</div>
+              <div class="auth-glass-sub">Open Jobs</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="auth-stat-tile">
+              <div class="fw-bold fs-4 text-white" id="al-tenders">—</div>
+              <div class="auth-glass-sub">Open Tenders</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="auth-stat-tile">
+              <div class="fw-bold fs-4 text-white">10+</div>
+              <div class="auth-glass-sub">User Roles</div>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center small pt-3" style="border-top:1px solid rgba(228,238,234,0.18);color:rgba(228,238,234,0.75);">
+          <span>&copy; 2026 Mereb.</span>
+          <span>Addis Ababa, Ethiopia &middot; ETB</span>
+        </div>
+      </div>
     </div>
     <div class="d-flex align-items-center justify-content-center p-4">
       <div class="ab-card p-4 p-md-5 w-100" style="max-width:460px;">
@@ -84,6 +134,13 @@
   <script src="/js/app.js"></script>
   <script>
     AB.renderNavbar('');
+    (async () => {
+      try {
+        const st = await AB.api('/public/stats');
+        document.getElementById('al-jobs').textContent = st.openJobs + '+';
+        document.getElementById('al-tenders').textContent = st.openTenders + '+';
+      } catch {}
+    })();
     function switchPane(p) {
       document.getElementById('pane-login').classList.toggle('d-none', p !== 'login');
       document.getElementById('pane-reset').classList.toggle('d-none', p !== 'reset');
