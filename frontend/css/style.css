@@ -356,26 +356,13 @@ main { flex: 1; }
   .hn-feature-media::before { background: linear-gradient(180deg, rgba(18, 59, 54, 0.28) 0%, rgba(18, 59, 54, 0) 40%); }
 }
 
-/* Trusted Orgs Animated Marquee */
-.hn-marquee {
-  position: relative;
-  overflow: hidden;
-  padding: 6px 0;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
-}
-.hn-marquee-track {
+/* Trusted Orgs Static Pill Row */
+.hn-brand-row {
   display: flex;
-  width: max-content;
-  animation: merebMarquee 26s linear infinite;
-  will-change: transform;
-}
-.hn-marquee:hover .hn-marquee-track { animation-play-state: paused; }
-.hn-marquee-group {
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 18px;
-  padding-right: 18px;
+  justify-content: center;
+  gap: 14px;
 }
 .hn-brand-chip {
   display: inline-flex;
@@ -402,14 +389,6 @@ main { flex: 1; }
   box-shadow: 0 10px 22px rgba(18, 59, 54, 0.1);
 }
 .hn-brand-chip:hover i { color: var(--ab-emerald); }
-@keyframes merebMarquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hn-marquee-track { animation: none; flex-wrap: wrap; justify-content: center; width: 100%; }
-  .hn-marquee-group[aria-hidden="true"] { display: none; }
-}
 
 /* ---- Cards ---- */
 .ab-card {
