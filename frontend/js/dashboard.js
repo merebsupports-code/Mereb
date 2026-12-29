@@ -41,7 +41,7 @@ function menuForRole(role) {
 function buildSidebar() {
   document.getElementById('sb-nav').innerHTML = menuForRole(curUser.role).map(([id, icon, label]) =>
     `<a href="#" class="nav-link" id="sbn-${id}" onclick="event.preventDefault();openSection('${id}');document.getElementById('dashSidebar').classList.remove('open');"><i class="bi ${icon}"></i>${label}</a>`
-  ).join('') + `<a href="/jobs.html" class="nav-link mt-2 border-top border-secondary pt-3"><i class="bi bi-search"></i>Browse Jobs</a><a href="/tenders.html" class="nav-link"><i class="bi bi-globe"></i>Browse Tenders</a>`;
+  ).join('') + `<a href="/jobs.html" class="nav-link mt-2 border-top pt-3" style="border-color:var(--ab-border)!important;"><i class="bi bi-search"></i>Browse Jobs</a><a href="/tenders.html" class="nav-link"><i class="bi bi-globe"></i>Browse Tenders</a>`;
 }
 
 async function refreshNotifBadge() {
@@ -99,8 +99,8 @@ async function viewOverview(box) {
       <p class="text-muted mb-3">Signed in as <strong>${AB.esc(curUser.roleDisplay || curUser.role)}</strong>. Use the sidebar menu to manage your modules, download official PDF/Excel reports, or update your password under Profile &amp; Security.</p>
       <div class="d-flex flex-wrap gap-2">
         <a href="/jobs.html" class="btn btn-teal btn-sm">Browse Jobs</a>
-        <a href="/tenders.html" class="btn btn-warning btn-sm fw-semibold">Browse E-Tenders</a>
-        <button class="btn btn-outline-secondary btn-sm" onclick="openSection('reports')"><i class="bi bi-file-earmark-pdf me-1"></i>Download Reports</button>
+        <a href="/tenders.html" class="btn btn-amber-pill btn-sm px-3">Browse E-Tenders</a>
+        <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="openSection('reports')"><i class="bi bi-file-earmark-pdf me-1"></i>Download Reports</button>
       </div>
     </div>`;
 }

@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AddisBridge — Online Job Recruitment, Employment &amp; E-Bidding System</title>
+  <title>AddisBridge — Jobs, Employment &amp; Electronic Bidding</title>
   <link rel="icon" type="image/svg+xml" href="/images/logo.svg" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="/css/style.css" />
@@ -14,76 +14,173 @@
   <div id="ab-nav"></div>
 
   <main>
-    <!-- Hero -->
-    <section class="ab-hero">
+    <!-- Hero (HireNest-inspired split) -->
+    <section class="hn-hero py-5">
       <div class="container">
-        <div class="row align-items-center">
-          <div class="col-lg-9">
-            <span class="hero-pill mb-3"><i class="bi bi-shield-check"></i> Centralized Recruitment, Employment &amp; Sealed E-Bidding</span>
-            <h1 class="display-5 fw-bold mb-3 lh-sm">Modern Platform for Careers, Employment &amp; Transparent Electronic Tenders</h1>
-            <p class="lead text-light opacity-75 mb-4" style="max-width:680px;">Connecting job seekers, employers, recruitment agencies, government institutions, procurement officers, evaluation committees, suppliers, and contractors in one secure platform.</p>
-            <div class="hero-search-card" style="max-width:740px;">
-              <form class="row g-2 align-items-center" onsubmit="heroSearch(event)">
-                <div class="col-md-3">
-                  <select id="hs-type" class="form-select border-0 fw-semibold">
-                    <option value="jobs">Job Vacancies</option>
-                    <option value="tenders">E-Tenders</option>
-                  </select>
+        <div class="row justify-content-center text-center">
+          <div class="col-lg-9 col-xl-8">
+            <div class="hn-pill justify-content-center">
+              <span class="hn-pill-icon"><i class="bi bi-stars"></i></span>
+              <span>Careers, employment &amp; sealed e-bidding for all.</span>
+            </div>
+            <h1 class="hn-hero-title">
+              <span class="text-gradient">Find Jobs</span> &amp; Tenders<br/>
+              That Move You Forward
+            </h1>
+            <p class="hn-hero-sub mx-auto">Search verified roles in ETB and confidential electronic tenders from employers, agencies, and public institutions — all in one trusted platform.</p>
+
+            <!-- Signature Pill Search Bar -->
+            <form class="hn-search-bar mx-auto" onsubmit="heroSearch(event)">
+              <button type="submit" class="hn-search-btn">
+                <span>Find Your Job</span>
+                <span class="s-ico"><i class="bi bi-search"></i></span>
+              </button>
+              <input id="hs-q" placeholder="ex. Java developer, road tender..." aria-label="Search keyword" />
+              <span class="hn-search-divider"></span>
+              <select id="hs-type" aria-label="Search category">
+                <option value="jobs">Jobs</option>
+                <option value="tenders">E-Tenders</option>
+              </select>
+            </form>
+
+            <!-- Social Proof Row -->
+            <div class="d-flex align-items-center justify-content-center gap-3 mt-4 pt-2 flex-wrap">
+              <div>
+                <div class="small fw-bold mb-2"><span class="text-violet">10+</span> Stakeholder Roles</div>
+                <div class="d-flex align-items-center justify-content-center gap-2">
+                  <div class="hn-avatars">
+                    <span style="background:#123B36;">JS</span>
+                    <span style="background:#3E8E7E;">EM</span>
+                    <span style="background:#6fa893;">PO</span>
+                    <span style="background:#2c6d60;">SC</span>
+                  </div>
+                  <div class="d-flex align-items-center gap-1 ms-1">
+                    <span class="fw-bold small">5.0</span>
+                    <span class="hn-stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></span>
+                  </div>
                 </div>
-                <div class="col-md-6">
-                  <input id="hs-q" class="form-control border-0" placeholder="Search job title, skill, tender code..." />
-                </div>
-                <div class="col-md-3 d-grid">
-                  <button type="submit" class="btn btn-teal"><i class="bi bi-search me-1"></i>Search</button>
-                </div>
-              </form>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Floating KPIs -->
-    <div class="container kpi-lift">
-      <div class="row g-3">
-        <div class="col-6 col-lg-3"><div class="ab-card kpi-card p-3"><div class="small text-uppercase text-muted fw-semibold">Open Jobs</div><div class="fs-2 fw-bold" id="k-jobs">—</div></div></div>
-        <div class="col-6 col-lg-3"><div class="ab-card kpi-card amber p-3"><div class="small text-uppercase text-muted fw-semibold">Open E-Tenders</div><div class="fs-2 fw-bold text-warning-emphasis" id="k-tenders">—</div></div></div>
-        <div class="col-6 col-lg-3"><div class="ab-card kpi-card blue p-3"><div class="small text-uppercase text-muted fw-semibold">Tender Volume</div><div class="fs-2 fw-bold text-primary" id="k-vol">—</div></div></div>
-        <div class="col-6 col-lg-3"><div class="ab-card kpi-card navy p-3"><div class="small text-uppercase text-muted fw-semibold">Sealed Bids</div><div class="fs-2 fw-bold" id="k-bids">—</div></div></div>
+    <!-- Horizontal Highlight Strip (Live Stats + Photo Card) -->
+    <section class="container py-4">
+      <div class="row g-3 align-items-center">
+        <div class="col-lg-5">
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="hn-metric-box">
+                <div class="hn-metric-num"><span id="k-jobs">—</span><span class="plus">+</span></div>
+                <div class="hn-metric-label">Available Jobs</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="hn-metric-box">
+                <div class="hn-metric-num"><span id="k-tenders">—</span><span class="plus">+</span></div>
+                <div class="hn-metric-label">Open E-Tenders</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="ab-card p-3 p-md-4 d-flex align-items-center justify-content-between gap-3 flex-wrap flex-sm-nowrap" style="background:#f2f7f5;border-color:#d5e5de;">
+            <div>
+              <h5 class="fw-bold mb-1">Where Talent Meets<br/>Transparent Bidding</h5>
+              <p class="small text-muted mb-2">Track applications, digital contracts &amp; sealed bids from one hub.</p>
+              <a href="/tenders.html" class="small fw-bold text-violet text-decoration-none">&gt; Browse E-Tenders</a>
+            </div>
+            <img src="/images/team-collab.jpg" alt="Team collaborating in a modern office" class="hn-team-thumb" />
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Latest Jobs -->
+    <!-- Trusted Organizations Strip -->
+    <section class="container py-5 text-center">
+      <p class="small fw-semibold text-dark mb-4">Trusted by <span class="text-violet fw-bold">leading</span> organizations to hire talent &amp; run fair tenders</p>
+      <div class="hn-brands">
+        <span class="hn-brand-word">EthioSoft.</span>
+        <span class="hn-brand-word"><i class="bi bi-building"></i> AACRA</span>
+        <span class="hn-brand-word"><i class="bi bi-mortarboard"></i> FDEA</span>
+        <span class="hn-brand-word">Abyssinia</span>
+        <span class="hn-brand-word"><i class="bi bi-cpu"></i> BlueNile</span>
+        <span class="hn-brand-word">ShebaBuild</span>
+      </div>
+    </section>
+
+    <!-- About Us Split Section (exact photo rhythm) -->
+    <section class="container py-5" id="about">
+      <div class="row g-4 g-lg-5 align-items-center">
+        <div class="col-lg-6">
+          <div class="small fw-bold text-violet mb-2">About us</div>
+          <h2 class="display-6 fw-bold mb-4" style="letter-spacing:-0.03em;line-height:1.15;">Opportunities for Growth,<br/>Crafted for Trust</h2>
+          <div class="row g-3">
+            <div class="col-12 col-sm-4">
+              <div class="hn-metric-box">
+                <div class="hn-metric-num" style="font-size:1.45rem;"><span id="k-vol">—</span></div>
+                <div class="hn-metric-label">Tender Volume</div>
+              </div>
+            </div>
+            <div class="col-6 col-sm-4">
+              <div class="hn-metric-box">
+                <div class="hn-metric-num" style="font-size:1.45rem;"><span id="k-bids">—</span><span class="plus">+</span></div>
+                <div class="hn-metric-label">Sealed Bids</div>
+              </div>
+            </div>
+            <div class="col-6 col-sm-4">
+              <div class="hn-metric-box">
+                <div class="hn-metric-num" style="font-size:1.45rem;">10<span class="plus">+</span></div>
+                <div class="hn-metric-label">User Roles</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <h4 class="fw-bold mb-3">Everything You Need in One Platform</h4>
+          <p class="text-muted mb-4">Connecting job seekers, employers, recruitment agencies, government offices, procurement officers, evaluation committees, suppliers, and contractors with transparent workflows, digital contracts, and downloadable PDF &amp; Excel reports.</p>
+          <div class="row g-3 mb-4">
+            <div class="col-sm-4">
+              <div class="d-flex align-items-center gap-2 small fw-semibold"><span class="icon-box" style="width:36px;height:36px;font-size:16px;"><i class="bi bi-person-badge"></i></span>CV &amp; Hiring</div>
+            </div>
+            <div class="col-sm-4">
+              <div class="d-flex align-items-center gap-2 small fw-semibold"><span class="icon-box amber" style="width:36px;height:36px;font-size:16px;"><i class="bi bi-file-earmark-check"></i></span>Contracts</div>
+            </div>
+            <div class="col-sm-4">
+              <div class="d-flex align-items-center gap-2 small fw-semibold"><span class="icon-box" style="width:36px;height:36px;font-size:16px;"><i class="bi bi-shield-lock"></i></span>Sealed Bids</div>
+            </div>
+          </div>
+          <a href="/register.html" class="btn btn-violet px-4 py-2">Create Free Account <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Latest Job Opportunities -->
     <section class="container py-5">
       <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
-        <div><h2 class="fw-bold mb-1">Latest Job Opportunities</h2><p class="text-muted mb-0">Verified vacancies with ETB monthly salary ranges.</p></div>
-        <a href="/jobs.html" class="btn btn-outline-teal btn-sm">Browse All Jobs <i class="bi bi-arrow-right"></i></a>
+        <div>
+          <div class="small fw-bold text-violet mb-1">Open Vacancies</div>
+          <h2 class="fw-bold mb-1" style="letter-spacing:-0.025em;">Latest Job Opportunities</h2>
+          <p class="text-muted mb-0">Verified roles with monthly salaries in ETB.</p>
+        </div>
+        <a href="/jobs.html" class="btn btn-outline-violet btn-sm px-4 py-2">Browse All Jobs <i class="bi bi-arrow-right ms-1"></i></a>
       </div>
       <div class="row g-3" id="home-jobs"></div>
     </section>
 
-    <!-- Latest Tenders -->
+    <!-- Latest Tender Advertisements -->
     <section class="container pb-5">
       <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
-        <div><h2 class="fw-bold mb-1">Latest Tender Advertisements</h2><p class="text-muted mb-0">Encrypted sealed electronic bidding protected until formal opening.</p></div>
-        <a href="/tenders.html" class="btn btn-outline-teal btn-sm">Browse All Tenders <i class="bi bi-arrow-right"></i></a>
+        <div>
+          <div class="small fw-bold text-violet mb-1">Electronic Bidding</div>
+          <h2 class="fw-bold mb-1" style="letter-spacing:-0.025em;">Latest Tender Advertisements</h2>
+          <p class="text-muted mb-0">Confidential sealed bids locked until formal opening after deadline.</p>
+        </div>
+        <a href="/tenders.html" class="btn btn-outline-violet btn-sm px-4 py-2">Browse All Tenders <i class="bi bi-arrow-right ms-1"></i></a>
       </div>
       <div class="row g-3" id="home-tenders"></div>
-    </section>
-
-    <!-- About & Services -->
-    <section class="bg-white border-top border-bottom py-5" id="about">
-      <div class="container">
-        <div class="text-center mb-4">
-          <h2 class="fw-bold">Everything You Need in One Platform</h2>
-          <p class="text-muted mx-auto" style="max-width:650px;">Built for job seekers, employers, recruitment agencies, government institutions, procurement teams, suppliers, and contractors to work together easily and transparently.</p>
-        </div>
-        <div class="row g-3">
-          <div class="col-md-4"><div class="ab-card p-4 h-100"><div class="icon-box mb-3"><i class="bi bi-person-badge"></i></div><h5 class="fw-bold">Job Recruitment &amp; CV Upload</h5><p class="text-muted small mb-0">Browse vacancies, apply online with your CV, shortlist candidates, and schedule interviews.</p></div></div>
-          <div class="col-md-4"><div class="ab-card p-4 h-100"><div class="icon-box mb-3"><i class="bi bi-file-earmark-check"></i></div><h5 class="fw-bold">Employment &amp; Contracts</h5><p class="text-muted small mb-0">Manage employee records, sign digital contracts, track renewals, and download contract PDFs.</p></div></div>
-          <div class="col-md-4"><div class="ab-card p-4 h-100"><div class="icon-box mb-3"><i class="bi bi-shield-lock"></i></div><h5 class="fw-bold">Sealed E-Bidding &amp; Awards</h5><p class="text-muted small mb-0">Submit confidential sealed bids, track fair committee evaluation, view awards, and download PDF &amp; Excel reports.</p></div></div>
-        </div>
-      </div>
     </section>
   </main>
 
@@ -109,7 +206,7 @@
         ]);
         document.getElementById('k-jobs').textContent = st.openJobs;
         document.getElementById('k-tenders').textContent = st.openTenders;
-        document.getElementById('k-vol').textContent = AB.compactMoney(st.tenderVolumeEtb);
+        document.getElementById('k-vol').textContent = AB.compactMoney(st.tenderVolumeEtb).replace('ETB ', '');
         document.getElementById('k-bids').textContent = st.totalBids;
 
         document.getElementById('home-jobs').innerHTML = jobs.slice(0, 4).map(j => `
@@ -117,16 +214,16 @@
             <div class="ab-card ab-card-hover p-4 h-100 d-flex flex-column justify-content-between">
               <div>
                 <div class="d-flex justify-content-between mb-2">
-                  <div class="d-flex gap-2 flex-wrap">${AB.badge(j.employmentType)}<span class="badge bg-light text-dark border">${AB.esc(j.region)}</span></div>
+                  <div class="d-flex gap-2 flex-wrap">${AB.badge(j.employmentType)}<span class="badge bg-light text-dark border rounded-pill">${AB.esc(j.region)}</span></div>
                   <span class="mono text-muted">${AB.esc(j.refCode)}</span>
                 </div>
                 <h5 class="fw-bold mb-1">${AB.esc(j.title)}</h5>
-                <div class="small text-muted mb-2"><i class="bi bi-building me-1"></i>${AB.esc(j.organizationName)}</div>
+                <div class="small text-muted mb-2"><i class="bi bi-building me-1 text-violet"></i>${AB.esc(j.organizationName)}</div>
                 <p class="small text-secondary mb-3">${AB.excerpt(j.description, 120)}</p>
               </div>
-              <div class="d-flex justify-content-between align-items-center pt-3 border-top">
-                <span class="fw-bold text-success small">${AB.money(j.salaryMinEtb)} – ${AB.money(j.salaryMaxEtb)}/mo</span>
-                <a href="/jobs.html" class="btn btn-sm btn-outline-teal">Apply Now</a>
+              <div class="d-flex justify-content-between align-items-center pt-3 border-top" style="border-color:#e4eeea!important;">
+                <span class="fw-bold text-violet small">${AB.money(j.salaryMinEtb)} – ${AB.money(j.salaryMaxEtb)}/mo</span>
+                <a href="/jobs.html" class="btn btn-sm btn-outline-violet px-3">Apply Now</a>
               </div>
             </div>
           </div>`).join('');
@@ -136,16 +233,16 @@
             <div class="ab-card ab-card-hover p-4 h-100 d-flex flex-column justify-content-between">
               <div>
                 <div class="d-flex justify-content-between mb-2">
-                  <div class="d-flex gap-2 flex-wrap">${AB.badge(t.status)}<span class="badge bg-light text-dark border">${t.sealed ? '<i class="bi bi-lock-fill me-1"></i>Sealed' : '<i class="bi bi-unlock-fill me-1"></i>Opened'}</span></div>
+                  <div class="d-flex gap-2 flex-wrap">${AB.badge(t.status)}<span class="badge bg-light text-dark border rounded-pill">${t.sealed ? '<i class="bi bi-lock-fill me-1 text-violet"></i>Sealed' : '<i class="bi bi-unlock-fill me-1"></i>Opened'}</span></div>
                   <span class="mono text-muted">${AB.esc(t.refCode)}</span>
                 </div>
                 <h5 class="fw-bold mb-1">${AB.esc(t.title)}</h5>
-                <div class="small text-muted mb-2"><i class="bi bi-bank me-1"></i>${AB.esc(t.entityName)}</div>
+                <div class="small text-muted mb-2"><i class="bi bi-bank me-1 text-violet"></i>${AB.esc(t.entityName)}</div>
                 <p class="small text-secondary mb-3">${AB.excerpt(t.description, 120)}</p>
               </div>
-              <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+              <div class="d-flex justify-content-between align-items-center pt-3 border-top" style="border-color:#e4eeea!important;">
                 <span class="fw-bold small">${AB.money(t.estimatedBudgetEtb)}</span>
-                <a href="/tenders.html" class="btn btn-sm btn-warning text-dark fw-semibold">${t.status === 'PUBLISHED' ? 'Submit Bid' : 'View Tender'}</a>
+                <a href="/tenders.html" class="btn btn-sm ${t.status === 'PUBLISHED' ? 'btn-amber-pill' : 'btn-soft-light'} px-3">${t.status === 'PUBLISHED' ? 'Submit Bid' : 'View Tender'}</a>
               </div>
             </div>
           </div>`).join('');
