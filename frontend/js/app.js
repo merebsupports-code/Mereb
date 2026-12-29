@@ -261,7 +261,6 @@ const AB = {
                 <a href="https://youtube.com/@mereb_et" target="_blank" rel="noopener" class="ab-social-btn" title="YouTube" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
                 <a href="https://instagram.com/mereb_et" target="_blank" rel="noopener" class="ab-social-btn" title="Instagram" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
               </div>
-              <span class="badge rounded-pill border fw-semibold px-3 py-2" style="background:rgba(255,255,255,0.65);color:#123B36;border-color:#A9CDB8!important;"><i class="bi bi-cash-coin me-1 text-emerald"></i>Currency: ETB</span>
               <span class="badge rounded-pill border fw-semibold px-3 py-2" style="background:rgba(255,255,255,0.65);color:#123B36;border-color:#A9CDB8!important;"><i class="bi bi-geo-alt-fill me-1 text-emerald"></i>Ethiopia</span>
             </div>
           </div>
