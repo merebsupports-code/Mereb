@@ -2,7 +2,6 @@
 // AddisBridge — Simple Shared JavaScript Helpers
 // =========================================================
 
-// Escape HTML safely so user input cannot run scripts (prevents XSS)
 function esc(val) {
   if (val === null || val === undefined) return '';
   return String(val)
@@ -12,11 +11,9 @@ function esc(val) {
     .replace(/"/g, '&quot;');
 }
 
-// Format Ethiopian Birr (ETB)
 function money(val) {
   if (val === null || val === undefined || val === '') return '—';
-  const n = Number(val);
-  return 'ETB ' + n.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  return 'ETB ' + Number(val).toLocaleString('en-US', { maximumFractionDigits: 0 });
 }
 
 function compactMoney(val) {
@@ -32,7 +29,6 @@ function statusBadge(status) {
   return `<span class="badge badge-${esc(s)}">${esc(label)}</span>`;
 }
 
-// Token & current user stored in browser localStorage
 function getToken() { return localStorage.getItem('ab_token'); }
 function getUser() {
   try { return JSON.parse(localStorage.getItem('ab_user') || 'null'); }
@@ -47,7 +43,6 @@ function clearSession() {
   localStorage.removeItem('ab_user');
 }
 
-// Easy fetch wrapper for calling our Node.js + SQL API
 async function api(url, options = {}) {
   const headers = { ...(options.headers || {}) };
   const token = getToken();
@@ -62,7 +57,6 @@ async function api(url, options = {}) {
   return data;
 }
 
-// Simple popup notification toast
 function toast(msg, isError = false) {
   let el = document.getElementById('toast');
   if (!el) {
@@ -74,10 +68,9 @@ function toast(msg, isError = false) {
   el.className = isError ? 'error' : '';
   el.style.display = 'block';
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+  window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3800);
 }
 
-// Simple modal open/close helpers
 function openModal(title, htmlContent) {
   let bg = document.getElementById('ab-modal');
   if (!bg) {
@@ -97,7 +90,23 @@ function closeModal() {
   if (bg) bg.classList.remove('show');
 }
 
-// Render shared top navigation bar on every HTML page
+function togglePw(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  if (!inp) return;
+  const showing = inp.type === 'text';
+  inp.type = showing ? 'password' : 'text';
+  btn.textContent = showing ? 'Show' : 'Hide';
+}
+
+async function toggleSaveItem(itemType, itemId, btn) {
+  if (!getUser()) return location.href = '/login.html';
+  try {
+    const r = await api('/saved/toggle', { method: 'POST', body: { item_type: itemType, item_id: itemId } });
+    if (btn) btn.textContent = r.saved ? 'Saved ★' : 'Save';
+    toast(r.saved ? 'Saved to bookmarks!' : 'Removed from bookmarks.');
+  } catch (err) { toast(err.message, true); }
+}
+
 function renderNav(active) {
   const user = getUser();
   const nav = document.getElementById('navbar');
@@ -111,11 +120,18 @@ function renderNav(active) {
         <a href="/jobs.html" class="${active === 'jobs' ? 'active' : ''}">Jobs</a>
         <a href="/tenders.html" class="${active === 'tenders' ? 'active' : ''}">E-Tenders</a>
         ${user
-          ? `<a href="/dashboard.html" class="btn btn-primary btn-sm">Dashboard (${esc(user.role.replace('_', ' '))})</a>
+          ? `<a href="/dashboard.html" class="btn btn-primary btn-sm">Dashboard (${esc(user.role.replace('_', ' '))}) <span id="nav-notif-count"></span></a>
              <button class="btn btn-outline btn-sm" onclick="logout()">Sign Out</button>`
           : `<a href="/login.html" class="btn btn-primary btn-sm">Sign In / Register</a>`}
       </div>
     </div>`;
+
+  if (user) {
+    api('/notifications').then(n => {
+      const el = document.getElementById('nav-notif-count');
+      if (el && n.unread > 0) el.innerHTML = `<span class="notif-pill">${n.unread}</span>`;
+    }).catch(() => {});
+  }
 }
 
 async function logout() {
@@ -124,15 +140,18 @@ async function logout() {
   location.href = '/index.html';
 }
 
-// Download CSV report with auth header
 async function downloadCsv(type) {
-  const res = await fetch(`/api/export/${type}`, {
-    headers: { Authorization: 'Bearer ' + getToken() }
-  });
+  const res = await fetch(`/api/export/${type}`, { headers: { Authorization: 'Bearer ' + getToken() } });
   if (!res.ok) return toast('Export failed or not permitted.', true);
   const blob = await res.blob();
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `addisbridge-${type}.csv`;
   a.click();
+}
+
+function downloadPdf(endpoint) {
+  if (!getToken()) return toast('Please sign in first.', true);
+  const sep = endpoint.includes('?') ? '&' : '?';
+  window.open(`/api/pdf/${endpoint}${sep}token=${encodeURIComponent(getToken())}`, '_blank');
 }

@@ -5,44 +5,47 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sign In / Register — AddisBridge</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230f172a'/><path d='M6 24L13 10L19 19L23 13L26 24H6Z' fill='%230d9488'/></svg>" />
-  <link rel="stylesheet" href="/css/style.css?v=2" />
+  <link rel="stylesheet" href="/css/style.css?v=3" />
 </head>
 <body>
   <header id="navbar"></header>
 
-  <main class="container section" style="max-width:560px;">
+  <main class="container section" style="max-width:540px;">
     <div class="card">
       <div class="tabs">
         <button class="tab-btn active" id="tab-login" onclick="showTab('login')">Sign In</button>
         <button class="tab-btn" id="tab-register" onclick="showTab('register')">Create Account</button>
+        <button class="tab-btn" id="tab-forgot" onclick="showTab('forgot')">Reset Password</button>
       </div>
 
-      <!-- LOGIN FORM -->
+      <!-- SIGN IN -->
       <div id="pane-login">
-        <h2>Welcome Back</h2>
-        <p class="muted small mb-2">Enter your email &amp; password, or click any demo role below.</p>
+        <h2>Sign In to AddisBridge</h2>
+        <p class="muted small mb-2">Enter your registered email and password to access your workspace.</p>
         <form onsubmit="handleLogin(event)">
-          <div class="form-group"><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="username" required /></div>
-          <div class="form-group"><label for="l-pass">Password</label><input id="l-pass" type="password" autocomplete="current-password" required /></div>
+          <div class="form-group">
+            <label for="l-email">Email Address</label>
+            <input id="l-email" type="email" autocomplete="username" placeholder="you@organization.et" required />
+          </div>
+          <div class="form-group">
+            <label for="l-pass">Password</label>
+            <div class="pw-wrap">
+              <input id="l-pass" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+              <button type="button" class="pw-toggle" onclick="togglePw('l-pass', this)">Show</button>
+            </div>
+          </div>
           <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
         </form>
-
-        <div class="mt-3" style="border-top:1px solid var(--border);padding-top:14px;">
-          <div class="flex between small"><strong>Quick Demo Sign-In</strong><span class="mono muted">PW: Password123!</span></div>
-          <div class="demo-grid">
-            <button class="demo-btn" onclick="quickLogin('admin@addisbridge.et')"><strong>Administrator</strong><span>Verify orgs, users, logs</span></button>
-            <button class="demo-btn" onclick="quickLogin('abebe@gmail.com')"><strong>Job Seeker</strong><span>Offers, leave, payslips</span></button>
-            <button class="demo-btn" onclick="quickLogin('hr@ethiosoft.et')"><strong>Employer</strong><span>Jobs, HR &amp; ETB payroll</span></button>
-            <button class="demo-btn" onclick="quickLogin('talent@abyssinia.et')"><strong>Recruitment Agency</strong><span>Talent pool &amp; referrals</span></button>
-            <button class="demo-btn" onclick="quickLogin('procurement@aacra.gov.et')"><strong>Procurement Entity</strong><span>Open sealed bids &amp; award</span></button>
-            <button class="demo-btn" onclick="quickLogin('bids@blueniletech.et')"><strong>Supplier / Contractor</strong><span>Submit sealed bids</span></button>
-          </div>
+        <div class="flex between mt-2 small">
+          <a href="#" onclick="event.preventDefault(); showTab('forgot');">Forgot password?</a>
+          <a href="#" onclick="event.preventDefault(); showTab('register');">New user? Create account</a>
         </div>
       </div>
 
-      <!-- REGISTER FORM -->
+      <!-- REGISTER -->
       <div id="pane-register" style="display:none;">
         <h2>Create Account</h2>
+        <p class="muted small mb-2">Register as an individual or organization. Institutional accounts are verified by an administrator.</p>
         <form onsubmit="handleRegister(event)">
           <div class="form-group">
             <label for="r-role">Account Role</label>
@@ -58,8 +61,20 @@
             <div class="form-group"><label for="r-name">Full Name *</label><input id="r-name" required /></div>
             <div class="form-group"><label for="r-phone">Phone</label><input id="r-phone" placeholder="+251-9..." /></div>
           </div>
-          <div class="form-group"><label for="r-email">Email *</label><input id="r-email" type="email" required /></div>
-          <div class="form-group"><label for="r-pass">Password (min 6 chars) *</label><input id="r-pass" type="password" minlength="6" required /></div>
+          <div class="form-group"><label for="r-email">Email Address *</label><input id="r-email" type="email" autocomplete="email" required /></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="r-pass">Password (min 6) *</label>
+              <div class="pw-wrap">
+                <input id="r-pass" type="password" minlength="6" autocomplete="new-password" required />
+                <button type="button" class="pw-toggle" onclick="togglePw('r-pass', this)">Show</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="r-pass2">Confirm Password *</label>
+              <input id="r-pass2" type="password" minlength="6" autocomplete="new-password" required />
+            </div>
+          </div>
           <div id="org-fields" style="display:none;">
             <div class="form-group"><label for="r-org">Organization Name *</label><input id="r-org" placeholder="e.g. Nile Solutions PLC" /></div>
             <div class="form-row">
@@ -73,18 +88,42 @@
           <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
         </form>
       </div>
+
+      <!-- FORGOT / RESET PASSWORD -->
+      <div id="pane-forgot" style="display:none;">
+        <h2>Reset Your Password</h2>
+        <p class="muted small mb-2">Step 1: Request a 6-digit one-time reset code. Step 2: Set your new password.</p>
+        <form onsubmit="requestResetCode(event)" class="mb-3">
+          <div class="form-group"><label for="fp-email">Registered Email *</label><input id="fp-email" type="email" required placeholder="you@organization.et" /></div>
+          <button type="submit" class="btn btn-outline btn-sm" style="width:100%;">Send 6-Digit Reset Code</button>
+        </form>
+        <div id="reset-msg"></div>
+        <form id="reset-step2" onsubmit="confirmReset(event)" style="display:none;border-top:1px solid var(--border);padding-top:14px;">
+          <div class="form-group"><label for="fp-code">6-Digit Reset Code *</label><input id="fp-code" class="mono" maxlength="6" required placeholder="123456" /></div>
+          <div class="form-group">
+            <label for="fp-new">New Password (min 6) *</label>
+            <div class="pw-wrap">
+              <input id="fp-new" type="password" minlength="6" autocomplete="new-password" required />
+              <button type="button" class="pw-toggle" onclick="togglePw('fp-new', this)">Show</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Update Password</button>
+        </form>
+      </div>
     </div>
   </main>
 
-  <script src="/js/common.js"></script>
+  <footer class="footer"><div class="container">AddisBridge — Secure Employment &amp; E-Bidding Platform (ETB)</div></footer>
+
+  <script src="/js/common.js?v=3"></script>
   <script>
     renderNav('');
 
     function showTab(t) {
-      document.getElementById('pane-login').style.display = t === 'login' ? 'block' : 'none';
-      document.getElementById('pane-register').style.display = t === 'register' ? 'block' : 'none';
-      document.getElementById('tab-login').classList.toggle('active', t === 'login');
-      document.getElementById('tab-register').classList.toggle('active', t === 'register');
+      ['login', 'register', 'forgot'].forEach(k => {
+        document.getElementById('pane-' + k).style.display = k === t ? 'block' : 'none';
+        document.getElementById('tab-' + k).classList.toggle('active', k === t);
+      });
     }
 
     function toggleOrgFields() {
@@ -95,12 +134,14 @@
 
     async function handleLogin(e) {
       e.preventDefault();
-      quickLogin(document.getElementById('l-email').value.trim(), document.getElementById('l-pass').value);
-    }
-
-    async function quickLogin(email, password = 'Password123!') {
       try {
-        const res = await api('/login', { method: 'POST', body: { email, password } });
+        const res = await api('/login', {
+          method: 'POST',
+          body: {
+            email: document.getElementById('l-email').value.trim(),
+            password: document.getElementById('l-pass').value
+          }
+        });
         saveSession(res.token, res.user);
         location.href = '/dashboard.html';
       } catch (err) { toast(err.message, true); }
@@ -108,6 +149,9 @@
 
     async function handleRegister(e) {
       e.preventDefault();
+      const pw1 = document.getElementById('r-pass').value;
+      const pw2 = document.getElementById('r-pass2').value;
+      if (pw1 !== pw2) return toast('Passwords do not match.', true);
       try {
         const res = await api('/register', {
           method: 'POST',
@@ -116,7 +160,7 @@
             full_name: document.getElementById('r-name').value.trim(),
             phone: document.getElementById('r-phone').value.trim(),
             email: document.getElementById('r-email').value.trim(),
-            password: document.getElementById('r-pass').value,
+            password: pw1,
             organization_name: document.getElementById('r-org').value.trim(),
             tin_number: document.getElementById('r-tin').value.trim(),
             license_no: document.getElementById('r-lic').value.trim(),
@@ -124,8 +168,35 @@
           }
         });
         saveSession(res.token, res.user);
-        toast('Account created!');
+        toast('Account created successfully!');
         location.href = '/dashboard.html';
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function requestResetCode(e) {
+      e.preventDefault();
+      try {
+        const email = document.getElementById('fp-email').value.trim();
+        const r = await api('/forgot-password', { method: 'POST', body: { email } });
+        document.getElementById('reset-msg').innerHTML = `<div class="alert alert-ok">${esc(r.message)}${r.localResetCode ? `<br/><strong>Local Mode Code:</strong> <span class="mono">${esc(r.localResetCode)}</span>` : ''}</div>`;
+        document.getElementById('reset-step2').style.display = 'block';
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function confirmReset(e) {
+      e.preventDefault();
+      try {
+        await api('/reset-password', {
+          method: 'POST',
+          body: {
+            email: document.getElementById('fp-email').value.trim(),
+            code: document.getElementById('fp-code').value.trim(),
+            new_password: document.getElementById('fp-new').value
+          }
+        });
+        toast('Password updated! Please sign in with your new password.');
+        document.getElementById('l-email').value = document.getElementById('fp-email').value.trim();
+        showTab('login');
       } catch (err) { toast(err.message, true); }
     }
   </script>

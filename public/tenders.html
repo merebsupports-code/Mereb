@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Electronic Tenders (E-Bidding) — AddisBridge</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230f172a'/><path d='M6 24L13 10L19 19L23 13L26 24H6Z' fill='%230d9488'/></svg>" />
-  <link rel="stylesheet" href="/css/style.css?v=2" />
+  <link rel="stylesheet" href="/css/style.css?v=3" />
 </head>
 <body>
   <header id="navbar"></header>
@@ -41,7 +41,7 @@
 
   <footer class="footer"><div class="container">AddisBridge — Secure Electronic Procurement (ETB)</div></footer>
 
-  <script src="/js/common.js"></script>
+  <script src="/js/common.js?v=3"></script>
   <script>
     renderNav('tenders');
     const urlParams = new URLSearchParams(location.search);
@@ -78,6 +78,7 @@
               <div class="small muted">Deadline: ${esc(t.deadline)} · ${t.bid_count} bid(s)</div>
             </div>
             <div class="flex">
+              <button class="btn btn-outline btn-sm" onclick="toggleSaveItem('TENDER', ${t.id}, this)">Save</button>
               <button class="btn btn-outline btn-sm" onclick="viewTender(${t.id})">Details &amp; Q&amp;A</button>
               ${t.status === 'PUBLISHED' && t.is_sealed ? `<button class="btn btn-amber btn-sm" onclick="openBidForm(${t.id}, '${esc(t.ref_code)}')">Submit Sealed Bid</button>` : ''}
             </div>
@@ -91,7 +92,7 @@
         <div class="alert"><strong>Q (${esc(q.asked_by)}):</strong> ${esc(q.question)}${q.answer ? `<br/><span class="money">A: ${esc(q.answer)}</span>` : '<br/><span class="muted small">Awaiting answer...</span>'}</div>
       `).join('') || '<p class="small muted">No questions yet.</p>';
 
-      const awardHtml = t.award_letter ? `<div class="alert alert-ok"><strong>Award Notice Published!</strong><div class="letter-box mt-1">${esc(t.award_letter)}</div></div>` : '';
+      const awardHtml = t.award_letter ? `<div class="alert alert-ok"><strong>Award Notice Published!</strong><div class="letter-box mt-1">${esc(t.award_letter)}</div>${getUser() ? `<button class="btn btn-primary btn-sm mt-2" onclick="downloadPdf('award/${t.id}')">Download Award Letter PDF</button>` : ''}</div>` : '';
       const askHtml = getUser() ? `
         <form class="flex mt-2" onsubmit="askQuestion(event, ${id})">
           <input id="qa-input" style="flex:1;" placeholder="Ask a clarification question..." required />

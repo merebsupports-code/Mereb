@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Job Vacancies — AddisBridge</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230f172a'/><path d='M6 24L13 10L19 19L23 13L26 24H6Z' fill='%230d9488'/></svg>" />
-  <link rel="stylesheet" href="/css/style.css?v=2" />
+  <link rel="stylesheet" href="/css/style.css?v=3" />
 </head>
 <body>
   <header id="navbar"></header>
@@ -41,7 +41,7 @@
 
   <footer class="footer"><div class="container">AddisBridge — Easy HTML, CSS, JavaScript &amp; SQL</div></footer>
 
-  <script src="/js/common.js"></script>
+  <script src="/js/common.js?v=3"></script>
   <script>
     renderNav('jobs');
     const urlParams = new URLSearchParams(location.search);
@@ -79,7 +79,10 @@
               <div class="money">${money(j.salary_min)} – ${money(j.salary_max)}/mo</div>
               <div class="small muted">Deadline: ${esc(j.deadline)} · ${j.app_count} applicant(s)</div>
             </div>
-            <button class="btn btn-primary btn-sm" onclick="openApply(${j.id})">Apply Now</button>
+            <div class="flex">
+              <button class="btn btn-outline btn-sm" onclick="toggleSaveItem('JOB', ${j.id}, this)">Save</button>
+              <button class="btn btn-primary btn-sm" onclick="openApply(${j.id})">Apply Now</button>
+            </div>
           </div>
         </div>`).join('');
     }

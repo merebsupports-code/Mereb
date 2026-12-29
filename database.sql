@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS users (
     tin_number TEXT,
     license_no TEXT,
     skills TEXT,
+    bio TEXT,
     verified INTEGER DEFAULT 1,         -- 1 = Verified, 0 = Pending Admin Approval
     active INTEGER DEFAULT 1,           -- 1 = Active, 0 = Suspended
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
@@ -26,11 +27,23 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS sessions (
     token TEXT PRIMARY KEY,
     user_id INTEGER NOT NULL,
+    device_info TEXT,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- 3. JOBS (Posted by Employers or Recruitment Agencies)
+-- 3. PASSWORD RESETS (One-time reset codes with expiry)
+CREATE TABLE IF NOT EXISTS password_resets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    code_hash TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    used INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- 4. JOBS (Posted by Employers or Recruitment Agencies)
 CREATE TABLE IF NOT EXISTS jobs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     ref_code TEXT NOT NULL UNIQUE,
@@ -53,7 +66,7 @@ CREATE TABLE IF NOT EXISTS jobs (
     FOREIGN KEY (employer_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- 4. JOB APPLICATIONS (Submitted by Job Seekers or referred by Agencies)
+-- 5. JOB APPLICATIONS (Submitted by Job Seekers or referred by Agencies)
 CREATE TABLE IF NOT EXISTS applications (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     job_id INTEGER NOT NULL,
@@ -64,12 +77,13 @@ CREATE TABLE IF NOT EXISTS applications (
     cover_letter TEXT,
     expected_salary REAL,
     interview_date TEXT,
-    status TEXT DEFAULT 'SUBMITTED',    -- SUBMITTED, SHORTLISTED, INTERVIEW, OFFERED, HIRED, REJECTED
+    interview_notes TEXT,
+    status TEXT DEFAULT 'SUBMITTED',    -- SUBMITTED, SHORTLISTED, INTERVIEW, OFFERED, HIRED, REJECTED, WITHDRAWN
     created_at TEXT DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE
 );
 
--- 5. JOB OFFERS & EMPLOYMENT CONTRACTS (ETB)
+-- 6. JOB OFFERS & EMPLOYMENT CONTRACTS (ETB)
 CREATE TABLE IF NOT EXISTS employment_contracts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     contract_code TEXT NOT NULL UNIQUE,
@@ -88,7 +102,7 @@ CREATE TABLE IF NOT EXISTS employment_contracts (
     FOREIGN KEY (employee_id) REFERENCES users(id)
 );
 
--- 6. LEAVE REQUESTS
+-- 7. LEAVE REQUESTS
 CREATE TABLE IF NOT EXISTS leave_requests (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     contract_id INTEGER NOT NULL,
@@ -103,7 +117,20 @@ CREATE TABLE IF NOT EXISTS leave_requests (
     FOREIGN KEY (contract_id) REFERENCES employment_contracts(id) ON DELETE CASCADE
 );
 
--- 7. PAYROLL SLIPS (ETB — includes Ethiopian Income Tax & 7% Pension)
+-- 8. ATTENDANCE LOGS
+CREATE TABLE IF NOT EXISTS attendance (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    contract_id INTEGER NOT NULL,
+    employee_id INTEGER NOT NULL,
+    employer_id INTEGER NOT NULL,
+    work_date TEXT NOT NULL,
+    status TEXT DEFAULT 'PRESENT',      -- PRESENT, LATE, REMOTE, ABSENT
+    notes TEXT,
+    UNIQUE(contract_id, work_date),
+    FOREIGN KEY (contract_id) REFERENCES employment_contracts(id) ON DELETE CASCADE
+);
+
+-- 9. PAYROLL SLIPS (ETB — includes Ethiopian Income Tax & 7% Pension)
 CREATE TABLE IF NOT EXISTS payroll (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     contract_id INTEGER NOT NULL,
@@ -120,7 +147,7 @@ CREATE TABLE IF NOT EXISTS payroll (
     FOREIGN KEY (contract_id) REFERENCES employment_contracts(id) ON DELETE CASCADE
 );
 
--- 8. AGENCY TALENT POOL (For Recruitment Agencies)
+-- 10. AGENCY TALENT POOL (For Recruitment Agencies)
 CREATE TABLE IF NOT EXISTS agency_candidates (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     agency_id INTEGER NOT NULL,
@@ -134,7 +161,7 @@ CREATE TABLE IF NOT EXISTS agency_candidates (
     FOREIGN KEY (agency_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- 9. TENDERS (Electronic Tender Advertisement by Procurement Entities)
+-- 11. TENDERS (Electronic Tender Advertisement by Procurement Entities)
 CREATE TABLE IF NOT EXISTS tenders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     ref_code TEXT NOT NULL UNIQUE,
@@ -158,7 +185,7 @@ CREATE TABLE IF NOT EXISTS tenders (
     FOREIGN KEY (entity_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- 10. TENDER Q&A CLARIFICATIONS
+-- 12. TENDER Q&A CLARIFICATIONS
 CREATE TABLE IF NOT EXISTS tender_qa (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     tender_id INTEGER NOT NULL,
@@ -169,7 +196,7 @@ CREATE TABLE IF NOT EXISTS tender_qa (
     FOREIGN KEY (tender_id) REFERENCES tenders(id) ON DELETE CASCADE
 );
 
--- 11. BIDS (Sealed Encrypted Bids submitted by Suppliers / Contractors)
+-- 13. BIDS (Sealed Encrypted Bids submitted by Suppliers / Contractors)
 CREATE TABLE IF NOT EXISTS bids (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     receipt_code TEXT NOT NULL UNIQUE,
@@ -190,14 +217,36 @@ CREATE TABLE IF NOT EXISTS bids (
     fin_score REAL,
     total_score REAL,
     rank_no INTEGER,
-    status TEXT DEFAULT 'SEALED',       -- SEALED, OPENED, EVALUATED, AWARDED, NOT_SELECTED
+    status TEXT DEFAULT 'SEALED',       -- SEALED, OPENED, EVALUATED, AWARDED, NOT_SELECTED, WITHDRAWN
     created_at TEXT DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(tender_id, supplier_id),
     FOREIGN KEY (tender_id) REFERENCES tenders(id) ON DELETE CASCADE,
     FOREIGN KEY (supplier_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- 12. AUDIT LOGS (Simple activity trail for security & transparency)
+-- 14. SAVED ITEMS (Bookmarked Jobs & Tenders)
+CREATE TABLE IF NOT EXISTS saved_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    item_type TEXT NOT NULL,            -- JOB or TENDER
+    item_id INTEGER NOT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id, item_type, item_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- 15. NOTIFICATIONS (Real in-app alerts for every user)
+CREATE TABLE IF NOT EXISTS notifications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    message TEXT NOT NULL,
+    is_read INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- 16. AUDIT LOGS (Activity trail for security & transparency)
 CREATE TABLE IF NOT EXISTS audit_logs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_email TEXT,
