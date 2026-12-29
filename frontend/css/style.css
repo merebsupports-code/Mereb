@@ -779,6 +779,16 @@ body.mereb-dark .ab-footer { background: #0f2a27; border-top-color: #214c46; col
 body.mereb-dark .ab-footer h6 { color: #f0f7f4; }
 body.mereb-dark .ab-footer a { color: #cde2db; }
 body.mereb-dark .ab-footer .badge { background: #183e39 !important; color: #E4EEEA !important; border-color: #2a5d55 !important; }
+.ab-social-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.7); border: 1px solid #A9CDB8;
+  color: #123B36 !important; font-size: 14px; text-decoration: none !important;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease, border-color 0.16s ease;
+}
+.ab-social-btn:hover { background: #123B36; border-color: #123B36; color: #E4EEEA !important; transform: translateY(-2px); }
+body.mereb-dark .ab-social-btn { background: #183e39; border-color: #2a5d55; color: #E4EEEA !important; }
+body.mereb-dark .ab-social-btn:hover { background: #3E8E7E; border-color: #3E8E7E; color: #fff !important; }
 body.mereb-dark .modal-header .btn-close { filter: invert(1); }
 .dash-sidebar.collapsed .nav { scrollbar-width: none; }
 .dash-sidebar.collapsed .nav::-webkit-scrollbar { display: none; }

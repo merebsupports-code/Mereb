@@ -250,9 +250,17 @@ const AB = {
             </div>
           </div>
           <hr class="my-4" style="border-color:#A9CDB8;" />
-          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 small">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 small">
             <span>&copy; 2026 Mereb. All rights reserved.</span>
             <div class="d-flex align-items-center gap-2 flex-wrap">
+              <div class="d-flex align-items-center gap-1 me-1" aria-label="Social media links">
+                <a href="https://t.me/mereb_et" target="_blank" rel="noopener" class="ab-social-btn" title="Telegram" aria-label="Telegram"><i class="bi bi-telegram"></i></a>
+                <a href="https://linkedin.com/company/mereb" target="_blank" rel="noopener" class="ab-social-btn" title="LinkedIn" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                <a href="https://facebook.com/mereb.et" target="_blank" rel="noopener" class="ab-social-btn" title="Facebook" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                <a href="https://x.com/mereb_et" target="_blank" rel="noopener" class="ab-social-btn" title="X (Twitter)" aria-label="X"><i class="bi bi-twitter-x"></i></a>
+                <a href="https://youtube.com/@mereb_et" target="_blank" rel="noopener" class="ab-social-btn" title="YouTube" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+                <a href="https://instagram.com/mereb_et" target="_blank" rel="noopener" class="ab-social-btn" title="Instagram" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+              </div>
               <span class="badge rounded-pill border fw-semibold px-3 py-2" style="background:rgba(255,255,255,0.65);color:#123B36;border-color:#A9CDB8!important;"><i class="bi bi-cash-coin me-1 text-emerald"></i>Currency: ETB</span>
               <span class="badge rounded-pill border fw-semibold px-3 py-2" style="background:rgba(255,255,255,0.65);color:#123B36;border-color:#A9CDB8!important;"><i class="bi bi-geo-alt-fill me-1 text-emerald"></i>Ethiopia</span>
             </div>
