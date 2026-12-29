@@ -147,7 +147,28 @@ const AB = {
     AB.clearSession();
     location.href = '/index.html';
   },
+  initTheme() {
+    if (localStorage.getItem('mereb_theme') === 'dark') document.body.classList.add('mereb-dark');
+    else document.body.classList.remove('mereb-dark');
+    AB.syncThemeBtn();
+  },
+  toggleTheme() {
+    const dark = document.body.classList.toggle('mereb-dark');
+    localStorage.setItem('mereb_theme', dark ? 'dark' : 'light');
+    AB.syncThemeBtn();
+    if (typeof DF !== 'undefined' && DF.updateThemeIcon) DF.updateThemeIcon();
+    AB.toast(dark ? 'Dark mode enabled.' : 'Light mode enabled.');
+  },
+  syncThemeBtn() {
+    const btn = document.getElementById('ab-theme-btn');
+    if (!btn) return;
+    const dark = document.body.classList.contains('mereb-dark');
+    btn.innerHTML = dark ? '<i class="bi bi-sun-fill"></i>' : '<i class="bi bi-moon-stars-fill"></i>';
+    btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    btn.setAttribute('aria-label', btn.title);
+  },
   renderNavbar(active = '') {
+    AB.initTheme();
     const el = document.getElementById('ab-nav');
     if (!el) return;
     const u = AB.user();
@@ -158,9 +179,12 @@ const AB = {
             <img src="/images/mereb-logo.png" alt="Mereb logo" class="mereb-logo" />
             <span>Mereb<span class="dot">.</span></span>
           </a>
-          <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-          </button>
+          <div class="d-flex align-items-center gap-2 d-lg-none">
+            <button type="button" id="ab-theme-btn-m" class="btn btn-soft-light btn-sm ab-theme-toggle" onclick="AB.toggleTheme()" aria-label="Toggle dark mode"><i class="bi bi-moon-stars-fill"></i></button>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
+              <span class="navbar-toggler-icon"></span>
+            </button>
+          </div>
           <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav ab-nav-center mb-2 mb-lg-0 gap-lg-1">
               <li class="nav-item"><a class="nav-link ${active === 'home' ? 'active' : ''}" href="/index.html">Home</a></li>
@@ -169,15 +193,26 @@ const AB = {
               <li class="nav-item"><a class="nav-link" href="/index.html#about">About</a></li>
             </ul>
             <div class="d-flex gap-2 ms-lg-auto align-items-center">
+              <button type="button" id="ab-theme-btn" class="btn btn-soft-light btn-sm d-none d-lg-inline-flex align-items-center justify-content-center ab-theme-toggle" onclick="AB.toggleTheme()" aria-label="Toggle dark mode" title="Switch to dark mode"><i class="bi bi-moon-stars-fill"></i></button>
               ${u
                 ? `<a href="/dashboard.html" class="btn btn-violet btn-sm px-3 py-2"><i class="bi bi-grid-1x2 me-1"></i>Dashboard</a>
                    <button class="btn btn-soft-light btn-sm px-3 py-2" onclick="AB.logout()">Sign Out</button>`
-                : `<a href="/login.html" class="btn btn-link text-decoration-none text-dark fw-semibold btn-sm px-3">Sign In</a>
+                : `<a href="/login.html" class="btn btn-link text-decoration-none fw-semibold btn-sm px-3 ab-signin-link">Sign In</a>
                    <a href="/register.html" class="btn btn-violet btn-sm px-4 py-2">Register</a>`}
             </div>
           </div>
         </div>
       </nav>`;
+    const syncAll = () => {
+      const dark = document.body.classList.contains('mereb-dark');
+      document.querySelectorAll('#ab-theme-btn, #ab-theme-btn-m').forEach(b => {
+        b.innerHTML = dark ? '<i class="bi bi-sun-fill"></i>' : '<i class="bi bi-moon-stars-fill"></i>';
+        b.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+        b.setAttribute('aria-label', b.title);
+      });
+    };
+    AB.syncThemeBtn = syncAll;
+    syncAll();
   },
   renderFooter() {
     const el = document.getElementById('ab-footer');
@@ -215,9 +250,12 @@ const AB = {
             </div>
           </div>
           <hr class="my-4" style="border-color:#A9CDB8;" />
-          <div class="d-flex justify-content-between flex-wrap gap-2 small">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 small">
             <span>&copy; 2026 Mereb. All rights reserved.</span>
-            <span>All amounts displayed in Ethiopian Birr (ETB)</span>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <span class="badge rounded-pill border fw-semibold px-3 py-2" style="background:rgba(255,255,255,0.65);color:#123B36;border-color:#A9CDB8!important;"><i class="bi bi-cash-coin me-1 text-emerald"></i>Currency: ETB</span>
+              <span class="badge rounded-pill border fw-semibold px-3 py-2" style="background:rgba(255,255,255,0.65);color:#123B36;border-color:#A9CDB8!important;"><i class="bi bi-geo-alt-fill me-1 text-emerald"></i>Ethiopia</span>
+            </div>
           </div>
         </div>
       </footer>`;

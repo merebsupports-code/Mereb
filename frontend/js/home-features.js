@@ -202,14 +202,12 @@ const HF = {
     HF.modal.show();
   },
 
-  // Feature 3: Interactive Stakeholder Role Explorer
+  // Feature 3: Clean Public Role Explorer
   roles: {
-    seekers: { title: 'Job Seekers', badge: 'Careers', desc: 'Discover verified roles in ETB, upload your profile photo & CV, apply online, track interviews, and sign digital employment contracts.', items: ['Search & filter verified jobs by region & type', 'Upload CV (PDF/DOCX) and profile photo', 'Track shortlist & interview schedules live', 'Sign contracts & download Contract PDFs'] },
-    employers: { title: 'Employers & Agencies', badge: 'Hiring', desc: 'Publish vacancies in seconds, review candidate photos & CVs, schedule interviews, hire staff, and manage employment contracts.', items: ['Post, edit & close job vacancies anytime', 'Review applicants, shortlist & schedule interviews', 'Issue, renew & terminate contracts in ETB', 'Export PDF, Excel & CSV hiring reports'] },
-    procurement: { title: 'Government & Procurement', badge: 'Tenders', desc: 'Publish electronic tenders with clear weighting criteria, keep bids sealed until deadline, open bids transparently, and issue official awards.', items: ['Set technical/financial weights & deadlines', 'Prices stay encrypted & hidden until opening', 'Approve awards & generate Award Letter PDFs', 'Full activity audit trail & verification'] },
-    committee: { title: 'Evaluation Committees', badge: 'Scoring', desc: 'Review opened technical and financial proposals fairly, score bids against criteria, and view automatic weighted rankings.', items: ['Inspect opened & verified bid proposals', 'Enter technical scores (0–100) cleanly', 'Automatic weighted combined ranking', 'Transparent evaluation reports'] },
-    bidders: { title: 'Suppliers & Contractors', badge: 'Bidding', desc: 'Browse open Goods, Works, Services & Consulting tenders, submit confidential sealed bids, save digital receipts, and track awards.', items: ['Encrypted sealed bid submission before deadline', 'Instant receipt number & verification code', 'Withdraw before opening if needed', 'Download official Award Letter PDF on win'] },
-    admins: { title: 'System Administrators', badge: 'Governance', desc: 'Maintain platform trust with role-based access control, account activation/suspension, password resets, analytics, and integrity checks.', items: ['Manage all 10 user roles & account statuses', 'Verify audit record integrity in one click', 'Real-time analytics, budgets & KPIs', 'PDF & Excel reporting across every module'] }
+    seekers: { title: 'Job Seekers', desc: 'Find verified jobs in ETB, apply with your CV, and sign contracts online.', items: ['Search jobs by region & type', 'Upload CV and profile photo', 'Track interviews live', 'Sign & download contracts'] },
+    employers: { title: 'Employers', desc: 'Post jobs, review applicants, schedule interviews, and manage contracts.', items: ['Post & edit job vacancies', 'Review CVs & shortlist candidates', 'Schedule interviews easily', 'Issue digital contracts in ETB'] },
+    procurement: { title: 'Procurement', desc: 'Publish tenders, keep bids sealed until deadline, and issue awards.', items: ['Publish tenders with deadlines', 'Bids stay locked until opening', 'Score & rank transparently', 'Issue official Award PDFs'] },
+    bidders: { title: 'Suppliers & Contractors', desc: 'Submit confidential sealed bids and track tender awards effortlessly.', items: ['Browse open Goods & Works tenders', 'Submit sealed bids with receipt', 'Withdraw before bid opening', 'Download Award PDF if selected'] }
   },
   setRoleTab(key, btn) {
     HF.roleTab = key;
@@ -222,18 +220,14 @@ const HF = {
     const box = document.getElementById('hf-role-card');
     if (!box || !r) return;
     box.innerHTML = `<div class="row g-4 align-items-center">
-      <div class="col-lg-6">
-        <span class="badge rounded-pill mb-2" style="background:#E4EEEA;color:#123B36;">${r.badge}</span>
+      <div class="col-lg-5">
         <h3 class="fw-bold mb-2" style="color:#123B36;">${r.title}</h3>
         <p class="text-muted mb-4">${r.desc}</p>
-        <div class="d-flex gap-2 flex-wrap">
-          <a href="/register.html" class="btn btn-teal px-4">Get Started <i class="bi bi-arrow-right ms-1"></i></a>
-          <a href="/login.html" class="btn btn-soft-light px-4">Sign In</a>
-        </div>
+        <a href="/register.html" class="btn btn-teal px-4">Get Started <i class="bi bi-arrow-right ms-1"></i></a>
       </div>
-      <div class="col-lg-6">
-        <div class="d-grid gap-2">
-          ${r.items.map(it => `<div class="p-3 rounded-4 d-flex align-items-center gap-3" style="background:#f6faf8;border:1px solid #d7e4df;"><span class="icon-box" style="width:36px;height:36px;font-size:15px;"><i class="bi bi-check2"></i></span><span class="small fw-semibold" style="color:#123B36;">${it}</span></div>`).join('')}
+      <div class="col-lg-7">
+        <div class="row g-2">
+          ${r.items.map(it => `<div class="col-sm-6"><div class="p-3 rounded-4 d-flex align-items-center gap-3 h-100" style="background:#f6faf8;border:1px solid #d7e4df;"><span class="icon-box" style="width:34px;height:34px;font-size:15px;"><i class="bi bi-check2"></i></span><span class="small fw-semibold" style="color:#123B36;">${it}</span></div></div>`).join('')}
         </div>
       </div>
     </div>`;

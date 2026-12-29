@@ -50,6 +50,8 @@ function menuForRole(role) {
   items.push(
     ['analytics', 'bi-graph-up-arrow', 'Analytics Hub'],
     ['productivity', 'bi-grid-3x3-gap', 'Productivity Hub'],
+    ['hr-kit', 'bi-people-fill', 'HR & Career Kit'],
+    ['proc-kit', 'bi-briefcase-fill', 'Procurement Kit'],
     ['saved', 'bi-bookmark-star', 'Saved Items'],
     ['tasks', 'bi-check2-square', 'Tasks & Checklist'],
     ['calendar', 'bi-calendar3', 'Deadlines Calendar'],
@@ -88,6 +90,7 @@ async function openSection(sec) {
     'admin-users': 'Users & Role Administration', audit: 'Activity & Audit Logs',
     saved: 'Saved Jobs & Tenders', tasks: 'Tasks & Checklist', calendar: 'Deadlines Calendar',
     analytics: 'Analytics & Insights Hub', productivity: 'Productivity Hub',
+    'hr-kit': 'HR & Career Kit', 'proc-kit': 'Procurement & E-Bidding Kit',
     notes: 'Quick Notes', tools: 'ETB & Bid Calculators',
     reports: 'PDF & Excel Reports', notifications: 'Notifications Center', profile: 'Profile & Security'
   };
@@ -110,6 +113,8 @@ async function openSection(sec) {
     else if (sec === 'audit') await viewAudit(box);
     else if (sec === 'analytics') await DP.viewAnalytics(box);
     else if (sec === 'productivity') await DP.viewProductivity(box);
+    else if (sec === 'hr-kit') await DS.viewHrKit(box);
+    else if (sec === 'proc-kit') await DS.viewProcKit(box);
     else if (sec === 'saved') await DF.viewSaved(box);
     else if (sec === 'tasks') DF.viewTasks(box);
     else if (sec === 'calendar') await DF.viewCalendar(box);
