@@ -208,7 +208,7 @@ const HF = {
     seekers: { title: 'Job Seekers', desc: 'Find verified jobs in ETB, apply with your CV, and sign contracts online.', items: ['Search jobs by region & type', 'Upload CV and profile photo', 'Track interviews live', 'Sign & download contracts'] },
     employers: { title: 'Employers', desc: 'Post jobs, review applicants, schedule interviews, and manage contracts.', items: ['Post & edit job vacancies', 'Review CVs & shortlist candidates', 'Schedule interviews easily', 'Issue digital contracts in ETB'] },
     procurement: { title: 'Procurement', desc: 'Publish tenders, keep bids sealed until deadline, and issue awards.', items: ['Publish tenders with deadlines', 'Bids stay locked until opening', 'Score & rank transparently', 'Issue official Award PDFs'] },
-    bidders: { title: 'Suppliers & Contractors', desc: 'Submit confidential sealed bids and track tender awards effortlessly.', items: ['Browse open Goods & Works tenders', 'Submit sealed bids with receipt', 'Withdraw before bid opening', 'Download Award PDF if selected'] }
+    bidders: { title: 'Suppliers', desc: 'Submit confidential sealed bids and track tender awards effortlessly.', items: ['Browse open Goods & Works tenders', 'Submit sealed bids with receipt', 'Withdraw before bid opening', 'Download Award PDF if selected'] }
   },
   setRoleTab(key, btn) {
     HF.roleTab = key;
@@ -251,7 +251,7 @@ const HF = {
       ],
       bids: [
         ['01', 'bi-megaphone', 'Publish Tender', 'Set budget (ETB), evaluation weights & submission deadline.'],
-        ['02', 'bi-lock-fill', 'Submit Sealed Bid', 'Suppliers & contractors submit locked proposals with receipt.'],
+        ['02', 'bi-lock-fill', 'Submit Sealed Bid', 'Suppliers submit locked proposals with receipt.'],
         ['03', 'bi-clipboard-check', 'Open & Score', 'Unlock past deadline, verify & rank automatically.'],
         ['04', 'bi-award', 'Issue Award PDF', 'Notify bidders and publish official acceptance letter PDF.']
       ]
@@ -323,7 +323,7 @@ const HF = {
     { cat: 'E-Bidding', ic: 'bi-lock-fill', q: 'How do sealed bids stay confidential before opening?', a: 'Every submitted bid price and proposal is encrypted and locked upon submission. Procurement officers see only the receipt code and verification code until the submission deadline has passed and formal opening begins.' },
     { cat: 'Jobs & CV', ic: 'bi-file-earmark-person', q: 'What CV and profile photo formats are accepted?', a: 'Job seekers can upload CVs in <strong>PDF, DOC, or DOCX</strong> (up to 10 MB) when applying, and profile photos in <strong>JPG, PNG, or WebP</strong> (up to 5 MB) during registration or inside Profile &amp; Security.' },
     { cat: 'E-Bidding', ic: 'bi-shield-check', q: 'Who can open sealed bids and issue tender awards?', a: 'Only authorized Procurement Officers, Government Institutions, or Administrators can open bids after the deadline passes. Evaluation Committees score opened proposals, and official Award Letter PDFs are issued to winning bidders.' },
-    { cat: 'E-Bidding', ic: 'bi-arrow-return-left', q: 'Can suppliers withdraw a bid before opening?', a: 'Yes. While a tender is still sealed and before formal opening begins, suppliers and contractors can withdraw their submitted bid directly from <strong>Dashboard → My Sealed Bids</strong>.' },
+    { cat: 'E-Bidding', ic: 'bi-arrow-return-left', q: 'Can suppliers withdraw a bid before opening?', a: 'Yes. While a tender is still sealed and before formal opening begins, suppliers can withdraw their submitted bid directly from <strong>Dashboard → My Sealed Bids</strong>.' },
     { cat: 'Contracts', ic: 'bi-file-earmark-check', q: 'How do digital employment contracts work?', a: 'Employers issue contracts in ETB directly from their dashboard. Hired job seekers electronically sign their contract under <strong>Dashboard → Contracts</strong> and can download the Contract PDF anytime.' },
     { cat: 'Jobs & CV', ic: 'bi-pencil-square', q: 'Can employers edit a job posting after publishing?', a: 'Yes. Open <strong>Dashboard → Manage Jobs</strong> and click the pencil Edit button beside any vacancy to update its title, salary, deadline, skills, status, or description immediately.' },
     { cat: 'Account', ic: 'bi-key-fill', q: 'Can I reset a forgotten password or manage logged-in devices?', a: 'Yes! Use <strong>Forgot Password?</strong> under the password field on the Sign In page to reset with a 6-digit code, or visit <strong>Profile &amp; Security</strong> to change your password and sign out other browsers instantly.' },

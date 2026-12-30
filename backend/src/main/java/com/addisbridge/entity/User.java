@@ -25,6 +25,17 @@ public class User {
     private String accountStatus = "ACTIVE";
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
+    @Column(name = "failed_attempts", nullable = false, columnDefinition = "INT DEFAULT 0")
+    private int failedAttempts = 0;
+    @Column(name = "locked_until")
+    private LocalDateTime lockedUntil;
+    @Column(name = "two_factor_enabled", nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
+    private boolean twoFactorEnabled = false;
+    @JsonIgnore
+    @Column(name = "two_factor_secret_enc", length = 255)
+    private String twoFactorSecretEnc;
+    @Column(name = "phone_verified", nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
+    private boolean phoneVerified = false;
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -43,5 +54,15 @@ public class User {
     public void setAccountStatus(String accountStatus) { this.accountStatus = accountStatus; }
     public LocalDateTime getLastLoginAt() { return lastLoginAt; }
     public void setLastLoginAt(LocalDateTime lastLoginAt) { this.lastLoginAt = lastLoginAt; }
+    public int getFailedAttempts() { return failedAttempts; }
+    public void setFailedAttempts(int failedAttempts) { this.failedAttempts = failedAttempts; }
+    public LocalDateTime getLockedUntil() { return lockedUntil; }
+    public void setLockedUntil(LocalDateTime lockedUntil) { this.lockedUntil = lockedUntil; }
+    public boolean isTwoFactorEnabled() { return twoFactorEnabled; }
+    public void setTwoFactorEnabled(boolean twoFactorEnabled) { this.twoFactorEnabled = twoFactorEnabled; }
+    public String getTwoFactorSecretEnc() { return twoFactorSecretEnc; }
+    public void setTwoFactorSecretEnc(String twoFactorSecretEnc) { this.twoFactorSecretEnc = twoFactorSecretEnc; }
+    public boolean isPhoneVerified() { return phoneVerified; }
+    public void setPhoneVerified(boolean phoneVerified) { this.phoneVerified = phoneVerified; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

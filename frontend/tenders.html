@@ -89,7 +89,7 @@
     }
     function openBid(id, ref) {
       if (!AB.user()) return location.href = '/login.html';
-      if (!['SUPPLIER','CONTRACTOR','SUPER_ADMIN'].includes(AB.user().role)) return AB.toast('Sign in as a Supplier or Contractor to submit bids.', 'warning');
+      if (!['SUPPLIER','SUPER_ADMIN'].includes(AB.user().role)) return AB.toast('Sign in as a Supplier to submit bids.', 'warning');
       document.getElementById('bm-id').value = id;
       document.getElementById('bm-title').textContent = 'Sealed Bid — ' + ref;
       bModal.show();

@@ -69,13 +69,20 @@ public class PlatformService {
 
     public record SavedFile(String originalName, String storedName, long size) {}
 
-    public SavedFile storeFile(MultipartFile file) {
+    public String validateFile(MultipartFile file) {
         if (file == null || file.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "Uploaded file is empty.");
         String orig = Path.of(Objects.requireNonNullElse(file.getOriginalFilename(), "file.pdf")).getFileName().toString()
                 .replaceAll("[^a-zA-Z0-9._ -]", "_");
         int dot = orig.lastIndexOf('.');
         String ext = dot >= 0 ? orig.substring(dot).toLowerCase() : "";
         if (!ALLOWED_EXT.contains(ext)) throw new ApiException(HttpStatus.BAD_REQUEST, "Unsupported file type: " + ext);
+        return orig;
+    }
+
+    public SavedFile storeFile(MultipartFile file) {
+        String orig = validateFile(file);
+        int dot = orig.lastIndexOf('.');
+        String ext = dot >= 0 ? orig.substring(dot).toLowerCase() : "";
         try {
             String stored = UUID.randomUUID() + ext;
             Path target = uploadRoot.resolve(stored).normalize();

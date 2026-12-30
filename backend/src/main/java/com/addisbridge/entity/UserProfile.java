@@ -21,6 +21,8 @@ public class UserProfile {
     private String avatarInitials;
     @Column(name = "photo_stored_name", length = 255)
     private String photoStoredName;
+    @Column(name = "photo_storage_file_id")
+    private Long photoStorageFileId;
 
     public Long getId() { return id; }
     public User getUser() { return user; }
@@ -41,4 +43,6 @@ public class UserProfile {
     public void setAvatarInitials(String avatarInitials) { this.avatarInitials = avatarInitials; }
     public String getPhotoStoredName() { return photoStoredName; }
     public void setPhotoStoredName(String photoStoredName) { this.photoStoredName = photoStoredName; }
+    public Long getPhotoStorageFileId() { return photoStorageFileId; }
+    public void setPhotoStorageFileId(Long photoStorageFileId) { this.photoStorageFileId = photoStorageFileId; }
 }

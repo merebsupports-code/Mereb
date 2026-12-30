@@ -14,13 +14,13 @@ job-e-bidding-system/
 │   ├── register.html          # Multi-role registration
 │   ├── jobs.html              # Search/filter vacancies + CV upload application
 │   ├── tenders.html           # Electronic tenders + AES-256-GCM sealed bid submission
-│   ├── dashboard.html         # Role-specific sidebar workspace (all 10 roles)
+│   ├── dashboard.html         # Role-specific sidebar workspace (all 6 roles)
 │   ├── css/style.css          # Executive Bootstrap 5 custom theme
 │   └── js/                    # app.js + dashboard.js
 ├── backend/                   # Java 21 + Spring Boot 3.4 + Maven
 │   ├── pom.xml
 │   └── src/main/java/com/addisbridge/
-│       ├── config/            # DataInitializer (seeds all 10 roles & ETB data)
+│       ├── config/            # DataInitializer (seeds all 6 roles & ETB data)
 │       ├── entity/            # 27 JPA @Entity classes (all 24 domain + 3 security tables)
 │       ├── repository/        # Spring Data JPA repositories
 │       ├── security/          # BCrypt, HS256 JWT + session revocation, AES-256-GCM vault
@@ -29,7 +29,7 @@ job-e-bidding-system/
 │       └── exception/         # Global JSON error handler
 ├── database/
 │   ├── schema.sql             # Normalized MySQL 8.0 DDL (24 domain + 3 security tables)
-│   └── sample-data.sql        # 10 roles + categories reference seed script
+│   └── sample-data.sql        # 6 roles + categories reference seed script
 ├── docs/
 │   └── documentation.md       # Proposal, SRS, Mermaid diagrams, API, Testing & Deployment
 ├── .gitignore
@@ -56,19 +56,20 @@ cd backend
 mvn spring-boot:run
 ```
 
+### 3. Run with PostgreSQL (including Supabase)
+1. Add the PostgreSQL JDBC driver (included in this project) and use your provider's JDBC URL, username, and password.
+2. Set `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`. For Supabase, use its PostgreSQL connection details and require SSL in the JDBC URL (for example, append `?sslmode=require`).
+3. Start the backend with `mvn spring-boot:run`. Hibernate creates or updates tables from the JPA entities; the MySQL-specific scripts in `database/` are not PostgreSQL scripts.
+
 ---
 
-## 10 Supported Roles
+## 6 Supported Roles
 1. `SUPER_ADMIN` · username: `admin` / `superadmin@addisbridge.et` · default password: `Admin@Addis2026!` *(override via `ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`)*
-2. `SYSTEM_ADMIN` · username: `sysadmin` / `admin@addisbridge.et` · default password: `SysAdmin@Addis2026!` *(override via `SYSADMIN_USERNAME`, `SYSADMIN_EMAIL`, `SYSADMIN_PASSWORD`)*
-3. `JOB_SEEKER` · `abebe@gmail.com`
-4. `EMPLOYER` · `hr@ethiosoft.et`
-5. `RECRUITMENT_AGENCY` · `talent@abyssinia.et`
-6. `GOVERNMENT_INSTITUTION` · `director@moe-digital.gov.et`
-7. `PROCUREMENT_OFFICER` · `procurement@aacra.gov.et`
-8. `EVALUATION_COMMITTEE` · `evaluator@aacra.gov.et`
-9. `SUPPLIER` · `bids@blueniletech.et`
-10. `CONTRACTOR` · `bids@shebabuild.et`
+2. `JOB_SEEKER` · `abebe@gmail.com`
+3. `EMPLOYER` · `hr@ethiosoft.et`
+4. `PROCUREMENT_OFFICER` · `procurement@aacra.gov.et`
+5. `EVALUATION_COMMITTEE` · `evaluator@aacra.gov.et`
+6. `SUPPLIER` · `bids@blueniletech.et`
 
 *(Non-admin sample accounts use initial password `Password123!` — change anytime in **Profile & Security**. No demo shortcuts or passwords are shown on the login screen.)*
 
@@ -77,4 +78,6 @@ mvn spring-boot:run
 ## Exports & Documentation
 - **PDF Reports (OpenPDF):** Jobs, Tenders, Applications, Contracts, Audit Logs, Individual Award Letters, Employment Contracts.
 - **Excel Reports (`.xls`):** Jobs, Tenders, Applications, Audit Logs.
+- **User Guide (PDF):** See [`docs/Mereb-User-Guide.pdf`](docs/Mereb-User-Guide.pdf) (v2.0 — 8 pages, covers 6 roles, Telegram Cloud Storage, E-Bidding, Reports & Troubleshooting).
+- **User Guide (Markdown):** See [`docs/USER-GUIDE.md`](docs/USER-GUIDE.md).
 - **Full Academic Documentation:** See [`docs/documentation.md`](docs/documentation.md).

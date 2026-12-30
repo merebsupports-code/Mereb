@@ -2,16 +2,26 @@ package com.addisbridge;
 
 import com.addisbridge.security.CryptoService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sun.net.httpserver.HttpServer;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -26,9 +36,64 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.datasource.password=",
         "app.seed-demo-data=true",
         "app.expose-local-tokens=true",
-        "app.upload-dir=./target/test-uploads"
+        "app.upload-dir=./target/test-uploads",
+        "telegram.bot-token=12345:TEST_TOKEN_CORE",
+        "telegram.channels.images=-1009990002"
 })
 class JobEBiddingIntegrationTests {
+
+    private static final HttpServer TG_SERVER;
+    private static final int TG_PORT;
+    private static final byte[] TINY_PNG = Base64.getDecoder()
+            .decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+    private static final AtomicReference<byte[]> LAST_UPLOAD = new AtomicReference<>(TINY_PNG);
+
+    static {
+        try {
+            TG_SERVER = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+            TG_PORT = TG_SERVER.getAddress().getPort();
+            TG_SERVER.createContext("/bot12345:TEST_TOKEN_CORE/sendDocument", ex -> {
+                ex.getRequestBody().readAllBytes();
+                LAST_UPLOAD.set(TINY_PNG);
+                byte[] out = "{\"ok\":true,\"result\":{\"message_id\":77,\"document\":{\"file_id\":\"tg_img_77\",\"file_unique_id\":\"uniq_77\"}}}"
+                        .getBytes(StandardCharsets.UTF_8);
+                ex.getResponseHeaders().add("Content-Type", "application/json");
+                ex.sendResponseHeaders(200, out.length);
+                try (OutputStream os = ex.getResponseBody()) { os.write(out); }
+            });
+            TG_SERVER.createContext("/bot12345:TEST_TOKEN_CORE/getFile", ex -> {
+                byte[] out = "{\"ok\":true,\"result\":{\"file_id\":\"tg_img_77\",\"file_path\":\"documents/avatar.png\",\"file_size\":68}}"
+                        .getBytes(StandardCharsets.UTF_8);
+                ex.getResponseHeaders().add("Content-Type", "application/json");
+                ex.sendResponseHeaders(200, out.length);
+                try (OutputStream os = ex.getResponseBody()) { os.write(out); }
+            });
+            TG_SERVER.createContext("/file/bot12345:TEST_TOKEN_CORE/documents/avatar.png", ex -> {
+                byte[] out = LAST_UPLOAD.get();
+                ex.getResponseHeaders().add("Content-Type", "image/png");
+                ex.sendResponseHeaders(200, out.length);
+                try (OutputStream os = ex.getResponseBody()) { os.write(out); }
+            });
+            TG_SERVER.createContext("/bot12345:TEST_TOKEN_CORE/deleteMessage", ex -> {
+                ex.getRequestBody().readAllBytes();
+                byte[] out = "{\"ok\":true,\"result\":true}".getBytes(StandardCharsets.UTF_8);
+                ex.getResponseHeaders().add("Content-Type", "application/json");
+                ex.sendResponseHeaders(200, out.length);
+                try (OutputStream os = ex.getResponseBody()) { os.write(out); }
+            });
+            TG_SERVER.start();
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @AfterAll
+    static void stopTgServer() { TG_SERVER.stop(0); }
+
+    @DynamicPropertySource
+    static void tgProps(DynamicPropertyRegistry r) {
+        r.add("telegram.api-base-url", () -> "http://127.0.0.1:" + TG_PORT);
+    }
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper om;
@@ -101,8 +166,8 @@ class JobEBiddingIntegrationTests {
 
     @Test
     void pdfAndExcelReportsStreamProperly() throws Exception {
-        String adm = login("sysadmin", "SysAdmin@Addis2026!");
-        // Reject old generic Password123! for admin accounts
+        String adm = login("admin", "Admin@Addis2026!");
+        // Reject old generic Password123! for admin account
         mvc.perform(post("/api/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(om.writeValueAsString(Map.of("email", "superadmin@addisbridge.et", "password", "Password123!"))))
@@ -145,5 +210,80 @@ class JobEBiddingIntegrationTests {
         mvc.perform(delete("/api/auth/profile/photo").header("Authorization", "Bearer " + tok))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.photoUrl").value(""));
         mvc.perform(get(pathOnly)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void superAdminCanDeleteUsersSafely() throws Exception {
+        String adm = login("admin", "Admin@Addis2026!");
+        String seekerTok = login("abebe@gmail.com", "Password123!");
+
+        // Create a disposable user to delete
+        String email = "del_" + System.currentTimeMillis() + "@test.et";
+        MvcResult reg = mvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(om.writeValueAsString(Map.of("fullName", "Delete Me", "email", email, "password", "Start123!", "role", "JOB_SEEKER"))))
+                .andExpect(status().isOk()).andReturn();
+        Long userId = ((Number) ((Map<?, ?>) om.readValue(reg.getResponse().getContentAsString(), Map.class).get("user")).get("id")).longValue();
+
+        // Non-admin cannot delete users
+        mvc.perform(delete("/api/admin/users/" + userId).header("Authorization", "Bearer " + seekerTok))
+                .andExpect(status().isForbidden());
+
+        // Admin cannot delete self
+        MvcResult meRes = mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + adm))
+                .andExpect(status().isOk()).andReturn();
+        Long adminId = ((Number) om.readValue(meRes.getResponse().getContentAsString(), Map.class).get("id")).longValue();
+        mvc.perform(delete("/api/admin/users/" + adminId).header("Authorization", "Bearer " + adm))
+                .andExpect(status().isBadRequest());
+
+        // Admin deletes disposable user cleanly
+        mvc.perform(delete("/api/admin/users/" + userId).header("Authorization", "Bearer " + adm))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.deleted").value(true));
+
+        // Deleted user can no longer sign in
+        mvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(om.writeValueAsString(Map.of("email", email, "password", "Start123!"))))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void profileEmailCanBeUpdatedWithRefreshedToken() throws Exception {
+        String email = "orig_" + System.currentTimeMillis() + "@test.et";
+        String updatedEmail = "new_" + System.currentTimeMillis() + "@test.et";
+        MvcResult reg = mvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(om.writeValueAsString(Map.of("fullName", "Email Editor", "email", email, "password", "Start123!", "role", "JOB_SEEKER"))))
+                .andExpect(status().isOk()).andReturn();
+        String tok = String.valueOf(om.readValue(reg.getResponse().getContentAsString(), Map.class).get("token"));
+
+        // Invalid email rejected
+        mvc.perform(put("/api/auth/profile").header("Authorization", "Bearer " + tok)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(om.writeValueAsString(Map.of("fullName", "Email Editor", "email", "not-an-email"))))
+                .andExpect(status().isBadRequest());
+
+        // Duplicate email rejected
+        mvc.perform(put("/api/auth/profile").header("Authorization", "Bearer " + tok)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(om.writeValueAsString(Map.of("fullName", "Email Editor", "email", "abebe@gmail.com"))))
+                .andExpect(status().isConflict());
+
+        // Valid update returns refreshed token and persists new email
+        MvcResult up = mvc.perform(put("/api/auth/profile").header("Authorization", "Bearer " + tok)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(om.writeValueAsString(Map.of("fullName", "Email Editor", "email", updatedEmail))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value(updatedEmail))
+                .andExpect(jsonPath("$.newToken").isNotEmpty())
+                .andReturn();
+        String freshTok = String.valueOf(om.readValue(up.getResponse().getContentAsString(), Map.class).get("newToken"));
+
+        // Old token revoked; new token works; login with new email works
+        mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + tok)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + freshTok))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.email").value(updatedEmail));
+        login(updatedEmail, "Start123!");
     }
 }

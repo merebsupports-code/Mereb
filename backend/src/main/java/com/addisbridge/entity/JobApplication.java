@@ -20,6 +20,8 @@ public class JobApplication {
     private String cvOriginalName;
     @Column(name = "cv_stored_name")
     private String cvStoredName;
+    @Column(name = "cv_storage_file_id")
+    private Long cvStorageFileId;
     @Column(name = "interview_at")
     private String interviewAt;
     @Column(name = "interview_notes", columnDefinition = "TEXT")
@@ -42,6 +44,8 @@ public class JobApplication {
     public void setCvOriginalName(String v) { this.cvOriginalName = v; }
     public String getCvStoredName() { return cvStoredName; }
     public void setCvStoredName(String v) { this.cvStoredName = v; }
+    public Long getCvStorageFileId() { return cvStorageFileId; }
+    public void setCvStorageFileId(Long v) { this.cvStorageFileId = v; }
     public String getInterviewAt() { return interviewAt; }
     public void setInterviewAt(String v) { this.interviewAt = v; }
     public String getInterviewNotes() { return interviewNotes; }

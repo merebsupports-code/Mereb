@@ -15,18 +15,15 @@
   <main class="container py-5" style="max-width:640px;">
     <div class="ab-card p-4 p-md-5">
       <h2 class="fw-bold mb-1">Create Account</h2>
-      <p class="text-muted small mb-4">Register as a Job Seeker, Employer, Agency, Government Institution, Procurement Officer, Supplier, or Contractor.</p>
+      <p class="text-muted small mb-4">Register as a Job Seeker, Employer, Procurement Officer, or Supplier.</p>
       <form onsubmit="doRegister(event)" class="row g-3">
         <div class="col-12">
           <label for="r-role" class="form-label fw-semibold small">Account Role *</label>
           <select id="r-role" class="form-select" onchange="toggleOrg()">
             <option value="JOB_SEEKER">Job Seeker</option>
-            <option value="EMPLOYER">Employer (Private Organization)</option>
-            <option value="RECRUITMENT_AGENCY">Recruitment Agency</option>
-            <option value="GOVERNMENT_INSTITUTION">Government Institution</option>
+            <option value="EMPLOYER">Employer (Organization)</option>
             <option value="PROCUREMENT_OFFICER">Procurement Officer</option>
             <option value="SUPPLIER">Supplier</option>
-            <option value="CONTRACTOR">Contractor</option>
           </select>
         </div>
         <div class="col-md-6"><label for="r-name" class="form-label fw-semibold small">Full Name *</label><input id="r-name" class="form-control" required /></div>

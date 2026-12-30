@@ -27,6 +27,7 @@ public class PublicAndReportController {
     private final AuditLogRepository auditRepo;
     private final UserProfileRepository profileRepo;
     private final com.addisbridge.service.PlatformService platform;
+    private final com.addisbridge.service.CloudStorageService cloudStorage;
     private final ReportService reportService;
 
     public PublicAndReportController(JobRepository jobRepo, TenderRepository tenderRepo, UserRepository userRepo,
@@ -34,17 +35,34 @@ public class PublicAndReportController {
                                      JobApplicationRepository appRepo, EmployeeRepository empRepo,
                                      EmploymentContractRepository contractRepo, AuditLogRepository auditRepo,
                                      UserProfileRepository profileRepo, com.addisbridge.service.PlatformService platform,
+                                     com.addisbridge.service.CloudStorageService cloudStorage,
                                      ReportService reportService) {
         this.jobRepo = jobRepo; this.tenderRepo = tenderRepo; this.userRepo = userRepo; this.bidRepo = bidRepo;
         this.awardRepo = awardRepo; this.catRepo = catRepo; this.appRepo = appRepo; this.empRepo = empRepo;
         this.contractRepo = contractRepo; this.auditRepo = auditRepo; this.profileRepo = profileRepo;
-        this.platform = platform; this.reportService = reportService;
+        this.platform = platform; this.cloudStorage = cloudStorage; this.reportService = reportService;
     }
 
     @GetMapping("/users/{userId}/photo")
     public ResponseEntity<org.springframework.core.io.Resource> userPhoto(@PathVariable Long userId) {
         UserProfile p = profileRepo.findByUserId(userId).orElse(null);
-        if (p == null || p.getPhotoStoredName() == null || p.getPhotoStoredName().isBlank()) {
+        if (p == null) {
+            return ResponseEntity.notFound().build();
+        }
+        if (p.getPhotoStorageFileId() != null) {
+            com.addisbridge.service.CloudStorageService.DownloadedFile df = cloudStorage.downloadPublicFile(p.getPhotoStorageFileId());
+            String name = Objects.toString(df.metadata().getOriginalName(), "").toLowerCase();
+            MediaType mt = name.endsWith(".png") ? MediaType.IMAGE_PNG
+                    : name.endsWith(".webp") ? MediaType.parseMediaType("image/webp")
+                    : MediaType.IMAGE_JPEG;
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CACHE_CONTROL, "public, max-age=86400")
+                    .header("X-Content-Type-Options", "nosniff")
+                    .contentType(mt)
+                    .contentLength(df.bytes().length)
+                    .body(new org.springframework.core.io.ByteArrayResource(df.bytes()));
+        }
+        if (p.getPhotoStoredName() == null || p.getPhotoStoredName().isBlank()) {
             return ResponseEntity.notFound().build();
         }
         java.nio.file.Path path = platform.resolveFile(p.getPhotoStoredName());

@@ -244,9 +244,9 @@ const AB = {
             </div>
             <div class="col-lg-3">
               <h6 class="mb-2">Contact</h6>
-              <p class="small mb-1"><i class="bi bi-geo-alt me-1 text-violet"></i> Bole Sub-City, Addis Ababa, Ethiopia</p>
-              <p class="small mb-1"><i class="bi bi-envelope me-1 text-violet"></i> support@mereb.et</p>
-              <p class="small mb-0"><i class="bi bi-telephone me-1 text-violet"></i> +251-11-550-0100</p>
+              <p class="small mb-1"><i class="bi bi-geo-alt me-1 text-violet"></i>Addis Ababa, Ethiopia</p>
+              <p class="small mb-1"><i class="bi bi-envelope me-1 text-violet"></i>merebsupports@gmail.com</p>
+              <p class="small mb-0"><i class="bi bi-telephone me-1 text-violet"></i>+251991847604</p>
             </div>
           </div>
           <hr class="my-4" style="border-color:#A9CDB8;" />

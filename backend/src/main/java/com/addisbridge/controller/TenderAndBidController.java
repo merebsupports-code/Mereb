@@ -29,15 +29,17 @@ public class TenderAndBidController {
     private final UserRepository userRepo;
     private final CryptoService crypto;
     private final PlatformService platform;
+    private final com.addisbridge.service.SecurityHubService hub;
     private final ObjectMapper om;
 
     public TenderAndBidController(TenderRepository tenderRepo, EvaluationCriterionRepository critRepo,
                                   EvaluationCommitteeRepository commRepo, BidRepository bidRepo,
                                   BidEvaluationRepository evalRepo, BidAwardRepository awardRepo,
-                                  UserRepository userRepo, CryptoService crypto, PlatformService platform, ObjectMapper om) {
+                                  UserRepository userRepo, CryptoService crypto, PlatformService platform,
+                                  com.addisbridge.service.SecurityHubService hub, ObjectMapper om) {
         this.tenderRepo = tenderRepo; this.critRepo = critRepo; this.commRepo = commRepo;
         this.bidRepo = bidRepo; this.evalRepo = evalRepo; this.awardRepo = awardRepo;
-        this.userRepo = userRepo; this.crypto = crypto; this.platform = platform; this.om = om;
+        this.userRepo = userRepo; this.crypto = crypto; this.platform = platform; this.hub = hub; this.om = om;
     }
 
     @GetMapping("/tenders")
@@ -49,7 +51,7 @@ public class TenderAndBidController {
         List<Tender> list;
         if (Boolean.TRUE.equals(mine) && auth != null) {
             AuthUser au = (AuthUser) auth.getPrincipal();
-            list = au.isAny("SUPER_ADMIN", "SYSTEM_ADMIN", "EVALUATION_COMMITTEE")
+            list = au.isAny("SUPER_ADMIN", "EVALUATION_COMMITTEE")
                     ? tenderRepo.findAllByOrderByCreatedAtDesc() : tenderRepo.findByCreatedByIdOrderByCreatedAtDesc(au.id());
         } else list = tenderRepo.findAllByOrderByCreatedAtDesc();
         return list.stream()
@@ -162,19 +164,20 @@ public class TenderAndBidController {
         return Map.of("status", "WITHDRAWN");
     }
 
-    // Strict confidentiality: hides bid amounts & proposals while tender is sealed!
     @GetMapping("/tenders/{id}/bids")
     public Map<String, Object> tenderBids(@PathVariable Long id, Authentication auth) {
         AuthUser au = (AuthUser) auth.getPrincipal();
-        if (!au.isAny("PROCUREMENT_OFFICER", "EVALUATION_COMMITTEE", "GOVERNMENT_INSTITUTION", "SUPER_ADMIN", "SYSTEM_ADMIN"))
+        if (!au.isAny("PROCUREMENT_OFFICER", "EVALUATION_COMMITTEE", "SUPER_ADMIN")) {
+            hub.reportIncident("Unauthorized bid vault access", "HIGH", au.email(), null, "Tender #" + id, "SYSTEM");
             throw new ApiException(HttpStatus.FORBIDDEN, "Not authorized to inspect tender vault.");
+        }
         Tender t = tenderRepo.findById(id).orElseThrow();
         List<Map<String, Object>> bids = bidRepo.findByTenderIdOrderBySubmittedAtAsc(id).stream()
                 .filter(b -> !"WITHDRAWN".equals(b.getStatus()))
                 .map(b -> {
                     Map<String, Object> m = new LinkedHashMap<>();
                     m.put("id", b.getId()); m.put("receiptCode", b.getReceiptCode());
-                    m.put("bidderName", b.getBidderName()); m.put("bidHash", b.getBidHash());
+                    m.put("bidderName", t.isSealed() ? "[CONFIDENTIAL]" : b.getBidderName()); m.put("bidHash", b.getBidHash());
                     m.put("status", b.getStatus()); m.put("opened", b.isOpened());
                     if (!t.isSealed()) {
                         m.put("integrityVerified", b.getIntegrityVerified());
@@ -195,7 +198,7 @@ public class TenderAndBidController {
     @SuppressWarnings("unchecked")
     public Map<String, Object> openBids(@PathVariable Long id, Authentication auth) throws Exception {
         AuthUser au = (AuthUser) auth.getPrincipal();
-        if (!au.isAny("PROCUREMENT_OFFICER", "GOVERNMENT_INSTITUTION", "SUPER_ADMIN", "SYSTEM_ADMIN"))
+        if (!au.isAny("PROCUREMENT_OFFICER", "SUPER_ADMIN"))
             throw new ApiException(HttpStatus.FORBIDDEN, "Only Procurement Officers can unseal bids.");
         Tender t = tenderRepo.findById(id).orElseThrow();
         if (!t.isSealed()) throw new ApiException(HttpStatus.BAD_REQUEST, "Bids are already opened.");
@@ -224,7 +227,7 @@ public class TenderAndBidController {
     @PostMapping("/bids/{bidId}/evaluate")
     public Map<String, Object> evaluateBid(@PathVariable Long bidId, @RequestBody Map<String, Object> b, Authentication auth) {
         AuthUser au = (AuthUser) auth.getPrincipal();
-        if (!au.isAny("EVALUATION_COMMITTEE", "PROCUREMENT_OFFICER", "SUPER_ADMIN", "SYSTEM_ADMIN"))
+        if (!au.isAny("EVALUATION_COMMITTEE", "PROCUREMENT_OFFICER", "SUPER_ADMIN"))
             throw new ApiException(HttpStatus.FORBIDDEN, "Not authorized to evaluate bids.");
         Bid bid = bidRepo.findById(bidId).orElseThrow();
         if (!bid.isOpened()) throw new ApiException(HttpStatus.BAD_REQUEST, "Bids must be unsealed before evaluation.");
@@ -239,7 +242,6 @@ public class TenderAndBidController {
         ev.setTechnicalScore(tech); ev.setComments(String.valueOf(b.getOrDefault("comments", ""))); ev.setApproved(true);
         evalRepo.save(ev);
 
-        // Recalculate weighted ranking for this tender
         Tender t = bid.getTender();
         List<Bid> active = bidRepo.findByTenderIdOrderBySubmittedAtAsc(t.getId()).stream()
                 .filter(x -> !"WITHDRAWN".equals(x.getStatus()) && x.getFinancialAmountEtb() != null).toList();
@@ -264,7 +266,7 @@ public class TenderAndBidController {
     @PostMapping("/tenders/{id}/award")
     public Map<String, Object> award(@PathVariable Long id, @RequestBody Map<String, Object> b, Authentication auth) {
         AuthUser au = (AuthUser) auth.getPrincipal();
-        if (!au.isAny("PROCUREMENT_OFFICER", "GOVERNMENT_INSTITUTION", "SUPER_ADMIN", "SYSTEM_ADMIN"))
+        if (!au.isAny("PROCUREMENT_OFFICER", "SUPER_ADMIN"))
             throw new ApiException(HttpStatus.FORBIDDEN, "Not authorized to issue award.");
         Tender t = tenderRepo.findById(id).orElseThrow();
         Bid win = bidRepo.findById(Long.valueOf(String.valueOf(b.get("bidId")))).orElseThrow();

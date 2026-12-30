@@ -148,6 +148,14 @@
       e.preventDefault();
       try {
         const res = await AB.api('/auth/login', { method: 'POST', body: { email: document.getElementById('l-email').value.trim(), password: document.getElementById('l-pw').value } });
+        if (res.mfaRequired && res.mfaToken) {
+          const code = prompt('Enter the 6-digit 2FA code from your authenticator app:');
+          if (!code) return;
+          const v = await AB.api('/auth/2fa/verify-login', { method: 'POST', body: { mfaToken: res.mfaToken, code: code.trim() } });
+          AB.saveSession(v.token, v.user);
+          location.href = '/dashboard.html';
+          return;
+        }
         AB.saveSession(res.token, res.user);
         location.href = '/dashboard.html';
       } catch (err) { AB.toast(err.message, 'danger'); }

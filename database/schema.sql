@@ -11,7 +11,7 @@ CREATE DATABASE IF NOT EXISTS job_e_bidding
 
 USE job_e_bidding;
 
--- 1. ROLES (10 exact stakeholder roles)
+-- 1. ROLES (6 stakeholder roles)
 CREATE TABLE IF NOT EXISTS roles (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(50) NOT NULL UNIQUE,
@@ -48,6 +48,7 @@ CREATE TABLE IF NOT EXISTS user_profiles (
     bio TEXT,
     avatar_initials VARCHAR(8),
     photo_stored_name VARCHAR(255),
+    photo_storage_file_id BIGINT NULL,
     CONSTRAINT fk_profile_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -142,6 +143,7 @@ CREATE TABLE IF NOT EXISTS job_applications (
     expected_salary_etb DECIMAL(15,2) DEFAULT 0.00,
     cv_original_name VARCHAR(255),
     cv_stored_name VARCHAR(255),
+    cv_storage_file_id BIGINT NULL,
     interview_at VARCHAR(60),
     interview_notes TEXT,
     status VARCHAR(30) NOT NULL DEFAULT 'SUBMITTED', -- SUBMITTED, SHORTLISTED, INTERVIEW, OFFERED, HIRED, REJECTED, WITHDRAWN
@@ -390,5 +392,183 @@ CREATE TABLE IF NOT EXISTS email_verification_tokens (
     expires_at DATETIME NOT NULL,
     used BOOLEAN NOT NULL DEFAULT FALSE,
     CONSTRAINT fk_evt_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- TELEGRAM CLOUD STORAGE METADATA INDEX
+CREATE TABLE IF NOT EXISTS stored_files (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    original_name VARCHAR(255) NOT NULL,
+    content_type VARCHAR(150),
+    file_size BIGINT NOT NULL,
+    category VARCHAR(30) NOT NULL DEFAULT 'DOCUMENTS',
+    visibility VARCHAR(20) NOT NULL DEFAULT 'PRIVATE',
+    allowed_roles VARCHAR(300),
+    description TEXT,
+    tags VARCHAR(255),
+    telegram_channel_id VARCHAR(80) NOT NULL,
+    telegram_message_id BIGINT NOT NULL,
+    telegram_file_id VARCHAR(255) NOT NULL,
+    telegram_file_unique_id VARCHAR(160),
+    telegram_method VARCHAR(30) NOT NULL DEFAULT 'document',
+    download_allowed_via_bot BOOLEAN NOT NULL DEFAULT TRUE,
+    sha256_hash VARCHAR(64),
+    owner_user_id BIGINT NOT NULL,
+    entity_type VARCHAR(40) DEFAULT 'GENERAL',
+    entity_id VARCHAR(60),
+    download_count BIGINT NOT NULL DEFAULT 0,
+    uploaded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    last_downloaded_at DATETIME NULL,
+    CONSTRAINT fk_stored_files_owner FOREIGN KEY (owner_user_id) REFERENCES users(id),
+    INDEX idx_stored_files_category (category),
+    INDEX idx_stored_files_owner (owner_user_id),
+    INDEX idx_stored_files_visibility (visibility)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS storage_activity_logs (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    stored_file_id BIGINT NULL,
+    file_name VARCHAR(255),
+    category VARCHAR(30),
+    action VARCHAR(40) NOT NULL,
+    actor_user_id BIGINT NULL,
+    actor_email VARCHAR(180),
+    actor_role VARCHAR(50),
+    details TEXT,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_storage_act_file (stored_file_id),
+    INDEX idx_storage_act_actor (actor_user_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS cloud_api_keys (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    project_name VARCHAR(120) NOT NULL,
+    key_prefix VARCHAR(24) NOT NULL,
+    key_hash VARCHAR(64) NOT NULL UNIQUE,
+    scopes VARCHAR(80) NOT NULL DEFAULT 'READ,WRITE,DELETE',
+    allowed_categories VARCHAR(200) NOT NULL DEFAULT 'ALL',
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    request_count BIGINT NOT NULL DEFAULT 0,
+    last_used_at DATETIME NULL,
+    created_by VARCHAR(180),
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- ============================================================================
+-- 15 MAIN PRIVACY & SECURITY FEATURES & 15-ROLE PERMISSIONS
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS security_role_profiles (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    code VARCHAR(50) NOT NULL UNIQUE,
+    display_name VARCHAR(100) NOT NULL,
+    description VARCHAR(255),
+    feature_perms_json TEXT NOT NULL,
+    custom_perms_json TEXT,
+    org_isolated BOOLEAN NOT NULL DEFAULT TRUE,
+    updated_by VARCHAR(180) DEFAULT 'SYSTEM',
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS user_privacy_prefs (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL UNIQUE,
+    profile_visibility VARCHAR(30) NOT NULL DEFAULT 'EMPLOYERS_ONLY',
+    cv_visibility VARCHAR(30) NOT NULL DEFAULT 'APPLIED_ONLY',
+    contact_visibility VARCHAR(30) NOT NULL DEFAULT 'EMPLOYERS_ONLY',
+    hide_salary BOOLEAN NOT NULL DEFAULT TRUE,
+    alert_login BOOLEAN NOT NULL DEFAULT TRUE,
+    alert_password BOOLEAN NOT NULL DEFAULT TRUE,
+    alert_new_device BOOLEAN NOT NULL DEFAULT TRUE,
+    alert_unauthorized BOOLEAN NOT NULL DEFAULT TRUE,
+    consent_data_processing BOOLEAN NOT NULL DEFAULT TRUE,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_upp_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS user_consent_logs (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    consent_type VARCHAR(50) NOT NULL,
+    policy_version VARCHAR(20) NOT NULL DEFAULT '2026.1',
+    accepted BOOLEAN NOT NULL DEFAULT TRUE,
+    ip_address VARCHAR(64),
+    recorded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_ucl_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS security_privacy_requests (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    request_type VARCHAR(40) NOT NULL,
+    details TEXT,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    handled_by VARCHAR(180),
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_spr_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS security_policies (
+    id BIGINT PRIMARY KEY,
+    max_login_attempts INT NOT NULL DEFAULT 5,
+    lockout_minutes INT NOT NULL DEFAULT 15,
+    min_password_length INT NOT NULL DEFAULT 6,
+    require_strong_password BOOLEAN NOT NULL DEFAULT FALSE,
+    session_timeout_hours INT NOT NULL DEFAULT 24,
+    rate_limit_per_min INT NOT NULL DEFAULT 240,
+    ip_allowlist VARCHAR(500),
+    ip_blocklist VARCHAR(500),
+    two_factor_required_admin BOOLEAN NOT NULL DEFAULT FALSE,
+    auto_backup_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    data_retention_days INT NOT NULL DEFAULT 2555,
+    updated_by VARCHAR(180) DEFAULT 'SYSTEM',
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS security_login_events (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NULL,
+    identifier VARCHAR(180) NOT NULL,
+    ip_address VARCHAR(64),
+    device_name VARCHAR(120),
+    status VARCHAR(24) NOT NULL,
+    suspicious BOOLEAN NOT NULL DEFAULT FALSE,
+    note VARCHAR(255),
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS security_incident_records (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(180) NOT NULL,
+    severity VARCHAR(40) NOT NULL DEFAULT 'MEDIUM',
+    status VARCHAR(30) NOT NULL DEFAULT 'OPEN',
+    affected_email VARCHAR(180),
+    ip_address VARCHAR(64),
+    details TEXT,
+    reported_by VARCHAR(180) DEFAULT 'SYSTEM',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    resolved_at DATETIME NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS security_backup_snapshots (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    backup_code VARCHAR(60) NOT NULL UNIQUE,
+    file_name VARCHAR(255) NOT NULL,
+    size_bytes BIGINT NOT NULL,
+    checksum_sha256 VARCHAR(64) NOT NULL,
+    encrypted BOOLEAN NOT NULL DEFAULT TRUE,
+    status VARCHAR(24) NOT NULL DEFAULT 'COMPLETED',
+    created_by VARCHAR(180),
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS security_otp_codes (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    channel VARCHAR(30) NOT NULL,
+    code_hash VARCHAR(64) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    used BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_soc_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 

@@ -50,6 +50,13 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- PostgreSQL Driver (for Supabase and other PostgreSQL databases) -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
         <!-- Free Embedded H2 Database in MySQL Mode (local zero-setup profile) -->
         <dependency>
             <groupId>com.h2database</groupId>

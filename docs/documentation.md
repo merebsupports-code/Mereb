@@ -10,12 +10,12 @@ Organizations across government and private sectors rely on fragmented manual to
 
 ## 2. System Requirements Specification (SRS)
 ### 2.1 Functional Requirements
-- **Authentication & User Management:** Registration, secure login/logout, BCrypt password hashing, email verification tokens, forgot/reset password codes, real change password revoking other sessions, role-based access control across **10 roles**, account activation/suspension.
+- **Authentication & User Management:** Registration, secure login/logout, BCrypt password hashing, email verification tokens, forgot/reset password codes, real change password revoking other sessions, role-based access control across **6 roles**, account activation/suspension.
 - **Job Recruitment:** Publish, browse, search, filter, delete vacancies; apply online with PDF/DOCX CV upload; shortlist candidates; schedule interviews; withdraw applications.
 - **Employment Management:** Employee registration, departments, position assignment, digital employment contracts, electronic signature, contract renewal & termination, PDF contract export.
 - **E-Tender & Sealed E-Bidding:** Tender advertisement, categories, criteria weights (`tech + fin = 100%`), deadline enforcement, AES-256-GCM encrypted bid submission with SHA-256 receipt hash, bid withdrawal prior to opening, deadline-gated unseal ceremony, committee evaluation & ranking, bid award & official acceptance letter PDF.
 - **Reporting & Analytics:** Live KPI counters, downloadable **PDF (OpenPDF)** and **Excel (`.xls`)** reports for jobs, tenders, applications, contracts, and audit logs.
-- **Notifications & Audit:** In-system alerts and SHA-256 hash-chained audit ledger with live integrity verification.
+- **Notifications, Storage & Audit:** In-system alerts, **Telegram Bot API Cloud Storage** across 7 private channels (50 MB upload / 20 MB Bot download, metadata indexing, permissions, activity log), and SHA-256 hash-chained audit ledger with live integrity verification.
 
 ### 2.2 Non-Functional Requirements
 - Responsive across desktop, tablet, and mobile via **Bootstrap 5.3**.
@@ -32,7 +32,7 @@ flowchart LR
   C --> SVC["Services\n(CryptoService AES-256-GCM, PlatformService, ReportService)"]
   SVC --> JPA["Spring Data JPA / Hibernate"]
   JPA --> DB[("MySQL 8.0 (Workbench)\nor Free H2 MySQL-mode (local)")]
-  SVC --> FS["Protected File Storage\n(CVs & Bid Docs)"]
+  SVC --> TG["Telegram Bot API\n(7 Private Storage Channels)"]
 ```
 
 ---
@@ -43,13 +43,13 @@ flowchart LR
 flowchart TB
   JS(["Job Seeker"]) --> UC1["Browse/Search Jobs & Apply with CV"]
   JS --> UC2["Sign Employment Contract"]
-  EMP(["Employer / Gov Institution"]) --> UC3["Post Jobs, Shortlist & Schedule Interviews"]
+  EMP(["Employer"]) --> UC3["Post Jobs, Shortlist & Schedule Interviews"]
   EMP --> UC4["Manage Employees & Contracts"]
   PO(["Procurement Officer"]) --> UC5["Publish Tenders & Unseal Sealed Bids"]
   PO --> UC6["Issue Award Letter PDF"]
   EC(["Evaluation Committee"]) --> UC7["Score Unsealed Bids & Rank"]
-  SC(["Supplier / Contractor"]) --> UC8["Submit Encrypted Sealed Bid"]
-  ADM(["Super / System Admin"]) --> UC9["Manage 10 Roles, Reset PW & Verify Audit Chain"]
+  SC(["Supplier"]) --> UC8["Submit Encrypted Sealed Bid"]
+  ADM(["Super Admin"]) --> UC9["Manage 6 Roles, Reset PW & Verify Audit Chain"]
 ```
 
 ---
@@ -57,7 +57,7 @@ flowchart TB
 ## 5. Entity-Relationship Summary (24 Domain Tables + 3 Security Tables)
 All DDL is in `database/schema.sql` (with reference seed data in `database/sample-data.sql`):
 - **Identity:** `roles`, `users`, `user_profiles`, `employers`, `job_seekers`, `agencies`, `institutions`, `suppliers`, `contractors`
-- **Security:** `auth_sessions`, `password_reset_tokens`, `email_verification_tokens`, `audit_logs`, `notifications`
+- **Security & Storage:** `auth_sessions`, `password_reset_tokens`, `email_verification_tokens`, `audit_logs`, `notifications`, `stored_files`, `storage_activity_logs`
 - **Recruitment & Employment:** `job_categories`, `jobs`, `job_applications`, `employees`, `employment_contracts`
 - **E-Bidding:** `tenders`, `tender_documents`, `bids`, `bid_documents`, `evaluation_committees`, `evaluation_criteria`, `bid_evaluations`, `bid_awards`
 
@@ -72,6 +72,7 @@ Interactive OpenAPI / Swagger UI is served live at: **`http://localhost:8080/swa
 - `/api/tenders`, `/api/tenders/{id}`, `/api/tenders/{id}/bids`, `/api/tenders/{id}/open`, `/api/tenders/{id}/award`
 - `/api/bids`, `/api/bids/mine`, `/api/bids/{id}/withdraw`, `/api/bids/{bidId}/evaluate`
 - `/api/notifications`, `/api/notifications/read-all`
+- `/api/storage/config`, `/api/storage/stats`, `/api/storage/files` (list/search & multi upload), `/api/storage/files/{id}`, `/api/storage/files/{id}/download`, `/api/storage/files/{id}/permissions`, `/api/storage/activity`
 - `/api/admin/users`, `/api/admin/users/{id}`, `/api/admin/users/{id}/reset-password`, `/api/admin/audit-logs`, `/api/admin/audit-logs/verify`
 - `/api/reports/{jobs|tenders|applications|contracts|audit}/{pdf|excel}`, `/api/reports/award/{tenderId}/pdf`, `/api/reports/contract/{contractId}/pdf`
 
@@ -102,7 +103,7 @@ Run automated JUnit 5 + MockMvc tests:
 cd backend
 mvn test
 ```
-Tests verify public APIs, authentication, BCrypt + RBAC (`401`/`403`), real password change & reset flow, AES-256-GCM sealed bid confidentiality before unsealing, SHA-256 audit hash chain integrity, and real PDF/Excel report streaming.
+Tests verify public APIs, authentication, BCrypt + RBAC (`401`/`403`), real password change & reset flow, AES-256-GCM sealed bid confidentiality before unsealing, SHA-256 audit hash chain integrity, real PDF/Excel report streaming, and Telegram Cloud Storage (upload/download/delete, permissions, CV auth, `>20 MB` restriction, token redaction — **13 passing tests**).
 
 ---
 
@@ -111,14 +112,10 @@ Tests verify public APIs, authentication, BCrypt + RBAC (`401`/`403`), real pass
 
 **Dedicated Admin Accounts** *(configurable via environment variables; change anytime under Profile & Security)*:
 - **Super Admin**: username **`admin`** (or `superadmin@addisbridge.et`), default password **`Admin@Addis2026!`** (`ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`)
-- **System Admin**: username **`sysadmin`** (or `admin@addisbridge.et`), default password **`SysAdmin@Addis2026!`** (`SYSADMIN_USERNAME`, `SYSADMIN_EMAIL`, `SYSADMIN_PASSWORD`)
 
 **Other Sample Accounts** *(initial password: **`Password123!`**)*:
 - Job Seeker: `abebe@gmail.com`
 - Employer: `hr@ethiosoft.et`
-- Recruitment Agency: `talent@abyssinia.et`
-- Government Institution: `director@moe-digital.gov.et`
 - Procurement Officer: `procurement@aacra.gov.et` (`TND-2026-102` ready to unseal!)
 - Bid Evaluation Committee: `evaluator@aacra.gov.et`
 - Supplier: `bids@blueniletech.et`
-- Contractor: `bids@shebabuild.et`

@@ -1,4 +1,4 @@
-/* Mereb — Modern Role-Based Dashboard (All 10 Roles) */
+/* Mereb — Modern Role-Based Dashboard (6 Roles) */
 let curUser = AB.user();
 let curSection = '';
 let dm = null;
@@ -32,19 +32,19 @@ function menuForRole(role) {
   if (role === 'JOB_SEEKER') {
     items.push(['applications', 'bi-send', 'My Applications'], ['contracts', 'bi-file-earmark-check', 'Contracts']);
   }
-  if (['EMPLOYER', 'RECRUITMENT_AGENCY', 'GOVERNMENT_INSTITUTION'].includes(role)) {
+  if (role === 'EMPLOYER') {
     items.push(['jobs', 'bi-briefcase', 'Manage Jobs'], ['applications', 'bi-people', 'Applicants'], ['contracts', 'bi-file-earmark-person', 'Employees & Contracts']);
   }
-  if (['PROCUREMENT_OFFICER', 'GOVERNMENT_INSTITUTION'].includes(role)) {
+  if (role === 'PROCUREMENT_OFFICER') {
     items.push(['tenders', 'bi-megaphone', 'Manage Tenders']);
   }
   if (role === 'EVALUATION_COMMITTEE') {
     items.push(['tenders', 'bi-clipboard-check', 'Evaluation Queue']);
   }
-  if (['SUPPLIER', 'CONTRACTOR'].includes(role)) {
+  if (role === 'SUPPLIER') {
     items.push(['my-bids', 'bi-lock', 'My Sealed Bids']);
   }
-  if (['SUPER_ADMIN', 'SYSTEM_ADMIN'].includes(role)) {
+  if (role === 'SUPER_ADMIN') {
     items.push(['admin-users', 'bi-people-fill', 'Users & Roles'], ['jobs', 'bi-briefcase', 'All Jobs'], ['tenders', 'bi-megaphone', 'All Tenders'], ['contracts', 'bi-file-earmark-check', 'Contracts'], ['audit', 'bi-shield-check', 'Activity Logs']);
   }
   items.push(
@@ -88,6 +88,7 @@ async function openSection(sec) {
     overview: 'Executive Overview', jobs: 'Manage Job Vacancies', applications: 'Job Applications',
     contracts: 'Employees & Contracts', tenders: 'Electronic Tenders & Vault', 'my-bids': 'My Sealed Bids',
     'admin-users': 'Users & Role Administration', audit: 'Activity & Audit Logs',
+    'security-hub': 'Privacy & Security',
     saved: 'Saved Jobs & Tenders', tasks: 'Tasks & Checklist', calendar: 'Deadlines Calendar',
     analytics: 'Analytics & Insights Hub', productivity: 'Productivity Hub',
     'hr-kit': 'HR & Career Kit', 'proc-kit': 'Procurement & E-Bidding Kit',
@@ -111,6 +112,7 @@ async function openSection(sec) {
     else if (sec === 'my-bids') await viewMyBids(box);
     else if (sec === 'admin-users') await viewAdminUsers(box);
     else if (sec === 'audit') await viewAudit(box);
+    else if (sec === 'security-hub') await viewProfile(box);
     else if (sec === 'analytics') await DP.viewAnalytics(box);
     else if (sec === 'productivity') await DP.viewProductivity(box);
     else if (sec === 'hr-kit') await DS.viewHrKit(box);
@@ -355,7 +357,7 @@ async function chgContract(id, status) { await AB.api(`/contracts/${id}/status`,
 // ---- TENDERS, UNSEALING, EVALUATION & AWARD ----
 async function viewTenders(box) {
   const list = await AB.api('/tenders?mine=true');
-  const canCreate = ['PROCUREMENT_OFFICER','GOVERNMENT_INSTITUTION','SUPER_ADMIN','SYSTEM_ADMIN'].includes(curUser.role);
+  const canCreate = ['PROCUREMENT_OFFICER','SUPER_ADMIN'].includes(curUser.role);
   box.innerHTML = `<div class="ab-card p-4">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
       <h5 class="fw-bold mb-0">Electronic Tenders (${list.length})</h5>
@@ -395,7 +397,7 @@ function openTenderModal() {
 async function createTender(e) { e.preventDefault(); await AB.api('/tenders', { method: 'POST', body: { title: document.getElementById('nt-title').value, entityName: document.getElementById('nt-ent').value, procurementType: document.getElementById('nt-type').value, estimatedBudgetEtb: document.getElementById('nt-bud').value, technicalWeight: document.getElementById('nt-tw').value, financialWeight: document.getElementById('nt-fw').value, deadline: document.getElementById('nt-dl').value, description: document.getElementById('nt-desc').value } }); dm.hide(); AB.toast('Tender published!'); openSection('tenders'); }
 async function openVault(id) {
   const { tender, bids } = await AB.api(`/tenders/${id}/bids`);
-  const canUnseal = ['PROCUREMENT_OFFICER','GOVERNMENT_INSTITUTION','SUPER_ADMIN','SYSTEM_ADMIN'].includes(curUser.role);
+  const canUnseal = ['PROCUREMENT_OFFICER','SUPER_ADMIN'].includes(curUser.role);
   document.getElementById('dm-title').textContent = `Tender Vault — ${tender.refCode}`;
   document.getElementById('dm-body').innerHTML = `
     <div class="alert ${tender.sealed ? 'alert-warning' : 'alert-success'} small">
@@ -416,7 +418,7 @@ async function unsealNow(id) { try { const r = await AB.api(`/tenders/${id}/open
 async function scoreBid(bidId, tenderId) { const sc = prompt('Enter Technical Score (0–100):', '88'); if (!sc) return; await AB.api(`/bids/${bidId}/evaluate`, { method: 'POST', body: { technicalScore: Number(sc), comments: 'Committee evaluation' } }); AB.toast('Score saved & ranking updated!'); openVault(tenderId); }
 async function awardBid(tenderId, bidId) { if (!confirm('Issue official Bid Acceptance & Award?')) return; await AB.api(`/tenders/${tenderId}/award`, { method: 'POST', body: { bidId, justification: 'Highest combined evaluation score.' } }); AB.toast('Tender awarded!'); openVault(tenderId); openSection('tenders'); }
 
-// ---- SUPPLIER / CONTRACTOR ----
+// ---- SUPPLIER ----
 async function viewMyBids(box) {
   const bids = await AB.api('/bids/mine');
   box.innerHTML = `<div class="ab-card p-4"><div class="d-flex justify-content-between mb-3"><h5 class="fw-bold mb-0">My Sealed Bids (${bids.length})</h5><a href="/tenders.html" class="btn btn-warning btn-sm fw-semibold">Browse Tenders</a></div>
@@ -446,12 +448,23 @@ async function viewAdminUsers(box) {
         <td><div class="d-flex gap-1">
           <button class="btn btn-sm btn-outline-secondary" onclick="adminResetPw(${u.id},'${AB.esc(u.email)}')">Reset PW</button>
           <button class="btn btn-sm btn-outline-warning" onclick="toggleStatus(${u.id},'${u.accountStatus === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'}')">${u.accountStatus === 'ACTIVE' ? 'Suspend' : 'Activate'}</button>
+          ${u.id !== curUser.id ? `<button class="btn btn-sm btn-outline-danger" title="Delete user" onclick="adminDeleteUser(${u.id},'${AB.esc(u.email).replace(/'/g, '&#39;')}')"><i class="bi bi-trash"></i></button>` : ''}
         </div></td>
       </tr>`).join('')}</tbody>
     </table></div></div>`;
 }
 async function toggleStatus(id, st) { await AB.api(`/admin/users/${id}`, { method: 'PATCH', body: { accountStatus: st } }); AB.toast('Account set to ' + st); openSection('admin-users'); }
 async function adminResetPw(id, email) { const np = prompt('Enter new password (min 6 chars) for ' + email + ':'); if (!np) return; await AB.api(`/admin/users/${id}/reset-password`, { method: 'POST', body: { newPassword: np } }); AB.toast('Password reset & sessions revoked.'); }
+async function adminDeleteUser(id, email) {
+  if (!confirm(`Permanently delete user "${email}"? This removes their profile, sessions, and uploaded storage files.`)) return;
+  try {
+    await AB.api(`/admin/users/${id}`, { method: 'DELETE' });
+    AB.toast(`User "${email}" deleted.`);
+    openSection('admin-users');
+  } catch (err) {
+    AB.toast(err.message, 'danger');
+  }
+}
 
 async function viewAudit(box) {
   const logs = await AB.api('/admin/audit-logs');
@@ -484,7 +497,7 @@ function viewReports(box) {
     ['tenders', 'Electronic Tenders Report', 'Tender notices, budgets (ETB), and award states.'],
     ['applications', 'Applications Pipeline', 'Candidate submissions, interviews, and statuses.'],
     ['contracts', 'Employment Contracts', 'Employee salaries, allowances, and contract statuses.'],
-    ...(['SUPER_ADMIN','SYSTEM_ADMIN'].includes(curUser.role) ? [['audit', 'Activity Logs Report', 'System activity and security audit history.']] : [])
+    ...(curUser.role === 'SUPER_ADMIN' ? [['audit', 'Activity Logs Report', 'System activity and security audit history.']] : [])
   ];
   box.innerHTML = `<div class="row g-3">${cards.map(([t, title, desc]) => `
     <div class="col-md-6 col-lg-4"><div class="ab-card p-4 h-100 d-flex flex-column justify-content-between">
@@ -528,7 +541,7 @@ async function viewProfile(box) {
       <form onsubmit="saveProfile(event)" class="row g-3">
         <div class="col-md-6"><label class="form-label small fw-semibold">Full Name</label><input id="pf-name" class="form-control" value="${AB.esc(me.fullName)}" required /></div>
         <div class="col-md-6"><label class="form-label small fw-semibold">Phone</label><input id="pf-phone" class="form-control" value="${AB.esc(me.phone)}" /></div>
-        <div class="col-12"><label class="form-label small fw-semibold">Email</label><input class="form-control" value="${AB.esc(me.email)}" disabled /></div>
+        <div class="col-12"><label for="pf-email" class="form-label small fw-semibold">Email</label><input id="pf-email" type="email" class="form-control" value="${AB.esc(me.email)}" required /></div>
         <div class="col-md-6"><label class="form-label small fw-semibold">Region</label><input id="pf-reg" class="form-control" value="${AB.esc(me.region)}" /></div>
         <div class="col-md-6"><label class="form-label small fw-semibold">City</label><input id="pf-city" class="form-control" value="${AB.esc(me.city)}" /></div>
         ${isSeeker ? `
@@ -585,7 +598,9 @@ async function viewProfile(box) {
           </div>
         </div>
       </div>
-    </div></div>`;
+    </div></div>
+    <div id="sh-hub-mount" class="mt-4"></div>`;
+  if (typeof SH !== 'undefined') await SH.view(document.getElementById('sh-hub-mount'));
 }
 async function uploadProfilePhoto(input) {
   if (!input.files || !input.files.length) return;
@@ -614,6 +629,7 @@ async function saveProfile(e) {
   e.preventDefault();
   const body = {
     fullName: document.getElementById('pf-name').value,
+    email: document.getElementById('pf-email').value.trim(),
     phone: document.getElementById('pf-phone').value,
     region: document.getElementById('pf-reg').value,
     city: document.getElementById('pf-city').value,
@@ -622,8 +638,19 @@ async function saveProfile(e) {
   if (document.getElementById('pf-headline')) body.headline = document.getElementById('pf-headline').value;
   if (document.getElementById('pf-edu')) body.education = document.getElementById('pf-edu').value;
   if (document.getElementById('pf-skills')) body.skills = document.getElementById('pf-skills').value;
-  await AB.api('/auth/profile', { method: 'PUT', body });
-  AB.toast('Profile updated!'); openSection('profile');
+  try {
+    const updated = await AB.api('/auth/profile', { method: 'PUT', body });
+    const nextTok = updated.newToken || AB.token();
+    delete updated.newToken;
+    curUser = updated;
+    AB.saveSession(nextTok, updated);
+    document.getElementById('sb-user-name').textContent = curUser.fullName || curUser.email;
+    renderSidebarAvatar();
+    AB.toast('Profile updated!');
+    openSection('profile');
+  } catch (err) {
+    AB.toast(err.message, 'danger');
+  }
 }
 async function changePw(e) { e.preventDefault(); if (document.getElementById('cp-new').value !== document.getElementById('cp-new2').value) return AB.toast('Passwords do not match.', 'danger'); const r = await AB.api('/auth/change-password', { method: 'PUT', body: { currentPassword: document.getElementById('cp-old').value, newPassword: document.getElementById('cp-new').value } }); AB.toast(`Password updated! Signed out ${r.revokedSessions} other device(s).`); openSection('profile'); }
 async function revokeOthers() { const r = await AB.api('/auth/sessions/revoke-others', { method: 'POST' }); AB.toast(`Signed out ${r.revoked} other device(s).`); openSection('profile'); }

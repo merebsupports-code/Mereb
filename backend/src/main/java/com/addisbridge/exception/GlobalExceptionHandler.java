@@ -38,7 +38,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<Map<String, String>> handleSize() {
-        return ResponseEntity.status(413).body(Map.of("error", "Uploaded file exceeds 10 MB maximum limit."));
+        return ResponseEntity.status(413).body(Map.of("error", "Uploaded file exceeds the 50 MB Standard Telegram Bot API upload limit."));
     }
 
     @ExceptionHandler(Exception.class)

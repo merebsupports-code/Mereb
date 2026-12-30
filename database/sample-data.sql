@@ -8,18 +8,14 @@
 
 USE job_e_bidding;
 
--- 1. All 10 Required Stakeholder Roles
+-- 1. All 6 Stakeholder Roles
 INSERT IGNORE INTO roles (name, display_name, description) VALUES
 ('SUPER_ADMIN', 'Super Administrator', 'Full platform control, security & audit oversight'),
-('SYSTEM_ADMIN', 'System Administrator', 'User management, verification & reporting'),
 ('JOB_SEEKER', 'Job Seeker', 'Search jobs, upload CV, apply & sign contracts'),
 ('EMPLOYER', 'Employer', 'Post jobs, manage applicants, employees & contracts'),
-('RECRUITMENT_AGENCY', 'Recruitment Agency', 'Manage recruitment mandates & candidate referrals'),
-('GOVERNMENT_INSTITUTION', 'Government Institution', 'Public hiring & institutional procurement'),
 ('PROCUREMENT_OFFICER', 'Procurement Officer', 'Manage tenders, unseal bids, assign committees & award'),
 ('EVALUATION_COMMITTEE', 'Bid Evaluation Committee', 'Score unsealed bids & recommend winners'),
-('SUPPLIER', 'Supplier', 'Submit encrypted sealed bids for goods & services'),
-('CONTRACTOR', 'Contractor', 'Submit encrypted sealed bids for works & construction');
+('SUPPLIER', 'Supplier', 'Submit encrypted sealed bids for goods, services & works');
 
 -- 2. Job Categories
 INSERT IGNORE INTO job_categories (name, description) VALUES

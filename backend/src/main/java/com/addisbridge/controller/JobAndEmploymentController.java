@@ -4,6 +4,7 @@ import com.addisbridge.entity.*;
 import com.addisbridge.exception.GlobalExceptionHandler.ApiException;
 import com.addisbridge.repository.*;
 import com.addisbridge.security.AuthUser;
+import com.addisbridge.service.CloudStorageService;
 import com.addisbridge.service.PlatformService;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -27,14 +28,21 @@ public class JobAndEmploymentController {
     private final UserRepository userRepo;
     private final UserProfileRepository profileRepo;
     private final PlatformService platform;
+    private final CloudStorageService cloudStorage;
+    private final com.addisbridge.service.SecurityHubService hub;
+    private final com.addisbridge.security.CryptoService crypto;
 
     public JobAndEmploymentController(JobRepository jobRepo, JobCategoryRepository catRepo,
                                       JobApplicationRepository appRepo, EmployeeRepository empRepo,
                                       EmploymentContractRepository contractRepo, UserRepository userRepo,
-                                      UserProfileRepository profileRepo, PlatformService platform) {
+                                      UserProfileRepository profileRepo, PlatformService platform,
+                                      CloudStorageService cloudStorage,
+                                      com.addisbridge.service.SecurityHubService hub,
+                                      com.addisbridge.security.CryptoService crypto) {
         this.jobRepo = jobRepo; this.catRepo = catRepo; this.appRepo = appRepo;
         this.empRepo = empRepo; this.contractRepo = contractRepo; this.userRepo = userRepo;
-        this.profileRepo = profileRepo; this.platform = platform;
+        this.profileRepo = profileRepo; this.platform = platform; this.cloudStorage = cloudStorage;
+        this.hub = hub; this.crypto = crypto;
     }
 
     @GetMapping("/jobs")
@@ -46,7 +54,7 @@ public class JobAndEmploymentController {
         List<Job> list;
         if (Boolean.TRUE.equals(mine) && auth != null) {
             AuthUser au = (AuthUser) auth.getPrincipal();
-            list = au.isAny("SUPER_ADMIN", "SYSTEM_ADMIN") ? jobRepo.findAllByOrderByCreatedAtDesc() : jobRepo.findByPostedByIdOrderByCreatedAtDesc(au.id());
+            list = au.isAny("SUPER_ADMIN") ? jobRepo.findAllByOrderByCreatedAtDesc() : jobRepo.findByPostedByIdOrderByCreatedAtDesc(au.id());
         } else {
             list = jobRepo.findByStatusOrderByCreatedAtDesc("OPEN");
         }
@@ -86,7 +94,7 @@ public class JobAndEmploymentController {
     public Map<String, Object> updateJob(@PathVariable Long id, @RequestBody Map<String, Object> b, Authentication auth) {
         AuthUser au = (AuthUser) auth.getPrincipal();
         Job j = jobRepo.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Job not found"));
-        if (!au.isAny("SUPER_ADMIN", "SYSTEM_ADMIN") && !j.getPostedBy().getId().equals(au.id())) throw new ApiException(HttpStatus.FORBIDDEN, "Not your job.");
+        if (!au.isAny("SUPER_ADMIN") && !j.getPostedBy().getId().equals(au.id())) throw new ApiException(HttpStatus.FORBIDDEN, "Not your job.");
         if (b.containsKey("title")) j.setTitle(String.valueOf(b.get("title")));
         if (b.containsKey("organizationName")) j.setOrganizationName(String.valueOf(b.get("organizationName")));
         if (b.containsKey("employmentType")) j.setEmploymentType(String.valueOf(b.get("employmentType")));
@@ -112,7 +120,7 @@ public class JobAndEmploymentController {
     public Map<String, Object> deleteJob(@PathVariable Long id, Authentication auth) {
         AuthUser au = (AuthUser) auth.getPrincipal();
         Job j = jobRepo.findById(id).orElseThrow();
-        if (!au.isAny("SUPER_ADMIN", "SYSTEM_ADMIN") && !j.getPostedBy().getId().equals(au.id())) throw new ApiException(HttpStatus.FORBIDDEN, "Not your job.");
+        if (!au.isAny("SUPER_ADMIN") && !j.getPostedBy().getId().equals(au.id())) throw new ApiException(HttpStatus.FORBIDDEN, "Not your job.");
         jobRepo.delete(j);
         platform.audit(au.email(), au.role(), "JOB_DELETED", "JOB", id, j.getTitle());
         return Map.of("deleted", true);
@@ -130,12 +138,19 @@ public class JobAndEmploymentController {
         JobApplication a = new JobApplication();
         a.setJob(j); a.setApplicant(u); a.setCoverLetter(coverLetter); a.setExpectedSalaryEtb(expectedSalaryEtb);
         if (cv != null && !cv.isEmpty()) {
-            PlatformService.SavedFile sf = platform.storeFile(cv);
-            a.setCvOriginalName(sf.originalName()); a.setCvStoredName(sf.storedName());
+            StoredFile stored = cloudStorage.uploadFile(
+                    cv, StorageCategory.CV, "PRIVATE", null,
+                    "CV for " + j.getRefCode() + " - " + j.getTitle(),
+                    "cv," + j.getRefCode(), "APPLICATION", String.valueOf(j.getId()), au);
+            a.setCvOriginalName(stored.getOriginalName());
+            a.setCvStorageFileId(stored.getId());
         }
         a = appRepo.save(a);
         platform.notifyUser(j.getPostedBy().getId(), "New Application", u.getEmail() + " applied for " + j.getTitle());
-        platform.audit(au.email(), au.role(), "APPLICATION_SUBMITTED", "APPLICATION", a.getId(), j.getRefCode());
+        String auditDetails = a.getCvStorageFileId() != null
+                ? j.getRefCode() + " (storageFileId=" + a.getCvStorageFileId() + ")"
+                : j.getRefCode();
+        platform.audit(au.email(), au.role(), "APPLICATION_SUBMITTED", "APPLICATION", a.getId(), auditDetails);
         return appDto(a);
     }
 
@@ -143,7 +158,7 @@ public class JobAndEmploymentController {
     public List<Map<String, Object>> applications(Authentication auth) {
         AuthUser au = (AuthUser) auth.getPrincipal();
         List<JobApplication> list = au.isAny("JOB_SEEKER") ? appRepo.findByApplicantIdOrderByAppliedAtDesc(au.id())
-                : au.isAny("SUPER_ADMIN", "SYSTEM_ADMIN") ? appRepo.findAllByOrderByAppliedAtDesc()
+                : au.isAny("SUPER_ADMIN") ? appRepo.findAllByOrderByAppliedAtDesc()
                 : appRepo.findByJobPostedByIdOrderByAppliedAtDesc(au.id());
         return list.stream().map(this::appDto).toList();
     }
@@ -155,7 +170,7 @@ public class JobAndEmploymentController {
         if (au.isAny("JOB_SEEKER") && a.getApplicant().getId().equals(au.id()) && "WITHDRAWN".equals(b.get("status"))) {
             a.setStatus("WITHDRAWN"); appRepo.save(a); return appDto(a);
         }
-        if (!au.isAny("EMPLOYER", "RECRUITMENT_AGENCY", "GOVERNMENT_INSTITUTION", "SUPER_ADMIN", "SYSTEM_ADMIN"))
+        if (!au.isAny("EMPLOYER", "SUPER_ADMIN"))
             throw new ApiException(HttpStatus.FORBIDDEN, "Not authorized.");
         if (b.containsKey("status")) a.setStatus(b.get("status"));
         if (b.containsKey("interviewAt")) a.setInterviewAt(b.get("interviewAt"));
@@ -167,8 +182,32 @@ public class JobAndEmploymentController {
     }
 
     @GetMapping("/applications/{id}/cv")
-    public ResponseEntity<Resource> downloadCv(@PathVariable Long id) {
-        JobApplication a = appRepo.findById(id).orElseThrow();
+    public ResponseEntity<Resource> downloadCv(@PathVariable Long id, Authentication auth) {
+        AuthUser au = (AuthUser) auth.getPrincipal();
+        JobApplication a = appRepo.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Application not found."));
+        boolean authorized = au.isAny("SUPER_ADMIN")
+                || a.getApplicant().getId().equals(au.id())
+                || a.getJob().getPostedBy().getId().equals(au.id());
+        if (!authorized) {
+            hub.reportIncident("Unauthorized CV download attempt", "HIGH", au.email(), null, "Application #" + id, "SYSTEM");
+            throw new ApiException(HttpStatus.FORBIDDEN, "You are not authorized to download this CV.");
+        }
+        platform.audit(au.email(), au.role(), "CV_DOWNLOADED", "APPLICATION", id, a.getCvOriginalName());
+        if (a.getCvStorageFileId() != null) {
+            CloudStorageService.DownloadedFile df = cloudStorage.downloadAuthorizedFile(a.getCvStorageFileId(), au);
+            ContentDisposition disp = ContentDisposition.attachment()
+                    .filename(Objects.toString(a.getCvOriginalName(), df.metadata().getOriginalName()), java.nio.charset.StandardCharsets.UTF_8)
+                    .build();
+            MediaType mt;
+            try { mt = MediaType.parseMediaType(Objects.toString(df.metadata().getContentType(), "application/octet-stream")); }
+            catch (InvalidMediaTypeException e) { mt = MediaType.APPLICATION_OCTET_STREAM; }
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, disp.toString())
+                    .header("X-Content-Type-Options", "nosniff")
+                    .contentType(mt)
+                    .contentLength(df.bytes().length)
+                    .body(new org.springframework.core.io.ByteArrayResource(df.bytes()));
+        }
         if (a.getCvStoredName() == null) throw new ApiException(HttpStatus.NOT_FOUND, "No CV uploaded.");
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + a.getCvOriginalName() + "\"")
@@ -178,7 +217,7 @@ public class JobAndEmploymentController {
     @GetMapping("/employees")
     public List<Map<String, Object>> employees(Authentication auth) {
         AuthUser au = (AuthUser) auth.getPrincipal();
-        List<Employee> list = au.isAny("SUPER_ADMIN", "SYSTEM_ADMIN") ? empRepo.findAll()
+        List<Employee> list = au.isAny("SUPER_ADMIN") ? empRepo.findAll()
                 : au.isAny("JOB_SEEKER") ? empRepo.findByUserIdOrderByIdDesc(au.id())
                 : empRepo.findByEmployerIdOrderByIdDesc(au.id());
         return list.stream().map(e -> Map.<String, Object>of(
@@ -192,7 +231,7 @@ public class JobAndEmploymentController {
     @GetMapping("/contracts")
     public List<Map<String, Object>> contracts(Authentication auth) {
         AuthUser au = (AuthUser) auth.getPrincipal();
-        List<EmploymentContract> list = au.isAny("SUPER_ADMIN", "SYSTEM_ADMIN") ? contractRepo.findAllByOrderByIdDesc()
+        List<EmploymentContract> list = au.isAny("SUPER_ADMIN") ? contractRepo.findAllByOrderByIdDesc()
                 : au.isAny("JOB_SEEKER") ? contractRepo.findByEmployeeUserIdOrderByIdDesc(au.id())
                 : contractRepo.findByEmployeeEmployerIdOrderByIdDesc(au.id());
         return list.stream().map(c -> {
@@ -215,7 +254,7 @@ public class JobAndEmploymentController {
     @PostMapping("/contracts")
     public Map<String, Object> hireAndCreateContract(@RequestBody Map<String, Object> b, Authentication auth) {
         AuthUser au = (AuthUser) auth.getPrincipal();
-        if (!au.isAny("EMPLOYER", "RECRUITMENT_AGENCY", "GOVERNMENT_INSTITUTION", "SUPER_ADMIN", "SYSTEM_ADMIN"))
+        if (!au.isAny("EMPLOYER", "SUPER_ADMIN"))
             throw new ApiException(HttpStatus.FORBIDDEN, "Not authorized.");
         User employer = userRepo.findById(au.id()).orElseThrow();
         User employeeUser = userRepo.findByEmailIgnoreCase(String.valueOf(b.get("employeeEmail")))
@@ -254,6 +293,9 @@ public class JobAndEmploymentController {
     public Map<String, Object> contractStatus(@PathVariable Long id, @RequestBody Map<String, String> b, Authentication auth) {
         AuthUser au = (AuthUser) auth.getPrincipal();
         EmploymentContract ec = contractRepo.findById(id).orElseThrow();
+        if (!au.isAny("SUPER_ADMIN") && !ec.getEmployee().getEmployer().getId().equals(au.id())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Not authorized to modify this contract.");
+        }
         ec.setStatus(b.getOrDefault("status", "RENEWED"));
         if (b.containsKey("endDate") && !b.get("endDate").isBlank()) ec.setEndDate(LocalDate.parse(b.get("endDate")));
         contractRepo.save(ec);
@@ -279,14 +321,18 @@ public class JobAndEmploymentController {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", a.getId()); m.put("jobId", a.getJob().getId()); m.put("jobTitle", a.getJob().getTitle());
         m.put("organizationName", a.getJob().getOrganizationName());
-        m.put("applicantEmail", a.getApplicant().getEmail());
+        UserPrivacyPref pref = hub.getOrCreatePref(a.getApplicant());
+        m.put("applicantEmail", "PRIVATE".equals(pref.getContactVisibility()) ? crypto.maskEmail(a.getApplicant().getEmail()) : a.getApplicant().getEmail());
         UserProfile ap = profileRepo.findByUserId(a.getApplicant().getId()).orElse(null);
         m.put("applicantName", ap != null ? ap.getFullName() : a.getApplicant().getEmail());
         m.put("applicantInitials", ap != null ? Objects.toString(ap.getAvatarInitials(), "JS") : "JS");
-        m.put("applicantPhotoUrl", (ap != null && ap.getPhotoStoredName() != null && !ap.getPhotoStoredName().isBlank())
-                ? "/api/users/" + a.getApplicant().getId() + "/photo?v=" + ap.getPhotoStoredName() : "");
+        boolean hasPhoto = ap != null && (ap.getPhotoStorageFileId() != null || (ap.getPhotoStoredName() != null && !ap.getPhotoStoredName().isBlank()));
+        String photoVer = ap == null ? "" : (ap.getPhotoStorageFileId() != null ? "tg-" + ap.getPhotoStorageFileId() : Objects.toString(ap.getPhotoStoredName(), ""));
+        m.put("applicantPhotoUrl", hasPhoto ? "/api/users/" + a.getApplicant().getId() + "/photo?v=" + photoVer : "");
         m.put("expectedSalaryEtb", a.getExpectedSalaryEtb()); m.put("coverLetter", Objects.toString(a.getCoverLetter(), ""));
-        m.put("hasCv", a.getCvStoredName() != null); m.put("interviewAt", Objects.toString(a.getInterviewAt(), ""));
+        m.put("hasCv", a.getCvStorageFileId() != null || a.getCvStoredName() != null);
+        m.put("cvStorageFileId", a.getCvStorageFileId());
+        m.put("interviewAt", Objects.toString(a.getInterviewAt(), ""));
         m.put("interviewNotes", Objects.toString(a.getInterviewNotes(), "")); m.put("status", a.getStatus());
         m.put("appliedAt", a.getAppliedAt().toString());
         return m;

@@ -5,6 +5,7 @@ import com.addisbridge.exception.GlobalExceptionHandler.ApiException;
 import com.addisbridge.repository.*;
 import com.addisbridge.security.AuthUser;
 import com.addisbridge.security.CryptoService;
+import com.addisbridge.service.CloudStorageService;
 import com.addisbridge.service.PlatformService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,8 +23,7 @@ import java.util.*;
 @RequestMapping("/api/auth")
 public class AuthController {
     private static final Set<String> SELF_ROLES = Set.of(
-            "JOB_SEEKER", "EMPLOYER", "RECRUITMENT_AGENCY", "GOVERNMENT_INSTITUTION",
-            "PROCUREMENT_OFFICER", "SUPPLIER", "CONTRACTOR"
+            "JOB_SEEKER", "EMPLOYER", "PROCUREMENT_OFFICER", "SUPPLIER"
     );
 
     private final UserRepository userRepo;
@@ -41,6 +41,8 @@ public class AuthController {
     private final PasswordEncoder encoder;
     private final CryptoService crypto;
     private final PlatformService platform;
+    private final CloudStorageService cloudStorage;
+    private final com.addisbridge.service.SecurityHubService hub;
     private final boolean exposeLocalTokens;
 
     public AuthController(UserRepository userRepo, RoleRepository roleRepo, UserProfileRepository profileRepo,
@@ -48,12 +50,15 @@ public class AuthController {
                           InstitutionRepository instRepo, SupplierRepository supplierRepo, ContractorRepository contractorRepo,
                           AuthSessionRepository sessionRepo, PasswordResetTokenRepository resetRepo,
                           EmailVerificationTokenRepository verifyRepo, PasswordEncoder encoder, CryptoService crypto,
-                          PlatformService platform, @Value("${app.expose-local-tokens:true}") boolean exposeLocalTokens) {
+                          PlatformService platform, CloudStorageService cloudStorage,
+                          com.addisbridge.service.SecurityHubService hub,
+                          @Value("${app.expose-local-tokens:true}") boolean exposeLocalTokens) {
         this.userRepo = userRepo; this.roleRepo = roleRepo; this.profileRepo = profileRepo;
         this.employerRepo = employerRepo; this.seekerRepo = seekerRepo; this.agencyRepo = agencyRepo;
         this.instRepo = instRepo; this.supplierRepo = supplierRepo; this.contractorRepo = contractorRepo;
         this.sessionRepo = sessionRepo; this.resetRepo = resetRepo; this.verifyRepo = verifyRepo;
-        this.encoder = encoder; this.crypto = crypto; this.platform = platform; this.exposeLocalTokens = exposeLocalTokens;
+        this.encoder = encoder; this.crypto = crypto; this.platform = platform;
+        this.cloudStorage = cloudStorage; this.hub = hub; this.exposeLocalTokens = exposeLocalTokens;
     }
 
     @PostMapping("/register")
@@ -88,10 +93,8 @@ public class AuthController {
         switch (roleName) {
             case "JOB_SEEKER" -> { JobSeeker js = new JobSeeker(); js.setUser(u); js.setSkills(str(body, "skills")); seekerRepo.save(js); }
             case "EMPLOYER" -> { Employer e = new Employer(); e.setUser(u); e.setCompanyName(orgName.isBlank() ? fullName : orgName); e.setTinNumber(tin); e.setLicenseNo(lic); employerRepo.save(e); }
-            case "RECRUITMENT_AGENCY" -> { Agency a = new Agency(); a.setUser(u); a.setAgencyName(orgName.isBlank() ? fullName : orgName); a.setLicenseNo(lic); agencyRepo.save(a); }
-            case "GOVERNMENT_INSTITUTION", "PROCUREMENT_OFFICER" -> { Institution i = new Institution(); i.setUser(u); i.setInstitutionName(orgName.isBlank() ? fullName : orgName); instRepo.save(i); }
+            case "PROCUREMENT_OFFICER" -> { Institution i = new Institution(); i.setUser(u); i.setInstitutionName(orgName.isBlank() ? fullName : orgName); instRepo.save(i); }
             case "SUPPLIER" -> { Supplier s = new Supplier(); s.setUser(u); s.setCompanyName(orgName.isBlank() ? fullName : orgName); s.setTinNumber(tin); s.setLicenseNo(lic); supplierRepo.save(s); }
-            case "CONTRACTOR" -> { Contractor c = new Contractor(); c.setUser(u); c.setCompanyName(orgName.isBlank() ? fullName : orgName); c.setTinNumber(tin); c.setLicenseNo(lic); c.setGrade(body.getOrDefault("grade", "Grade-2")); contractorRepo.save(c); }
         }
 
         // Issue email verification token
@@ -111,19 +114,70 @@ public class AuthController {
         String rawId = str(body, "username");
         final String identifier = (rawId.isBlank() ? str(body, "email") : rawId).toLowerCase();
         String password = str(body, "password");
+        String ip = hub.clientIp(req);
+        String ua = Objects.toString(req.getHeader("User-Agent"), "Web Browser");
+        SecurityPolicy policy = hub.getPolicy();
+
         User u = userRepo.findByEmailIgnoreCase(identifier)
                 .or(() -> userRepo.findByUsernameIgnoreCase(identifier))
                 .orElse(null);
+
+        if (u != null && u.getLockedUntil() != null) {
+            if (u.getLockedUntil().isAfter(LocalDateTime.now())) {
+                hub.logLogin(u.getId(), identifier, ip, ua, "LOCKED", true, "Account locked");
+                throw new ApiException(HttpStatus.LOCKED, "Account temporarily locked. Try again later or ask Admin to unlock.");
+            }
+            u.setLockedUntil(null); u.setFailedAttempts(0); userRepo.save(u);
+        }
+
         if (u == null || !encoder.matches(password, u.getPasswordHash())) {
+            if (u != null) {
+                int fails = u.getFailedAttempts() + 1;
+                u.setFailedAttempts(fails);
+                if (fails >= policy.getMaxLoginAttempts()) {
+                    u.setLockedUntil(LocalDateTime.now().plusMinutes(policy.getLockoutMinutes()));
+                    userRepo.save(u);
+                    hub.logLogin(u.getId(), identifier, ip, ua, "LOCKED", true, "Auto-locked after " + fails + " fails");
+                    hub.reportIncident("Account locked: " + u.getEmail(), "HIGH", u.getEmail(), ip, "Repeated failed logins", "SYSTEM");
+                    platform.notifyUser(u.getId(), "Account Locked", "Your account was locked for " + policy.getLockoutMinutes() + " min due to failed sign-in attempts.");
+                    throw new ApiException(HttpStatus.LOCKED, "Account locked for " + policy.getLockoutMinutes() + " minutes.");
+                }
+                userRepo.save(u);
+                hub.logLogin(u.getId(), identifier, ip, ua, "FAILED", fails >= 3, "Wrong password #" + fails);
+            } else {
+                hub.logLogin(null, identifier, ip, ua, "FAILED", false, "Unknown user");
+            }
             platform.audit(identifier, "PUBLIC", "LOGIN_FAILED", "USER", "", "Invalid credentials");
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid username/email or password.");
         }
         if (!"ACTIVE".equals(u.getAccountStatus())) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Your account is currently suspended.");
         }
+        u.setFailedAttempts(0); u.setLockedUntil(null);
+        if (u.isTwoFactorEnabled() && u.getTwoFactorSecretEnc() != null) {
+            userRepo.save(u);
+            hub.logLogin(u.getId(), identifier, ip, ua, "2FA_REQUIRED", false, "Waiting for 2FA code");
+            return Map.of("mfaRequired", true, "mfaToken", crypto.issueMfaToken(u.getId(), u.getEmail()), "message", "Enter your 6-digit 2FA code.");
+        }
         u.setLastLoginAt(LocalDateTime.now());
         userRepo.save(u);
+        hub.logLogin(u.getId(), u.getEmail(), ip, ua, "SUCCESS", false, "Signed in");
         platform.audit(u.getEmail(), u.getRole().getName(), "LOGIN", "USER", u.getId(), "Signed in");
+        return issueSession(u, req);
+    }
+
+    @PostMapping("/2fa/verify-login")
+    public Map<String, Object> verify2faLogin(@RequestBody Map<String, String> body, HttpServletRequest req) {
+        Long uid = crypto.verifyMfaToken(str(body, "mfaToken"));
+        if (uid == null) throw new ApiException(HttpStatus.UNAUTHORIZED, "2FA session expired. Sign in again.");
+        User u = userRepo.findById(uid).orElseThrow();
+        String secret = crypto.decryptText("totp|" + u.getId(), u.getTwoFactorSecretEnc());
+        if (!crypto.verifyTotpCode(secret, str(body, "code"))) {
+            hub.logLogin(u.getId(), u.getEmail(), hub.clientIp(req), Objects.toString(req.getHeader("User-Agent"), ""), "2FA_FAILED", true, "Invalid 2FA code");
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid 6-digit 2FA code.");
+        }
+        u.setLastLoginAt(LocalDateTime.now()); userRepo.save(u);
+        hub.logLogin(u.getId(), u.getEmail(), hub.clientIp(req), Objects.toString(req.getHeader("User-Agent"), ""), "SUCCESS", false, "Signed in with 2FA");
         return issueSession(u, req);
     }
 
@@ -142,9 +196,25 @@ public class AuthController {
     }
 
     @PutMapping("/profile")
-    public Map<String, Object> updateProfile(Authentication auth, @RequestBody Map<String, String> body) {
+    public Map<String, Object> updateProfile(Authentication auth, @RequestBody Map<String, String> body, HttpServletRequest req) {
         AuthUser au = (AuthUser) auth.getPrincipal();
         User u = userRepo.findById(au.id()).orElseThrow();
+        String oldEmail = u.getEmail();
+        boolean emailChanged = false;
+        if (body.containsKey("email")) {
+            String nextEmail = str(body, "email").toLowerCase();
+            if (nextEmail.isBlank() || !nextEmail.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Please enter a valid email address.");
+            }
+            if (!nextEmail.equalsIgnoreCase(oldEmail)) {
+                if (userRepo.existsByEmailIgnoreCase(nextEmail)) {
+                    throw new ApiException(HttpStatus.CONFLICT, "An account with this email already exists.");
+                }
+                u.setEmail(nextEmail);
+                userRepo.save(u);
+                emailChanged = true;
+            }
+        }
         UserProfile p = profileRepo.findByUserId(u.getId()).orElseGet(() -> { UserProfile np = new UserProfile(); np.setUser(u); return np; });
         if (!str(body, "fullName").isBlank()) { p.setFullName(str(body, "fullName")); p.setAvatarInitials(initials(p.getFullName())); }
         p.setPhone(body.getOrDefault("phone", p.getPhone()));
@@ -159,21 +229,44 @@ public class AuthController {
             if (body.containsKey("headline")) js.setHeadline(body.get("headline"));
             seekerRepo.save(js);
         });
-        platform.audit(u.getEmail(), u.getRole().getName(), "PROFILE_UPDATED", "USER", u.getId(), "Profile edited");
-        return userDto(u);
+        Map<String, Object> result = new LinkedHashMap<>(userDto(u));
+        if (emailChanged) {
+            sessionRepo.findById(au.jti()).ifPresent(s -> { s.setRevoked(true); sessionRepo.save(s); });
+            Map<String, Object> fresh = issueSession(u, req);
+            result.put("newToken", fresh.get("token"));
+            platform.audit(u.getEmail(), u.getRole().getName(), "EMAIL_CHANGED", "USER", u.getId(), oldEmail + " -> " + u.getEmail());
+        } else {
+            platform.audit(u.getEmail(), u.getRole().getName(), "PROFILE_UPDATED", "USER", u.getId(), "Profile edited");
+        }
+        return result;
     }
 
     @PostMapping(value = "/profile/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Map<String, Object> uploadPhoto(Authentication auth, @RequestParam("photo") MultipartFile photo) {
         AuthUser au = (AuthUser) auth.getPrincipal();
+        if (photo == null || photo.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "Please choose an image file.");
+        if (photo.getSize() > 5L * 1024 * 1024) throw new ApiException(HttpStatus.BAD_REQUEST, "Profile photo must be 5 MB or smaller.");
+        String ct = Objects.requireNonNullElse(photo.getContentType(), "").toLowerCase();
+        if (!ct.startsWith("image/")) throw new ApiException(HttpStatus.BAD_REQUEST, "Only JPG, PNG, or WebP images are allowed.");
+        String origName = Objects.requireNonNullElse(photo.getOriginalFilename(), "photo.png").toLowerCase();
+        if (!origName.endsWith(".png") && !origName.endsWith(".jpg") && !origName.endsWith(".jpeg") && !origName.endsWith(".webp")) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Only JPG, PNG, or WebP images are allowed.");
+        }
+
         User u = userRepo.findById(au.id()).orElseThrow();
         UserProfile p = profileRepo.findByUserId(u.getId()).orElseGet(() -> { UserProfile np = new UserProfile(); np.setUser(u); np.setFullName(u.getEmail()); return np; });
-        String old = p.getPhotoStoredName();
-        PlatformService.SavedFile saved = platform.storeImage(photo);
-        p.setPhotoStoredName(saved.storedName());
+        String oldLocal = p.getPhotoStoredName();
+        Long oldTgId = p.getPhotoStorageFileId();
+        StoredFile stored = cloudStorage.uploadFile(
+                photo, StorageCategory.IMAGES, "PUBLIC", null,
+                "Profile photo for " + u.getEmail(), "avatar,profile",
+                "PROFILE", String.valueOf(u.getId()), au);
+        p.setPhotoStorageFileId(stored.getId());
+        p.setPhotoStoredName(null);
         profileRepo.save(p);
-        platform.deleteFileQuietly(old);
-        platform.audit(u.getEmail(), u.getRole().getName(), "PROFILE_PHOTO_UPDATED", "USER", u.getId(), saved.originalName());
+        platform.deleteFileQuietly(oldLocal);
+        cloudStorage.deleteFileQuietly(oldTgId, au);
+        platform.audit(u.getEmail(), u.getRole().getName(), "PROFILE_PHOTO_UPDATED", "USER", u.getId(), stored.getOriginalName());
         return userDto(u);
     }
 
@@ -182,9 +275,13 @@ public class AuthController {
         AuthUser au = (AuthUser) auth.getPrincipal();
         User u = userRepo.findById(au.id()).orElseThrow();
         profileRepo.findByUserId(u.getId()).ifPresent(p -> {
-            platform.deleteFileQuietly(p.getPhotoStoredName());
+            String oldLocal = p.getPhotoStoredName();
+            Long oldTgId = p.getPhotoStorageFileId();
             p.setPhotoStoredName(null);
+            p.setPhotoStorageFileId(null);
             profileRepo.save(p);
+            platform.deleteFileQuietly(oldLocal);
+            cloudStorage.deleteFileQuietly(oldTgId, au);
         });
         platform.audit(u.getEmail(), u.getRole().getName(), "PROFILE_PHOTO_REMOVED", "USER", u.getId(), "Removed avatar");
         return userDto(u);
@@ -276,11 +373,15 @@ public class AuthController {
     }
 
     private Map<String, Object> issueSession(User u, HttpServletRequest req) {
-        CryptoService.JwtClaims claims = crypto.issueJwt(u.getId(), u.getEmail(), u.getRole().getName());
+        int ttl = Math.max(1, hub.getPolicy().getSessionTimeoutHours());
+        CryptoService.JwtClaims claims = crypto.issueJwt(u.getId(), u.getEmail(), u.getRole().getName(), ttl);
         AuthSession s = new AuthSession();
         s.setTokenJti(claims.jti()); s.setUser(u);
-        s.setDeviceInfo(String.valueOf(Objects.toString(req.getHeader("User-Agent"), "Web Browser")).substring(0, Math.min(80, Objects.toString(req.getHeader("User-Agent"), "Web Browser").length())));
-        s.setExpiresAt(LocalDateTime.now().plusHours(24));
+        String ua = Objects.toString(req.getHeader("User-Agent"), "Web Browser");
+        s.setDeviceInfo(hub.shortDevice(ua));
+        s.setIpAddress(hub.clientIp(req));
+        s.setLastSeenAt(LocalDateTime.now());
+        s.setExpiresAt(LocalDateTime.now().plusHours(ttl));
         sessionRepo.save(s);
         return Map.of("token", crypto.signJwt(claims), "user", userDto(u));
     }
@@ -297,8 +398,9 @@ public class AuthController {
         m.put("city", p != null ? Objects.toString(p.getCity(), "") : "");
         m.put("bio", p != null ? Objects.toString(p.getBio(), "") : "");
         m.put("initials", p != null ? Objects.toString(p.getAvatarInitials(), "AB") : "AB");
-        m.put("photoUrl", (p != null && p.getPhotoStoredName() != null && !p.getPhotoStoredName().isBlank())
-                ? "/api/users/" + u.getId() + "/photo?v=" + p.getPhotoStoredName() : "");
+        boolean hasPhoto = p != null && (p.getPhotoStorageFileId() != null || (p.getPhotoStoredName() != null && !p.getPhotoStoredName().isBlank()));
+        String photoVer = p == null ? "" : (p.getPhotoStorageFileId() != null ? "tg-" + p.getPhotoStorageFileId() : Objects.toString(p.getPhotoStoredName(), ""));
+        m.put("photoUrl", hasPhoto ? "/api/users/" + u.getId() + "/photo?v=" + photoVer : "");
         employerRepo.findByUserId(u.getId()).ifPresent(e -> { m.put("organizationName", e.getCompanyName()); m.put("verificationStatus", e.getVerificationStatus()); });
         agencyRepo.findByUserId(u.getId()).ifPresent(a -> { m.put("organizationName", a.getAgencyName()); m.put("verificationStatus", a.getVerificationStatus()); });
         instRepo.findByUserId(u.getId()).ifPresent(i -> { m.put("organizationName", i.getInstitutionName()); m.put("verificationStatus", i.getVerificationStatus()); });
