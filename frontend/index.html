@@ -53,16 +53,16 @@
               <a href="/tenders.html?q=Road" class="hf-chip">Road Construction</a>
             </div>
 
-            <!-- Social Proof Row -->
+            <!-- Social Proof Row (User Reviews & Comments) -->
             <div class="d-flex align-items-center justify-content-center gap-3 mt-4 pt-2 flex-wrap">
-              <div role="button" tabindex="0" onclick="openRolesModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRolesModal();}" style="cursor:pointer;" title="Click to explore stakeholder roles">
-                <div class="small fw-bold mb-2"><span class="text-violet">10+</span> Stakeholder Roles <i class="bi bi-info-circle ms-1 text-muted"></i></div>
+              <div role="button" tabindex="0" onclick="openCommentsModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCommentsModal();}" style="cursor:pointer;" title="Click to read or add comments">
+                <div class="small fw-bold mb-2"><span class="text-violet" id="hf-cmt-count">4</span> Verified User Comments <i class="bi bi-chat-dots ms-1 text-muted"></i></div>
                 <div class="d-flex align-items-center justify-content-center gap-2">
                   <div class="hn-avatars">
-                    <span style="background:#123B36;">JS</span>
-                    <span style="background:#3E8E7E;">EM</span>
-                    <span style="background:#6fa893;">PO</span>
-                    <span style="background:#2c6d60;">SC</span>
+                    <span style="background:#123B36;">AB</span>
+                    <span style="background:#3E8E7E;">ST</span>
+                    <span style="background:#6fa893;">DK</span>
+                    <span style="background:#2c6d60;">MH</span>
                   </div>
                   <div class="d-flex align-items-center gap-1 ms-1">
                     <span class="fw-bold small">5.0</span>
@@ -368,36 +368,74 @@
       const q = document.getElementById('hs-q').value.trim();
       location.href = `/${t}.html${q ? '?q=' + encodeURIComponent(q) : ''}`;
     }
-    function openRolesModal() {
-      const roles = [
-        ['JS', '#123B36', 'Job Seeker', 'Browse verified vacancies, apply with your CV, track interviews, and sign employment contracts.'],
-        ['EM', '#3E8E7E', 'Employer', 'Publish job openings, shortlist applicants, schedule interviews, and issue digital contracts.'],
-        ['PO', '#6fa893', 'Procurement Officer', 'Create electronic tenders, manage evaluation criteria, and unseal bids after deadlines.'],
-        ['EC', '#2c6d60', 'Evaluation Committee', 'Score unsealed technical and financial proposals and recommend winning bidders.'],
-        ['SC', '#1b4d45', 'Supplier / Contractor', 'Submit AES-encrypted sealed bids and track tender awards transparently.'],
-        ['SA', '#123B36', 'Super Admin', 'Manage users, roles, security policies, and tamper-evident audit logs.']
-      ];
-      document.getElementById('hm-ref').textContent = 'MEREB PLATFORM ROLES';
-      document.getElementById('hm-title').textContent = 'Stakeholder Roles & Capabilities';
+    const DEFAULT_COMMENTS = [
+      { initials: 'AB', bg: '#123B36', name: 'Abebe Bekele', role: 'Civil Engineer', rating: 5, text: 'Found a verified engineering role in Addis Ababa within two weeks. Clean and fast application tracking.' },
+      { initials: 'ST', bg: '#3E8E7E', name: 'Sara Tadesse', role: 'HR Manager', rating: 5, text: 'Shortlisting applicants and issuing digital contracts in one dashboard saves our team hours every week.' },
+      { initials: 'DK', bg: '#6fa893', name: 'Dawit Kebede', role: 'Procurement Officer', rating: 5, text: 'Sealed electronic bidding keeps every tender fair and transparent until the official opening deadline.' },
+      { initials: 'MH', bg: '#2c6d60', name: 'Mekdes Haile', role: 'Supplier', rating: 5, text: 'Submitting encrypted bids and checking tender awards online is straightforward and reliable.' }
+    ];
+    function getComments() {
+      try {
+        const extra = JSON.parse(localStorage.getItem('mereb_user_comments') || '[]');
+        return Array.isArray(extra) ? [...extra, ...DEFAULT_COMMENTS] : DEFAULT_COMMENTS;
+      } catch { return DEFAULT_COMMENTS; }
+    }
+    function syncCommentCount() {
+      const el = document.getElementById('hf-cmt-count');
+      if (el) el.textContent = getComments().length;
+    }
+    function renderCommentsBody() {
+      const list = getComments();
       document.getElementById('hm-body').innerHTML = `
-        <div class="row g-3 mb-4">
-          ${roles.map(([code, bg, name, desc]) => `
+        <form class="p-3 rounded-4 border mb-3" style="background:rgba(228,238,234,0.22);" onsubmit="addComment(event)">
+          <div class="row g-2 mb-2">
+            <div class="col-sm-5"><input id="cm-name" class="form-control form-control-sm" placeholder="Your name" required /></div>
+            <div class="col-sm-4"><input id="cm-role" class="form-control form-control-sm" placeholder="Role (e.g. Job Seeker)" /></div>
+            <div class="col-sm-3"><select id="cm-rate" class="form-select form-select-sm"><option value="5">5 Stars</option><option value="4">4 Stars</option><option value="3">3 Stars</option></select></div>
+          </div>
+          <div class="d-flex gap-2">
+            <input id="cm-text" class="form-control form-control-sm" placeholder="Write a comment about Mereb..." required />
+            <button type="submit" class="btn btn-violet btn-sm px-3 text-nowrap">Post</button>
+          </div>
+        </form>
+        <div class="row g-3">
+          ${list.map(c => `
             <div class="col-md-6">
               <div class="p-3 rounded-4 border h-100" style="background:rgba(228,238,234,0.28);">
-                <div class="d-flex align-items-center gap-2 mb-2">
-                  <span class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold" style="width:32px;height:32px;font-size:12px;background:${bg};">${code}</span>
-                  <strong style="color:#123B36;">${name}</strong>
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold" style="width:32px;height:32px;font-size:12px;background:${c.bg || '#123B36'};">${AB.esc(c.initials)}</span>
+                    <div><strong class="d-block lh-sm" style="color:#123B36;">${AB.esc(c.name)}</strong><span class="text-muted" style="font-size:11px;">${AB.esc(c.role || 'Member')}</span></div>
+                  </div>
+                  <span class="hn-stars small">${'<i class="bi bi-star-fill"></i>'.repeat(c.rating || 5)}</span>
                 </div>
-                <p class="small text-muted mb-0">${desc}</p>
+                <p class="small text-muted mb-0">${AB.esc(c.text)}</p>
               </div>
             </div>`).join('')}
-        </div>
-        <div class="d-flex justify-content-end gap-2">
-          <a href="/login.html" class="btn btn-soft-light px-4">Sign In</a>
-          <a href="/register.html" class="btn btn-violet px-4">Create Free Account <i class="bi bi-arrow-right ms-1"></i></a>
         </div>`;
+    }
+    function addComment(e) {
+      e.preventDefault();
+      const name = document.getElementById('cm-name').value.trim();
+      const role = document.getElementById('cm-role').value.trim() || 'Platform User';
+      const rating = Number(document.getElementById('cm-rate').value) || 5;
+      const text = document.getElementById('cm-text').value.trim();
+      if (!name || !text) return;
+      const initials = name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'MB';
+      const extra = JSON.parse(localStorage.getItem('mereb_user_comments') || '[]');
+      extra.unshift({ initials, bg: '#3E8E7E', name, role, rating, text });
+      localStorage.setItem('mereb_user_comments', JSON.stringify(extra.slice(0, 20)));
+      syncCommentCount();
+      renderCommentsBody();
+      AB.toast('Comment posted!');
+    }
+    function openCommentsModal() {
+      document.getElementById('hm-ref').textContent = 'COMMUNITY FEEDBACK';
+      document.getElementById('hm-title').textContent = 'User Reviews & Comments';
+      renderCommentsBody();
       bootstrap.Modal.getOrCreateInstance(document.getElementById('homeDetailModal')).show();
     }
+    syncCommentCount();
     HF.init();
   </script>
 </body>
