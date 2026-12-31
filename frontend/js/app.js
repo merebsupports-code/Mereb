@@ -34,10 +34,19 @@ const AB = {
       headers['Content-Type'] = 'application/json';
       opts.body = JSON.stringify(opts.body);
     }
-    const res = await fetch('/api' + path, { ...opts, headers });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
-    return data;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs || 25000);
+    try {
+      const res = await fetch('/api' + path, { ...opts, headers, signal: ctrl.signal });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    } catch (err) {
+      if (err.name === 'AbortError') throw new Error('Server took too long to respond. Please try again.');
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
   },
   badge(status) {
     const s = String(status || '').toUpperCase();

@@ -146,6 +146,9 @@
     }
     async function doLogin(e) {
       e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      const orig = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Signing in...'; }
       try {
         const res = await AB.api('/auth/login', { method: 'POST', body: { email: document.getElementById('l-email').value.trim(), password: document.getElementById('l-pw').value } });
         if (res.mfaRequired && res.mfaToken) {
@@ -159,6 +162,7 @@
         AB.saveSession(res.token, res.user);
         location.href = '/dashboard.html';
       } catch (err) { AB.toast(err.message, 'danger'); }
+      finally { if (btn) { btn.disabled = false; btn.innerHTML = orig; } }
     }
     async function reqCode(e) {
       e.preventDefault();
