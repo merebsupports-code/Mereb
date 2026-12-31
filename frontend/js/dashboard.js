@@ -28,40 +28,54 @@ function renderSidebarAvatar() {
 }
 
 function menuForRole(role) {
-  const items = [['overview', 'bi-speedometer2', 'Overview']];
-  if (role === 'JOB_SEEKER') {
-    items.push(['applications', 'bi-send', 'My Applications'], ['contracts', 'bi-file-earmark-check', 'Contracts']);
-  }
-  if (role === 'EMPLOYER') {
-    items.push(['jobs', 'bi-briefcase', 'Manage Jobs'], ['applications', 'bi-people', 'Applicants'], ['contracts', 'bi-file-earmark-person', 'Employees & Contracts']);
-  }
-  if (role === 'PROCUREMENT_OFFICER') {
-    items.push(['tenders', 'bi-megaphone', 'Manage Tenders']);
-  }
-  if (role === 'EVALUATION_COMMITTEE') {
-    items.push(['tenders', 'bi-clipboard-check', 'Evaluation Queue']);
-  }
-  if (role === 'SUPPLIER') {
-    items.push(['my-bids', 'bi-lock', 'My Sealed Bids']);
-  }
-  if (role === 'SUPER_ADMIN') {
-    items.push(['admin-users', 'bi-people-fill', 'Users & Roles'], ['jobs', 'bi-briefcase', 'All Jobs'], ['tenders', 'bi-megaphone', 'All Tenders'], ['contracts', 'bi-file-earmark-check', 'Contracts'], ['audit', 'bi-shield-check', 'Activity Logs']);
-  }
-  items.push(
-    ['analytics', 'bi-graph-up-arrow', 'Analytics Hub'],
-    ['productivity', 'bi-grid-3x3-gap', 'Productivity Hub'],
-    ['hr-kit', 'bi-people-fill', 'HR & Career Kit'],
-    ['proc-kit', 'bi-briefcase-fill', 'Procurement Kit'],
-    ['saved', 'bi-bookmark-star', 'Saved Items'],
-    ['tasks', 'bi-check2-square', 'Tasks & Checklist'],
-    ['calendar', 'bi-calendar3', 'Deadlines Calendar'],
-    ['notes', 'bi-journal-text', 'Quick Notes'],
-    ['tools', 'bi-calculator', 'ETB Calculators'],
-    ['reports', 'bi-file-earmark-bar-graph', 'PDF & Excel Reports'],
+  const roleMenus = {
+    JOB_SEEKER: [
+      ['applications', 'bi-send', 'My Applications'],
+      ['contracts', 'bi-file-earmark-check', 'Contracts'],
+      ['saved', 'bi-bookmark-star', 'Saved Items'],
+      ['hr-kit', 'bi-people-fill', 'HR & Career Kit']
+    ],
+    EMPLOYER: [
+      ['jobs', 'bi-briefcase', 'Manage Jobs'],
+      ['applications', 'bi-people', 'Applicants'],
+      ['contracts', 'bi-file-earmark-person', 'Employees & Contracts'],
+      ['hr-kit', 'bi-people-fill', 'HR & Career Kit'],
+      ['analytics', 'bi-graph-up-arrow', 'Analytics Hub'],
+      ['reports', 'bi-file-earmark-bar-graph', 'PDF & Excel Reports']
+    ],
+    PROCUREMENT_OFFICER: [
+      ['tenders', 'bi-megaphone', 'Manage Tenders'],
+      ['proc-kit', 'bi-briefcase-fill', 'Procurement Kit'],
+      ['calendar', 'bi-calendar3', 'Deadlines Calendar'],
+      ['reports', 'bi-file-earmark-bar-graph', 'PDF & Excel Reports']
+    ],
+    EVALUATION_COMMITTEE: [
+      ['tenders', 'bi-clipboard-check', 'Evaluation Queue'],
+      ['proc-kit', 'bi-briefcase-fill', 'Procurement Kit'],
+      ['calendar', 'bi-calendar3', 'Deadlines Calendar']
+    ],
+    SUPPLIER: [
+      ['my-bids', 'bi-lock', 'My Sealed Bids'],
+      ['saved', 'bi-bookmark-star', 'Saved Items'],
+      ['proc-kit', 'bi-briefcase-fill', 'Procurement Kit'],
+      ['calendar', 'bi-calendar3', 'Deadlines Calendar']
+    ],
+    SUPER_ADMIN: [
+      ['admin-users', 'bi-people-fill', 'Users & Roles'],
+      ['jobs', 'bi-briefcase', 'All Jobs'],
+      ['tenders', 'bi-megaphone', 'All Tenders'],
+      ['contracts', 'bi-file-earmark-check', 'Contracts'],
+      ['audit', 'bi-shield-check', 'Activity Logs'],
+      ['analytics', 'bi-graph-up-arrow', 'Analytics Hub'],
+      ['reports', 'bi-file-earmark-bar-graph', 'PDF & Excel Reports']
+    ]
+  };
+  return [
+    ['overview', 'bi-speedometer2', 'Overview'],
+    ...(roleMenus[role] || []),
     ['notifications', 'bi-bell', 'Notifications'],
     ['profile', 'bi-person-gear', 'Profile & Security']
-  );
-  return items;
+  ];
 }
 
 function buildSidebar() {
