@@ -148,22 +148,84 @@ async function openSection(sec) {
 async function viewOverview(box) {
   const [st, notifs] = await Promise.all([AB.api('/public/stats'), AB.api('/notifications')]);
   const pct = DF.profileScore(curUser);
-  const bars = [
-    ['Open Jobs', st.openJobs, '#3E8E7E'],
-    ['Open Tenders', st.openTenders, '#123B36'],
-    ['Total Bids', st.totalBids, '#5aa393'],
-    ['Awarded', st.awardedTenders || 0, '#2c6d60'],
-    ['Users', st.totalUsers || 0, '#6fa893']
-  ];
+  const role = curUser.role;
+  const isAdmin = role === 'SUPER_ADMIN';
+  const isJobRole = role === 'JOB_SEEKER' || role === 'EMPLOYER';
+  const isProcRole = role === 'PROCUREMENT_OFFICER' || role === 'EVALUATION_COMMITTEE' || role === 'SUPPLIER';
+
+  const kpis = [];
+  if (isAdmin || isJobRole) kpis.push(['Open Jobs', st.openJobs, '']);
+  if (isAdmin || isProcRole) kpis.push(['Tenders', st.openTenders, 'amber text-emerald']);
+  if (isAdmin || role === 'PROCUREMENT_OFFICER' || role === 'EVALUATION_COMMITTEE') {
+    kpis.push(['Total Bids', st.totalBids, 'blue']);
+    kpis.push(['Awarded', st.awardedTenders || 0, 'navy']);
+  }
+  if (isAdmin) {
+    kpis.push(['Users', st.totalUsers || 0, '']);
+    kpis.push(['Volume', AB.compactMoney(st.tenderVolumeEtb), 'navy', true]);
+  } else {
+    kpis.push(['Unread Alerts', notifs.unread || 0, 'blue']);
+  }
+  const colCls = kpis.length >= 6 ? 'col-6 col-lg-2' : kpis.length === 4 ? 'col-6 col-lg-3' : 'col-6 col-md-4';
+
+  const bars = [];
+  if (isAdmin || isJobRole) bars.push(['Open Jobs', st.openJobs, '#3E8E7E']);
+  if (isAdmin || isProcRole) bars.push(['Open Tenders', st.openTenders, '#123B36']);
+  if (isAdmin || role === 'PROCUREMENT_OFFICER' || role === 'EVALUATION_COMMITTEE') {
+    bars.push(['Total Bids', st.totalBids, '#5aa393']);
+    bars.push(['Awarded', st.awardedTenders || 0, '#2c6d60']);
+  }
+  if (isAdmin) bars.push(['Users', st.totalUsers || 0, '#6fa893']);
+  if (bars.length < 2) bars.push(['Notifications', (notifs.items || []).length, '#5aa393']);
   const maxVal = Math.max(1, ...bars.map(b => b[1]));
-  const quick = [
-    ['bi-briefcase', 'Browse Jobs', () => { location.href = '/jobs.html'; }],
-    ['bi-megaphone', 'E-Tenders', () => { location.href = '/tenders.html'; }],
-    ['bi-calendar3', 'Deadlines', () => openSection('calendar')],
-    ['bi-calculator', 'ETB Calc', () => openSection('tools')],
-    ['bi-bookmark-star', 'Saved Items', () => openSection('saved')],
-    ['bi-file-earmark-pdf', 'Reports', () => openSection('reports')]
-  ];
+
+  const quickMap = {
+    JOB_SEEKER: [
+      ['bi-briefcase', 'Browse Jobs', () => { location.href = '/jobs.html'; }],
+      ['bi-send', 'My Applications', () => openSection('applications')],
+      ['bi-file-earmark-check', 'Contracts', () => openSection('contracts')],
+      ['bi-bookmark-star', 'Saved Items', () => openSection('saved')],
+      ['bi-people-fill', 'HR & Career Kit', () => openSection('hr-kit')],
+      ['bi-person-gear', 'Profile', () => openSection('profile')]
+    ],
+    EMPLOYER: [
+      ['bi-briefcase', 'Manage Jobs', () => openSection('jobs')],
+      ['bi-people', 'Applicants', () => openSection('applications')],
+      ['bi-file-earmark-person', 'Contracts', () => openSection('contracts')],
+      ['bi-people-fill', 'HR & Career Kit', () => openSection('hr-kit')],
+      ['bi-graph-up-arrow', 'Analytics Hub', () => openSection('analytics')],
+      ['bi-file-earmark-pdf', 'Reports', () => openSection('reports')]
+    ],
+    PROCUREMENT_OFFICER: [
+      ['bi-megaphone', 'Manage Tenders', () => openSection('tenders')],
+      ['bi-briefcase-fill', 'Procurement Kit', () => openSection('proc-kit')],
+      ['bi-calendar3', 'Deadlines', () => openSection('calendar')],
+      ['bi-file-earmark-pdf', 'Reports', () => openSection('reports')]
+    ],
+    EVALUATION_COMMITTEE: [
+      ['bi-clipboard-check', 'Evaluation Queue', () => openSection('tenders')],
+      ['bi-briefcase-fill', 'Procurement Kit', () => openSection('proc-kit')],
+      ['bi-calendar3', 'Deadlines', () => openSection('calendar')],
+      ['bi-person-gear', 'Profile', () => openSection('profile')]
+    ],
+    SUPPLIER: [
+      ['bi-megaphone', 'E-Tenders', () => { location.href = '/tenders.html'; }],
+      ['bi-lock', 'My Sealed Bids', () => openSection('my-bids')],
+      ['bi-bookmark-star', 'Saved Items', () => openSection('saved')],
+      ['bi-briefcase-fill', 'Procurement Kit', () => openSection('proc-kit')],
+      ['bi-calendar3', 'Deadlines', () => openSection('calendar')],
+      ['bi-person-gear', 'Profile', () => openSection('profile')]
+    ],
+    SUPER_ADMIN: [
+      ['bi-people-fill', 'Users & Roles', () => openSection('admin-users')],
+      ['bi-briefcase', 'All Jobs', () => openSection('jobs')],
+      ['bi-megaphone', 'All Tenders', () => openSection('tenders')],
+      ['bi-shield-check', 'Activity Logs', () => openSection('audit')],
+      ['bi-graph-up-arrow', 'Analytics Hub', () => openSection('analytics')],
+      ['bi-file-earmark-pdf', 'Reports', () => openSection('reports')]
+    ]
+  };
+  const quick = quickMap[role] || quickMap.JOB_SEEKER;
   window._dfQuick = quick;
   box.innerHTML = `
     <div class="ab-card p-4 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3" style="background:linear-gradient(135deg,#123B36 0%,#246157 62%,#3E8E7E 100%);color:#fff;border:none;">
@@ -180,12 +242,7 @@ async function viewOverview(box) {
     </div>
 
     <div class="row g-3 mb-4">
-      <div class="col-6 col-lg-2"><div class="ab-card kpi-card p-3 h-100"><div class="small text-muted fw-semibold text-uppercase">Open Jobs</div><div class="fs-2 fw-bold">${st.openJobs}</div></div></div>
-      <div class="col-6 col-lg-2"><div class="ab-card kpi-card amber p-3 h-100"><div class="small text-muted fw-semibold text-uppercase">Tenders</div><div class="fs-2 fw-bold text-emerald">${st.openTenders}</div></div></div>
-      <div class="col-6 col-lg-2"><div class="ab-card kpi-card blue p-3 h-100"><div class="small text-muted fw-semibold text-uppercase">Total Bids</div><div class="fs-2 fw-bold">${st.totalBids}</div></div></div>
-      <div class="col-6 col-lg-2"><div class="ab-card kpi-card navy p-3 h-100"><div class="small text-muted fw-semibold text-uppercase">Awarded</div><div class="fs-2 fw-bold">${st.awardedTenders || 0}</div></div></div>
-      <div class="col-6 col-lg-2"><div class="ab-card kpi-card p-3 h-100"><div class="small text-muted fw-semibold text-uppercase">Users</div><div class="fs-2 fw-bold">${st.totalUsers || 0}</div></div></div>
-      <div class="col-6 col-lg-2"><div class="ab-card kpi-card navy p-3 h-100"><div class="small text-muted fw-semibold text-uppercase">Volume</div><div class="fs-5 fw-bold mt-2">${AB.compactMoney(st.tenderVolumeEtb)}</div></div></div>
+      ${kpis.map(([lbl, val, cls, compact]) => `<div class="${colCls}"><div class="ab-card kpi-card ${cls.split(' ')[0]} p-3 h-100"><div class="small text-muted fw-semibold text-uppercase">${lbl}</div><div class="${compact ? 'fs-5 mt-2' : 'fs-2'} fw-bold ${cls.includes('text-') ? cls.split(' ').find(c => c.startsWith('text-')) : ''}">${val}</div></div></div>`).join('')}
     </div>
 
     <div class="row g-3 mb-4">
