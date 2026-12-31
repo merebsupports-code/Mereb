@@ -13,4 +13,4 @@ WORKDIR /app
 COPY --from=build /app/backend/target/job-e-bidding-backend-1.0.0.jar app.jar
 
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-Xms128m", "-Xmx320m", "-jar", "app.jar"]
