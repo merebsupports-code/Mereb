@@ -27,17 +27,19 @@ const SH = {
 
   async view(box, tab) {
     if (tab) SH.tab = tab;
-    SH.ov = await AB.api('/security/overview');
-    const isAdmin = !!SH.ov.isAdmin;
+    if (box) box.innerHTML = '<div class="ab-card p-4 text-center text-muted"><div class="spinner-border spinner-border-sm me-2"></div>Loading...</div>';
+    try {
+      if (!SH.ov || !tab) SH.ov = await AB.api('/security/overview');
+      const isAdmin = !!SH.ov.isAdmin;
 
-    const tabs = [['features', 'bi-grid-3x3-gap', 'Security'], ['mine', 'bi-person-lock', 'My Privacy & 2FA']];
-    if (SH.can('F02', 'READ')) tabs.push(['roles', 'bi-diagram-3', 'Role Permissions']);
-    if (SH.can('F09', 'READ') || SH.can('F13', 'ADMIN') || SH.can('F14', 'READ') || SH.can('F15', 'READ')) {
-      tabs.push(['ops', 'bi-shield-shaded', 'Logs, Backups & Rules']);
-    }
-    if (!tabs.some(t => t[0] === SH.tab)) SH.tab = 'features';
+      const tabs = [['features', 'bi-grid-3x3-gap', 'Security'], ['mine', 'bi-person-lock', 'My Privacy & 2FA']];
+      if (SH.can('F02', 'READ')) tabs.push(['roles', 'bi-diagram-3', 'Role Permissions']);
+      if (SH.can('F09', 'READ') || SH.can('F13', 'ADMIN') || SH.can('F14', 'READ') || SH.can('F15', 'READ')) {
+        tabs.push(['ops', 'bi-shield-shaded', 'Logs, Backups & Rules']);
+      }
+      if (!tabs.some(t => t[0] === SH.tab)) SH.tab = 'features';
 
-    let body = '';
+      let body = '';
     if (SH.tab === 'features') {
       const kpi = isAdmin ? `
         <div class="row g-2 mb-3">
@@ -241,6 +243,9 @@ const SH = {
         <div class="d-flex flex-wrap gap-2 mb-3">${tabs.map(([k, ico, lbl]) => `<button type="button" class="btn btn-sm ${SH.tab===k?'btn-teal':'btn-soft-light'}" onclick="SH.view(SH.box(),'${k}')"><i class="bi ${ico} me-1"></i>${lbl}</button>`).join('')}</div>
         ${body}
       </div>`;
+    } catch (err) {
+      if (box) box.innerHTML = `<div class="alert alert-danger">${AB.esc(err.message || 'Failed to load section.')}</div>`;
+    }
   },
 
   openFeature(code) {
