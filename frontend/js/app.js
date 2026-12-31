@@ -251,7 +251,7 @@ const AB = {
           </div>
           <hr class="my-4" style="border-color:#A9CDB8;" />
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 small">
-            <span>&copy; 2026 Mereb. All rights reserved.</span>
+            <span>&copy; 2026 Mereb. All rights reserved. &middot; <strong>Built by Yonax Technologies</strong></span>
             <div class="d-flex align-items-center gap-2 flex-wrap">
               <div class="d-flex align-items-center gap-1 me-1" aria-label="Social media links">
                 <a href="https://t.me/mereb_et" target="_blank" rel="noopener" class="ab-social-btn" title="Telegram" aria-label="Telegram"><i class="bi bi-telegram"></i></a>
