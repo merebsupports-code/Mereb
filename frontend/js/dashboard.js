@@ -508,21 +508,79 @@ async function withdrawBid(id) { await AB.api(`/bids/${id}/withdraw`, { method: 
 // ---- ADMIN USERS & AUDIT ----
 async function viewAdminUsers(box) {
   const users = await AB.api('/admin/users');
-  box.innerHTML = `<div class="ab-card p-4"><h5 class="fw-bold mb-3">Users &amp; Role Control (${users.length})</h5>
+  const activeCnt = users.filter(u => u.accountStatus === 'ACTIVE').length;
+  const suspCnt = users.filter(u => u.accountStatus !== 'ACTIVE').length;
+  const pendCnt = users.filter(u => !u.emailVerified).length;
+  const roles = ['JOB_SEEKER', 'EMPLOYER', 'PROCUREMENT_OFFICER', 'EVALUATION_COMMITTEE', 'SUPPLIER', 'SUPER_ADMIN'];
+  box.innerHTML = `<div class="ab-card p-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <h5 class="fw-bold mb-0">Users &amp; Role Control (${users.length})</h5>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <span class="badge bg-success-subtle text-success">Active: ${activeCnt}</span>
+        <span class="badge bg-danger-subtle text-danger">Suspended: ${suspCnt}</span>
+        <span class="badge bg-warning-subtle text-warning-emphasis">Pending Verify: ${pendCnt}</span>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div class="btn-group btn-group-sm" role="group">
+        <button type="button" class="btn btn-teal" onclick="filterAdminUsers('ALL',this)">All</button>
+        <button type="button" class="btn btn-soft-light" onclick="filterAdminUsers('ACTIVE',this)">Active</button>
+        <button type="button" class="btn btn-soft-light" onclick="filterAdminUsers('SUSPENDED',this)">Suspended</button>
+        <button type="button" class="btn btn-soft-light" onclick="filterAdminUsers('UNVERIFIED',this)">Pending Verify</button>
+      </div>
+      <input id="admin-user-q" class="form-control form-control-sm" style="max-width:240px;" placeholder="Filter by name, email, role..." oninput="filterAdminUsers()" />
+    </div>
     <div class="table-responsive"><table class="table table-hover align-middle mb-0">
       <thead class="table-light"><tr><th>Name / Email</th><th>Role</th><th>Verified</th><th>Status</th><th>Actions</th></tr></thead>
-      <tbody>${users.map(u => `<tr>
+      <tbody id="admin-users-tb">${users.map(u => `<tr data-status="${AB.esc(u.accountStatus)}" data-verified="${u.emailVerified ? '1' : '0'}" data-q="${AB.esc((u.fullName + ' ' + u.email + ' ' + (u.username || '') + ' ' + u.role).toLowerCase())}">
         <td><strong>${AB.esc(u.fullName)}</strong><div class="small text-muted">${u.username ? `<span class="badge bg-light text-dark border me-1">@${AB.esc(u.username)}</span>` : ''}${AB.esc(u.email)}</div></td>
-        <td><span class="badge bg-light text-dark border">${AB.esc(u.roleDisplay)}</span></td>
-        <td>${u.emailVerified ? '<span class="badge bg-success-subtle text-success">Verified</span>' : '<span class="badge bg-warning-subtle text-warning-emphasis">Pending</span>'}</td>
+        <td>${u.id === curUser.id
+          ? `<span class="badge bg-light text-dark border">${AB.esc(u.roleDisplay)}</span>`
+          : `<select class="form-select form-select-sm" style="min-width:170px;" onchange="adminChangeRole(${u.id},this.value)">${roles.map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${r.replace(/_/g, ' ')}</option>`).join('')}</select>`}</td>
+        <td>${u.emailVerified ? '<span class="badge bg-success-subtle text-success">Verified</span>' : `<button class="btn btn-sm btn-outline-success py-0 px-2" onclick="adminVerifyUser(${u.id})">Verify</button>`}</td>
         <td>${AB.badge(u.accountStatus)}</td>
         <td><div class="d-flex gap-1">
           <button class="btn btn-sm btn-outline-secondary" onclick="adminResetPw(${u.id},'${AB.esc(u.email)}')">Reset PW</button>
-          <button class="btn btn-sm btn-outline-warning" onclick="toggleStatus(${u.id},'${u.accountStatus === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'}')">${u.accountStatus === 'ACTIVE' ? 'Suspend' : 'Activate'}</button>
+          ${u.id !== curUser.id ? `<button class="btn btn-sm btn-outline-warning" onclick="toggleStatus(${u.id},'${u.accountStatus === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'}')">${u.accountStatus === 'ACTIVE' ? 'Suspend' : 'Activate'}</button>` : ''}
           ${u.id !== curUser.id ? `<button class="btn btn-sm btn-outline-danger" title="Delete user" onclick="adminDeleteUser(${u.id},'${AB.esc(u.email).replace(/'/g, '&#39;')}')"><i class="bi bi-trash"></i></button>` : ''}
         </div></td>
       </tr>`).join('')}</tbody>
     </table></div></div>`;
+}
+let _adminUserFilter = 'ALL';
+function filterAdminUsers(mode, btn) {
+  if (mode) {
+    _adminUserFilter = mode;
+    btn?.parentElement?.querySelectorAll('button').forEach(b => b.className = 'btn btn-soft-light');
+    if (btn) btn.className = 'btn btn-teal';
+  }
+  const q = (document.getElementById('admin-user-q')?.value || '').trim().toLowerCase();
+  document.querySelectorAll('#admin-users-tb tr').forEach(tr => {
+    const stOk = _adminUserFilter === 'ALL'
+      || (_adminUserFilter === 'ACTIVE' && tr.dataset.status === 'ACTIVE')
+      || (_adminUserFilter === 'SUSPENDED' && tr.dataset.status !== 'ACTIVE')
+      || (_adminUserFilter === 'UNVERIFIED' && tr.dataset.verified === '0');
+    const qOk = !q || tr.dataset.q.includes(q);
+    tr.style.display = (stOk && qOk) ? '' : 'none';
+  });
+}
+async function adminChangeRole(id, role) {
+  try {
+    await AB.api(`/admin/users/${id}`, { method: 'PATCH', body: { role } });
+    AB.toast('Role updated to ' + role.replace(/_/g, ' '));
+    openSection('admin-users');
+  } catch (err) {
+    AB.toast(err.message, 'danger');
+  }
+}
+async function adminVerifyUser(id) {
+  try {
+    await AB.api(`/admin/users/${id}`, { method: 'PATCH', body: { emailVerified: 'true' } });
+    AB.toast('User email verified.');
+    openSection('admin-users');
+  } catch (err) {
+    AB.toast(err.message, 'danger');
+  }
 }
 async function toggleStatus(id, st) { await AB.api(`/admin/users/${id}`, { method: 'PATCH', body: { accountStatus: st } }); AB.toast('Account set to ' + st); openSection('admin-users'); }
 async function adminResetPw(id, email) { const np = prompt('Enter new password (min 6 chars) for ' + email + ':'); if (!np) return; await AB.api(`/admin/users/${id}/reset-password`, { method: 'POST', body: { newPassword: np } }); AB.toast('Password reset & sessions revoked.'); }
