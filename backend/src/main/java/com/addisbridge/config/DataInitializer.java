@@ -84,13 +84,12 @@ public class DataInitializer implements CommandLineRunner {
         // Seed separate permission configurations for all 15 requested role profiles
         securityHub.seedRoleProfiles();
 
-        if (catRepo.count() == 0) {
-            catRepo.save(new JobCategory("Software & IT", "Engineering, Web, Java & Cybersecurity"));
-            catRepo.save(new JobCategory("Civil & Engineering", "Roads, Buildings, Electrical & Mechanical"));
-            catRepo.save(new JobCategory("Finance & Accounting", "Banking, Audit, Tax & Payroll"));
-            catRepo.save(new JobCategory("Procurement & Logistics", "Supply Chain & Electronic Bidding"));
-            catRepo.save(new JobCategory("Healthcare & Education", "Public Health, Research & Academia"));
-        }
+        ensureCategory("Software & IT", "Engineering, Web, Java & Cybersecurity");
+        ensureCategory("Civil & Engineering", "Roads, Buildings, Electrical & Mechanical");
+        ensureCategory("Finance & Accounting", "Banking, Audit, Tax & Payroll");
+        ensureCategory("Procurement & Logistics", "Supply Chain & Electronic Bidding");
+        ensureCategory("Healthcare & Education", "Public Health, Research & Academia");
+        ensureCategory("Sales & Marketing", "Business Development, Branding & Retail");
 
         if (!seedDemo || userRepo.count() > 0) {
             ensureAdminCredentials();
@@ -271,5 +270,11 @@ public class DataInitializer implements CommandLineRunner {
         if (comb != null) b.setCombinedScore(new BigDecimal(comb));
         b.setRankPosition(rank); b.setStatus(status);
         return bidRepo.save(b);
+    }
+
+    private void ensureCategory(String name, String description) {
+        if (catRepo.findByName(name).isEmpty()) {
+            catRepo.save(new JobCategory(name, description));
+        }
     }
 }

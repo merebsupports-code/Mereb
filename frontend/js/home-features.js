@@ -66,9 +66,10 @@ const HF = {
       'Finance & Accounting': 'bi-cash-coin',
       'Procurement & Logistics': 'bi-box-seam',
       'Healthcare & Education': 'bi-mortarboard',
+      'Sales & Marketing': 'bi-megaphone',
       'General': 'bi-grid'
     };
-    const names = cats.length ? cats.map(c => c.name) : ['Software & IT', 'Civil & Engineering', 'Finance & Accounting', 'Procurement & Logistics', 'Healthcare & Education'];
+    const names = cats.length ? cats.map(c => c.name) : ['Software & IT', 'Civil & Engineering', 'Finance & Accounting', 'Procurement & Logistics', 'Healthcare & Education', 'Sales & Marketing'];
     if (HF.jobs.some(j => !j.category || j.category === 'General') && !names.includes('General')) names.push('General');
     const box = document.getElementById('hf-categories');
     if (!box) return;
