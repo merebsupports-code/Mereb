@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mereb — Jobs, Employment &amp; Electronic Bidding</title>
+  <title>Mereb | Jobs, Employment &amp; Electronic Bidding</title>
   <link rel="icon" type="image/png" href="/images/favicon.png" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
@@ -55,8 +55,8 @@
 
             <!-- Social Proof Row -->
             <div class="d-flex align-items-center justify-content-center gap-3 mt-4 pt-2 flex-wrap">
-              <div>
-                <div class="small fw-bold mb-2"><span class="text-violet">10+</span> Stakeholder Roles</div>
+              <div role="button" tabindex="0" onclick="openRolesModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRolesModal();}" style="cursor:pointer;" title="Click to explore stakeholder roles">
+                <div class="small fw-bold mb-2"><span class="text-violet">10+</span> Stakeholder Roles <i class="bi bi-info-circle ms-1 text-muted"></i></div>
                 <div class="d-flex align-items-center justify-content-center gap-2">
                   <div class="hn-avatars">
                     <span style="background:#123B36;">JS</span>
@@ -367,6 +367,36 @@
       const t = document.getElementById('hs-type').value;
       const q = document.getElementById('hs-q').value.trim();
       location.href = `/${t}.html${q ? '?q=' + encodeURIComponent(q) : ''}`;
+    }
+    function openRolesModal() {
+      const roles = [
+        ['JS', '#123B36', 'Job Seeker', 'Browse verified vacancies, apply with your CV, track interviews, and sign employment contracts.'],
+        ['EM', '#3E8E7E', 'Employer', 'Publish job openings, shortlist applicants, schedule interviews, and issue digital contracts.'],
+        ['PO', '#6fa893', 'Procurement Officer', 'Create electronic tenders, manage evaluation criteria, and unseal bids after deadlines.'],
+        ['EC', '#2c6d60', 'Evaluation Committee', 'Score unsealed technical and financial proposals and recommend winning bidders.'],
+        ['SC', '#1b4d45', 'Supplier / Contractor', 'Submit AES-encrypted sealed bids and track tender awards transparently.'],
+        ['SA', '#123B36', 'Super Admin', 'Manage users, roles, security policies, and tamper-evident audit logs.']
+      ];
+      document.getElementById('hm-ref').textContent = 'MEREB PLATFORM ROLES';
+      document.getElementById('hm-title').textContent = 'Stakeholder Roles & Capabilities';
+      document.getElementById('hm-body').innerHTML = `
+        <div class="row g-3 mb-4">
+          ${roles.map(([code, bg, name, desc]) => `
+            <div class="col-md-6">
+              <div class="p-3 rounded-4 border h-100" style="background:rgba(228,238,234,0.28);">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <span class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold" style="width:32px;height:32px;font-size:12px;background:${bg};">${code}</span>
+                  <strong style="color:#123B36;">${name}</strong>
+                </div>
+                <p class="small text-muted mb-0">${desc}</p>
+              </div>
+            </div>`).join('')}
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+          <a href="/login.html" class="btn btn-soft-light px-4">Sign In</a>
+          <a href="/register.html" class="btn btn-violet px-4">Create Free Account <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>`;
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('homeDetailModal')).show();
     }
     HF.init();
   </script>
